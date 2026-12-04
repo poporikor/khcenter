@@ -3,7 +3,17 @@
 <style>body{margin:0;background:#dcdcd6;display:flex;gap:6px;justify-content:center;padding:0}
 iframe{width:390px;height:780px;border:0;background:#fff;display:block}</style></head>
 <body>
-<iframe src="https://khcenter.co.kr/?v=9f59fb4#voucher" title="voucher mobile"></iframe>
-<iframe src="https://khcenter.co.kr/?v=9f59fb4#first" title="first mobile"></iframe>
-<iframe src="https://khcenter.co.kr/?v=9f59fb4#visit" title="visit mobile"></iframe>
+<iframe data-off="1500" src="https://khcenter.co.kr/?v=9f59fb4" title="voucher mobile"></iframe>
+<iframe data-off="3300" src="https://khcenter.co.kr/?v=9f59fb4" title="first mobile"></iframe>
+<iframe data-off="6900" src="https://khcenter.co.kr/?v=9f59fb4" title="visit mobile"></iframe>
+<script>
+window.addEventListener('load', function () {
+  document.querySelectorAll('iframe').forEach(function (f) {
+    var off = parseInt(f.getAttribute('data-off'), 10) || 0;
+    function go() { try { f.contentWindow.scrollTo(0, off); } catch (e) {} }
+    f.addEventListener('load', function () { go(); setTimeout(go, 300); setTimeout(go, 900); });
+    go();
+  });
+});
+</script>
 </body></html>
