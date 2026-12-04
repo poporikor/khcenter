@@ -599,7 +599,9 @@ body.is-locked { overflow: hidden; }
   .case-card { padding: 26px 22px; }
   .quiz-dialog { padding: 28px 20px 24px; border-radius: 18px; max-height: 90vh; }
   .quiz-actions .btn { width: 100%; }
-  .map-btn { flex: 1; justify-content: center; }
+  .map-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .map-btn { white-space: nowrap; padding: 11px 10px; font-size: 12.5px; gap: 6px; justify-content: center; }
+  .map-mark { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
   .address-row { gap: 10px; }
 }
 
