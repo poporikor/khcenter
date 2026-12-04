@@ -10,6 +10,42 @@
   onScrollHeader();
   window.addEventListener("scroll", onScrollHeader, { passive: true });
 
+  /* ---------- 좁은 화면 접이 메뉴 ---------- */
+  var navToggle = document.querySelector(".nav-toggle");
+  var siteNav = document.getElementById("site-nav");
+
+  function setMenu(open) {
+    if (!navToggle || !header) return;
+    header.classList.toggle("is-menu-open", open);
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    navToggle.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+  }
+
+  if (navToggle) {
+    navToggle.addEventListener("click", function () {
+      setMenu(!header.classList.contains("is-menu-open"));
+    });
+    if (siteNav) {
+      siteNav.addEventListener("click", function (e) {
+        if (e.target.closest("a")) setMenu(false);
+      });
+    }
+    document.addEventListener("click", function (e) {
+      if (!header.classList.contains("is-menu-open")) return;
+      if (e.target.closest(".nav-toggle") || e.target.closest("#site-nav")) return;
+      setMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && header.classList.contains("is-menu-open")) {
+        setMenu(false);
+        navToggle.focus({ preventScroll: true });
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 960) setMenu(false);
+    });
+  }
+
   /* ---------- 주소 복사 ---------- */
   var copyBtn = document.querySelector("[data-copy]");
   var copyStatus = document.getElementById("copy-status");
@@ -211,6 +247,21 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
+  /* display:none 이거나 hidden 인 요소는 Tab 순서에서 뺀다 */
+  function visibleFocusables(container) {
+    var nodes = container.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    return Array.prototype.filter.call(nodes, function (el) {
+      if (el.disabled || el.hidden) return false;
+      if (el.getAttribute("aria-hidden") === "true") return false;
+      return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    });
+  }
+
+  function focusDialogTitle() {
+    var title = quizBody ? quizBody.querySelector(".quiz-title") : null;
+    if (title) title.focus({ preventScroll: true });
+  }
+
   function renderQuestion() {
     var quiz = current;
     var i = answers.length;
@@ -218,7 +269,7 @@
     var pct = Math.round(((i + 1) / quiz.questions.length) * 100);
     quizBody.innerHTML =
       '<p class="quiz-org">' + esc(quiz.org) + "</p>" +
-      '<h3 class="quiz-title" id="quiz-title">' + esc(quiz.name) + " 대상 확인</h3>" +
+      '<h3 class="quiz-title" id="quiz-title" tabindex="-1">' + esc(quiz.name) + " 대상 확인</h3>" +
       '<div class="quiz-progress">' +
         '<span class="quiz-track"><i style="width:' + pct + '%"></i></span>' +
         "<span>" + (i + 1) + " / " + quiz.questions.length + "</span>" +
@@ -258,7 +309,7 @@
     quizBody.innerHTML =
       '<div class="quiz-result ' + (allYes ? "is-high" : "is-partial") + '">' +
         '<span class="quiz-badge">' + (allYes ? "대상 가능성이 높아요" : "일부 조건 확인이 필요해요") + "</span>" +
-        '<h3 class="quiz-title" id="quiz-title">' + esc(quiz.name) + "</h3>" +
+        '<h3 class="quiz-title" id="quiz-title" tabindex="-1">' + esc(quiz.name) + "</h3>" +
         '<p class="quiz-result-lede">' +
           (allYes ? esc(quiz.highLede) : "답변 중 확인이 필요한 항목이 있어요. 아래 내용을 보시고, 주민센터나 센터 상담에서 마저 확인해 보세요.") +
         "</p>" +
@@ -285,8 +336,7 @@
     document.body.classList.add("is-locked");
     quizBody.scrollTop = 0;
     renderQuestion();
-    var closeBtn = modal.querySelector(".quiz-close");
-    if (closeBtn) closeBtn.focus({ preventScroll: true });
+    focusDialogTitle();
   }
 
   function closeQuiz() {
@@ -330,14 +380,18 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !modal.hidden) closeQuiz();
       if (e.key !== "Tab" || modal.hidden || !dialog) return;
-      var focusables = dialog.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+      var focusables = visibleFocusables(dialog);
       if (!focusables.length) return;
       var first = focusables[0];
       var last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      var active = document.activeElement;
+      var inside = dialog.contains(active);
+      if (e.shiftKey) {
+        if (active === first || !inside) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !inside) {
         e.preventDefault();
         first.focus();
       }
