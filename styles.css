@@ -339,7 +339,7 @@ img { max-width: 100%; display: block; }
     position: absolute; left: 0; right: 0; top: 76px;
     display: none; flex-direction: column; gap: 0; margin: 0;
     padding: 4px 24px 14px; font-size: 16px; color: var(--ink);
-    background: rgba(251, 249, 244, 0.98);
+    background: var(--ivory);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     border-top: 1px solid var(--line);
     box-shadow: 0 20px 44px rgba(43, 47, 51, 0.12);
