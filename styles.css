@@ -345,12 +345,12 @@ img { max-width: 100%; display: block; }
 .change-head { display: grid; gap: 8px; }
 .change-head .kicker { margin-bottom: 0; }
 .change-head h3 { font-size: clamp(21px, 2.4vw, 27px); color: var(--ink); }
-.change-steps { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 30px; }
+.change-steps { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 30px; list-style: none; padding: 0; }
 .change-step { position: relative; padding: 0 26px; border-left: 1px solid var(--line); }
 .change-step:first-child { padding-left: 0; border-left: 0; }
 .change-step:last-child { padding-right: 0; }
 .change-step:not(:first-child)::before {
-  content: "→"; position: absolute; left: -8px; top: 1px;
+  content: "→"; position: absolute; left: -8px; top: 8px;
   background: #fff; padding: 0 3px; font-size: 12px; line-height: 1;
   color: var(--sage-mid);
 }
@@ -405,7 +405,7 @@ img { max-width: 100%; display: block; }
 .voucher-card:hover .v-card-cta svg { transform: translateX(3px); }
 
 /* 첫 방문 안내 */
-.first-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.first-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; list-style: none; padding: 0; }
 .first-step {
   position: relative; background: #fff; border: 1px solid var(--line);
   border-radius: var(--radius); padding: 26px 24px 24px; box-shadow: var(--shadow-sm);
@@ -491,7 +491,7 @@ body.is-locked { overflow: hidden; }
 .quiz-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; }
 .quiz-modal[hidden] { display: none; }
 .quiz-backdrop {
-  position: absolute; inset: 0; background: rgba(26, 33, 28, 0.46);
+  position: absolute; inset: 0; background: rgba(24, 31, 26, 0.54);
   backdrop-filter: blur(3px); animation: fadeIn 0.25s var(--ease);
 }
 .quiz-dialog {
@@ -547,7 +547,7 @@ body.is-locked { overflow: hidden; }
   border-radius: 50%; background: var(--sage-mid);
 }
 .quiz-next-label { margin-top: 26px; font-size: 12.5px; letter-spacing: 0.12em; color: var(--sage); font-weight: 500; }
-.quiz-next { margin-top: 10px; display: grid; gap: 10px; }
+.quiz-next { margin-top: 10px; display: grid; gap: 10px; list-style: none; padding: 0; }
 .quiz-next li { display: flex; gap: 10px; font-size: 13.5px; color: var(--ink); line-height: 1.7; }
 .quiz-next li b {
   flex: none; width: 20px; height: 20px; border-radius: 50%;
