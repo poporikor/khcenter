@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>mobile preview</title>
+<style>body{margin:0;background:#dcdcd6;display:flex;gap:6px;justify-content:center;padding:0}
+iframe{width:390px;height:780px;border:0;background:#fff;display:block}</style></head>
+<body>
+<iframe data-target="visit" src="https://khcenter.co.kr/?v=b9847e8" title="visit mobile"></iframe>
+<iframe data-target="first" src="https://khcenter.co.kr/?v=b9847e8" title="first mobile"></iframe>
+<iframe data-target="counsel" src="https://khcenter.co.kr/?v=b9847e8" title="counsel mobile"></iframe>
+<script>
+function align(f) {
+  try {
+    var d = f.contentDocument, w = f.contentWindow;
+    var el = d.getElementById(f.getAttribute('data-target'));
+    if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 70);
+  } catch (e) {}
+}
+window.addEventListener('load', function () {
+  document.querySelectorAll('iframe').forEach(function (f) {
+    f.addEventListener('load', function () { align(f); setTimeout(function () { align(f); }, 400); setTimeout(function () { align(f); }, 1200); });
+    align(f);
+  });
+});
+</script>
+</body></html>
