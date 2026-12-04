@@ -215,7 +215,7 @@
     var quiz = current;
     var i = answers.length;
     var item = quiz.questions[i];
-    var pct = Math.round((i / quiz.questions.length) * 100);
+    var pct = Math.round(((i + 1) / quiz.questions.length) * 100);
     quizBody.innerHTML =
       '<p class="quiz-org">' + esc(quiz.org) + "</p>" +
       '<h3 class="quiz-title" id="quiz-title">' + esc(quiz.name) + " 대상 확인</h3>" +
