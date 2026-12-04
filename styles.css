@@ -463,7 +463,7 @@ img { max-width: 100%; display: block; }
 .copy-btn.is-copied { background: var(--sage); border-color: var(--sage); color: #fff; }
 .copy-btn.is-copied .icon-copy { display: none; }
 .copy-btn.is-copied .icon-check { display: inline-block; }
-.copy-label { min-width: 46px; text-align: center; }
+.copy-label { min-width: 56px; text-align: center; }
 .copy-status { min-height: 0; font-size: 12.5px; color: var(--sage); margin-top: 6px; }
 
 .map-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 4px; }
@@ -602,3 +602,5 @@ body.is-locked { overflow: hidden; }
   .map-btn { flex: 1; justify-content: center; }
   .address-row { gap: 10px; }
 }
+
+section[id] { scroll-margin-top: 88px; }
