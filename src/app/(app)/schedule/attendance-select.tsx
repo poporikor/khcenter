@@ -23,21 +23,17 @@ export function AttendanceSelect({
   // and save only when the choice is confirmed (pointer pick, Enter, or focus leaving).
   const [draft, setDraft] = useState<string | null>(null);
   const pointerRef = useRef(false);
-  const savedRef = useRef(status);
 
   function save(next: string) {
     setDraft(null);
-    if (next === savedRef.current) return;
-    savedRef.current = next;
+    // Compare with what is on screen now: another copy of this select may have changed the status.
+    if (next === shown) return;
     setResult(null);
     startTransition(async () => {
       setShown(next);
       try {
-        const response = await recordAttendance(appointmentId, next);
-        setResult(response);
-        if (!response.ok) savedRef.current = status;
+        setResult(await recordAttendance(appointmentId, next));
       } catch {
-        savedRef.current = status;
         setResult({ ok: false, error: "연결을 확인해 주세요." });
       }
     });
@@ -45,6 +41,7 @@ export function AttendanceSelect({
 
   const state = pending ? "saving" : result ? (result.ok ? "saved" : "error") : "idle";
   const value = draft ?? shown;
+  const unsaved = value !== shown;
 
   return (
     <div className="flex flex-wrap items-center gap-2" data-attendance-state={state}>
@@ -88,11 +85,14 @@ export function AttendanceSelect({
       </Select>
       <span
         role="status"
-        className={`text-base font-medium ${state === "error" ? "text-danger-ink" : "text-success-ink"}`}
+        className={`text-base font-medium ${
+          unsaved ? "text-ink-900" : state === "error" ? "text-danger-ink" : "text-success-ink"
+        }`}
       >
-        {state === "saving" ? "저장 중…" : null}
-        {state === "saved" ? "✓ 저장됨" : null}
-        {state === "error" ? `저장 실패: ${result?.error} 이전 값으로 되돌렸습니다.` : null}
+        {unsaved ? "아직 저장 전 · Enter를 누르면 저장" : null}
+        {!unsaved && state === "saving" ? "저장 중…" : null}
+        {!unsaved && state === "saved" ? "✓ 저장됨" : null}
+        {!unsaved && state === "error" ? `저장 실패: ${result?.error} 이전 값으로 되돌렸습니다.` : null}
       </span>
     </div>
   );

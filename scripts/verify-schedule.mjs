@@ -291,6 +291,29 @@ try {
   const keyboardSaved = await db.query("SELECT status FROM appointments WHERE id = $1", [single.id]);
   assert.equal(keyboardSaved.rows[0].status, statusAfterArrows, "Enter saved the keyboard selection");
   console.log("ok: Enter saves the keyboard selection");
+
+  // The narrow-screen list holds a second copy of this select. A copy that saw the
+  // status change elsewhere must still save when the old value is picked again.
+  const listCopy = `[...document.querySelectorAll('select[name="status"]')].find((select) => {
+    const item = select.closest("li");
+    return !select.closest("[data-schedule-detail]") && item.innerText.includes(${JSON.stringify(ROOM)}) && item.innerText.includes("15:00");
+  })`;
+  const pick = (select, value) =>
+    evaluate(`(() => {
+      const target = ${select};
+      target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      target.value = ${JSON.stringify(value)};
+      target.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    })()`);
+  const other = statusAfterArrows === "scheduled" ? "done" : "scheduled";
+  await pick(listCopy, other);
+  await waitFor(`${attendance}.value === ${JSON.stringify(other)} && ${attendance}.getAttribute("aria-busy") === "false"`);
+  await pick(attendance, statusAfterArrows);
+  await sleep(3000);
+  const restored = await db.query("SELECT status FROM appointments WHERE id = $1", [single.id]);
+  assert.equal(restored.rows[0].status, statusAfterArrows, "a stale copy saves the previous value again");
+  console.log("ok: previous value can be picked again after another copy changed it");
   await send("Emulation.clearDeviceMetricsOverride");
   console.log("ok: attendance recorded");
 
