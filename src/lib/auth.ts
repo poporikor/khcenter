@@ -2,6 +2,7 @@ import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Pool } from "pg";
+import { canManageClients } from "./validation";
 
 export const SESSION_COOKIE = "khcenter_session";
 export type Role = "owner" | "manager" | "therapist" | "guardian";
@@ -80,6 +81,12 @@ export async function getSession(): Promise<Session | null> {
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");
+  return session;
+}
+
+export async function requireManager(): Promise<Session> {
+  const session = await requireSession();
+  if (!canManageClients(session.role)) redirect("/");
   return session;
 }
 

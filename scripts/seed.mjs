@@ -102,6 +102,63 @@ try {
     [TENANT_A, clients.haneul, guardians.kim, clients.seojun, clients.jiwoo, guardians.lee],
   );
 
+  // 200명 규모 검색·페이지 나눔 확인용 가짜 아동/보호자.
+  const pad3 = (value) => String(value).padStart(3, "0");
+  const fakeGuardians = [];
+  for (let i = 1; i <= 120; i += 1) {
+    const guardianId = id();
+    fakeGuardians.push(guardianId);
+    await db.query(
+      `INSERT INTO guardians (id, tenant_id, user_id, name, relation, phone)
+       VALUES ($1, $2, NULL, $3, $4, $5)`,
+      [
+        guardianId,
+        TENANT_A,
+        `테스트보호자${pad3(i)}`,
+        i % 3 === 0 ? "father" : "mother",
+        `010-9000-${pad3(i)}`,
+      ],
+    );
+  }
+
+  for (let i = 1; i <= 200; i += 1) {
+    const clientId = id();
+    const birthYear = 2014 + (i % 9);
+    const month = String((i % 12) + 1).padStart(2, "0");
+    const day = String(((i * 7) % 28) + 1).padStart(2, "0");
+    await db.query(
+      `INSERT INTO clients
+         (id, tenant_id, name, birth_date, gender, age_group, status, primary_staff_id, referral_source)
+       VALUES ($1, $2, $3, $4, $5, 'child', $6, $7, $8)`,
+      [
+        clientId,
+        TENANT_A,
+        `테스트아동${pad3(i)}`,
+        `${birthYear}-${month}-${day}`,
+        i % 2 === 0 ? "male" : "female",
+        i % 11 === 0 ? "prospect" : "active",
+        i % 2 === 0 ? staff.therapist2 : staff.therapist1,
+        i % 4 === 0 ? "지역아동센터" : "보호자 소개",
+      ],
+    );
+    await db.query(
+      `INSERT INTO client_guardians
+         (tenant_id, client_id, guardian_id, role, is_legal_rep, is_payer, is_notifier,
+          is_signer, can_view_report)
+       VALUES ($1, $2, $3, 'mother', true, $4, true, true, true)`,
+      [TENANT_A, clientId, fakeGuardians[(i - 1) % fakeGuardians.length], i % 3 === 0],
+    );
+    if (i % 10 === 0) {
+      await db.query(
+        `INSERT INTO client_guardians
+           (tenant_id, client_id, guardian_id, role, is_legal_rep, is_payer, is_notifier,
+            is_signer, can_view_report)
+         VALUES ($1, $2, $3, 'father', true, false, false, false, true)`,
+        [TENANT_A, clientId, fakeGuardians[(i + 7) % fakeGuardians.length]],
+      );
+    }
+  }
+
   const appointments = {};
   const rows = [
     ["a1", clients.haneul, staff.therapist1, "1층 언어실", today(10, 0), today(10, 40), "scheduled"],

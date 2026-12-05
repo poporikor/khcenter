@@ -1,15 +1,35 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { requireSession } from "@/lib/auth";
 import { listClients } from "@/lib/data";
 import { ageFromBirthDate, CLIENT_STATUS_LABEL, formatBirthDate } from "@/lib/format";
+import { canManageClients } from "@/lib/validation";
 
 export const metadata = { title: "아동" };
 
-export default async function ClientsPage() {
+export default async function ClientsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; page?: string }>;
+}) {
   const session = await requireSession();
-  const clients = await listClients(session);
+  const params = await searchParams;
+  const q = (params.q ?? "").trim().slice(0, 50);
+  const requestedPage = Number.parseInt(params.page ?? "1", 10) || 1;
+  const result = await listClients(session, { q, page: requestedPage });
+  const canManage = canManageClients(session.role);
+  const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
+
+  const hrefFor = (page: number) => {
+    const search = new URLSearchParams();
+    if (q) search.set("q", q);
+    if (page > 1) search.set("page", String(page));
+    const value = search.toString();
+    return value ? `/clients?${value}` : "/clients";
+  };
 
   return (
     <div className="space-y-6">
@@ -22,8 +42,41 @@ export default async function ClientsPage() {
               : "재원 아동과 담당 치료사, 보호자 연결을 확인합니다."}
           </p>
         </div>
-        <Badge variant="neutral">총 {clients.length}명</Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="neutral">총 {result.total}명</Badge>
+          {canManage ? (
+            <Button asChild size="sm">
+              <Link href="/clients/new">아동 등록</Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>아동 검색</CardTitle>
+          <CardDescription>이름, 보호자 이름, 보호자 연락처로 찾을 수 있습니다.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form method="get" action="/clients" className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              name="q"
+              defaultValue={q}
+              placeholder="아동 이름, 보호자 이름·연락처"
+              aria-label="아동 검색"
+              className="sm:max-w-sm"
+            />
+            <Button type="submit" variant="outline">
+              검색
+            </Button>
+            {q ? (
+              <Button asChild variant="ghost">
+                <Link href="/clients">전체 보기</Link>
+              </Button>
+            ) : null}
+          </form>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -31,8 +84,10 @@ export default async function ClientsPage() {
           <CardDescription>행을 선택하면 보호자 연결과 최근 회기 일지를 볼 수 있습니다.</CardDescription>
         </CardHeader>
         <CardContent>
-          {clients.length === 0 ? (
-            <p className="py-10 text-center text-sm text-ink-700">표시할 아동이 없습니다.</p>
+          {result.items.length === 0 ? (
+            <p className="py-10 text-center text-sm text-ink-700">
+              {q ? "검색 결과가 없습니다." : "표시할 아동이 없습니다."}
+            </p>
           ) : (
             <>
               <div className="hidden overflow-x-auto sm:block">
@@ -47,7 +102,7 @@ export default async function ClientsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {clients.map((client) => (
+                    {result.items.map((client) => (
                       <tr key={client.id} className="border-b border-ivory-200 last:border-0 hover:bg-sage-25">
                         <td className="px-3 py-3">
                           <Link
@@ -78,7 +133,7 @@ export default async function ClientsPage() {
               </div>
 
               <ul className="divide-y divide-ivory-200 sm:hidden">
-                {clients.map((client) => (
+                {result.items.map((client) => (
                   <li key={client.id} className="py-4">
                     <div className="flex items-center justify-between gap-3">
                       <Link
@@ -100,6 +155,32 @@ export default async function ClientsPage() {
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-4 flex items-center justify-between gap-3 border-t border-ivory-200 pt-4 text-sm">
+                <span className="text-ink-700">
+                  페이지 {result.page} / {totalPages}
+                </span>
+                <div className="flex gap-2">
+                  {result.page > 1 ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={hrefFor(result.page - 1)}>이전</Link>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" disabled>
+                      이전
+                    </Button>
+                  )}
+                  {result.page < totalPages ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={hrefFor(result.page + 1)}>다음</Link>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" disabled>
+                      다음
+                    </Button>
+                  )}
+                </div>
+              </div>
             </>
           )}
         </CardContent>

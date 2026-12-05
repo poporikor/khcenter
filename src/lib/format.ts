@@ -74,8 +74,4 @@ export const NOTE_STATUS_STYLE: Record<NoteStatus, { label: string; symbol: stri
   approved: { label: "승인", symbol: "✓" },
 };
 
-export const CLIENT_STATUS_LABEL: Record<string, string> = {
-  prospect: "상담 전",
-  active: "이용 중",
-  closed: "종결",
-};
+export { CLIENT_STATUS_LABEL } from "./validation";

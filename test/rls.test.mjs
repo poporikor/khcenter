@@ -10,6 +10,7 @@ const ids = {
   tenantB: randomUUID(),
   ownerA: randomUUID(),
   ownerB: randomUUID(),
+  managerA: randomUUID(),
   therapistA1: randomUUID(),
   therapistA2: randomUUID(),
   guardianA: randomUUID(),
@@ -68,6 +69,7 @@ try {
   for (const [key, role, tenantId] of [
     ["ownerA", "owner", ids.tenantA],
     ["ownerB", "owner", ids.tenantB],
+    ["managerA", "manager", ids.tenantA],
     ["therapistA1", "therapist", ids.tenantA],
     ["therapistA2", "therapist", ids.tenantA],
     ["guardianA", "guardian", ids.tenantA],
@@ -136,6 +138,7 @@ try {
 const identities = {
   ownerA: { tenantId: ids.tenantA, userId: ids.ownerA },
   ownerB: { tenantId: ids.tenantB, userId: ids.ownerB },
+  managerA: { tenantId: ids.tenantA, userId: ids.managerA },
   therapistA1: { tenantId: ids.tenantA, userId: ids.therapistA1 },
   guardianA: { tenantId: ids.tenantA, userId: ids.guardianA },
 };
@@ -156,7 +159,7 @@ try {
     const appts = await db.query("SELECT id FROM appointments");
     assert.equal(appts.rowCount, 4, "owner A sees only tenant A appointments");
 
-    assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 5, "owner A sees tenant A members");
+    assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 6, "owner A sees tenant A members");
     assert.equal((await db.query("SELECT id FROM notification_outbox")).rowCount, 0);
     await db.query(
       "INSERT INTO notification_outbox (tenant_id, channel, category, dedupe_key) VALUES ($1,'push','test','rls-a')",
@@ -197,6 +200,90 @@ try {
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientB], "tenant B sees only tenant B");
     assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 1, "tenant B sees only tenant B members");
   });
+
+  await as(identities.managerA, async (db) => {
+    const inserted = await db.query(
+      "INSERT INTO clients (tenant_id, name, birth_date) VALUES ($1,'Manager Child','2020-01-01') RETURNING id",
+      [ids.tenantA],
+    );
+    assert.equal(inserted.rowCount, 1, "manager can register a client");
+    const updated = await db.query("UPDATE clients SET name = 'Manager Child 2' WHERE id = $1", [
+      inserted.rows[0].id,
+    ]);
+    assert.equal(updated.rowCount, 1, "manager can update a client");
+  });
+
+  await as(identities.ownerA, async (db) => {
+    const guardian = await db.query(
+      "INSERT INTO guardians (tenant_id, name, relation) VALUES ($1,'Owner New Guardian','other') RETURNING id",
+      [ids.tenantA],
+    );
+    assert.equal(guardian.rowCount, 1, "owner can register a guardian");
+    const link = await db.query(
+      "INSERT INTO client_guardians (tenant_id, client_id, guardian_id, role, is_legal_rep) VALUES ($1,$2,$3,'mother',true)",
+      [ids.tenantA, entity.clientA1, guardian.rows[0].id],
+    );
+    assert.equal(link.rowCount, 1, "owner can link a guardian to a client");
+  });
+
+  for (const [identity, label] of [
+    [identities.therapistA1, "therapist"],
+    [identities.guardianA, "guardian"],
+  ]) {
+    await assert.rejects(
+      as(identity, (db) =>
+        db.query(
+          "INSERT INTO clients (tenant_id, name, birth_date) VALUES ($1,'Blocked Child','2020-01-01')",
+          [ids.tenantA],
+        ),
+      ),
+      (error) => error.code === "42501",
+      `${label} cannot insert clients`,
+    );
+    await assert.rejects(
+      as(identity, (db) =>
+        db.query("INSERT INTO guardians (tenant_id, name, relation) VALUES ($1,'Blocked Guardian','other')", [
+          ids.tenantA,
+        ]),
+      ),
+      (error) => error.code === "42501",
+      `${label} cannot insert guardians`,
+    );
+    await assert.rejects(
+      as(identity, (db) =>
+        db.query(
+          "INSERT INTO client_guardians (tenant_id, client_id, guardian_id, role) VALUES ($1,$2,$3,'mother')",
+          [ids.tenantA, entity.clientA1, entity.guardianOther],
+        ),
+      ),
+      (error) => error.code === "42501",
+      `${label} cannot insert client_guardians`,
+    );
+
+    await as(identity, async (db) => {
+      assert.equal(
+        (await db.query("UPDATE clients SET name = 'Changed' WHERE id = $1", [entity.clientA1])).rowCount,
+        0,
+        `${label} cannot update clients`,
+      );
+      assert.equal(
+        (
+          await db.query("UPDATE guardians SET name = 'Changed' WHERE id = $1", [entity.guardianA])
+        ).rowCount,
+        0,
+        `${label} cannot update guardians`,
+      );
+      assert.equal(
+        (
+          await db.query("UPDATE client_guardians SET is_legal_rep = false WHERE client_id = $1", [
+            entity.clientA1,
+          ])
+        ).rowCount,
+        0,
+        `${label} cannot update client_guardians`,
+      );
+    });
+  }
 
   await as(identities.ownerA, async (db) => {
     await db.query("UPDATE session_notes SET content = $1::jsonb, updated_by = $2 WHERE id = $3", [

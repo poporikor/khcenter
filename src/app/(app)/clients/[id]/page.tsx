@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AppointmentList } from "@/components/appointment-list";
 import { NoteStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getClientDetail } from "@/lib/data";
@@ -12,17 +13,9 @@ import {
   formatBirthDate,
   formatDateWithYear,
 } from "@/lib/format";
+import { GENDER_LABEL, RELATION_LABEL, canManageClients } from "@/lib/validation";
 
 export const metadata = { title: "아동 상세" };
-
-const RELATION_LABEL: Record<string, string> = {
-  mother: "모",
-  father: "부",
-  legal_rep: "법정대리인",
-  grandparent: "조부모",
-  self: "본인",
-  other: "기타",
-};
 
 export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
@@ -31,6 +24,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   if (!client) notFound();
 
   const canWriteNotes = session.role !== "guardian";
+  const canManage = canManageClients(session.role);
 
   return (
     <div className="space-y-6">
@@ -46,6 +40,11 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           <span className="text-sm text-ink-700">
             만 {ageFromBirthDate(client.birthDate)}세 · {formatBirthDate(client.birthDate)}
           </span>
+          {canManage ? (
+            <Button asChild size="sm" variant="outline" className="ml-auto">
+              <Link href={`/clients/${client.id}/edit`}>수정</Link>
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -61,7 +60,9 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <dt className="text-ink-700">생년월일</dt>
               <dd className="font-medium text-ink-900">{formatBirthDate(client.birthDate)}</dd>
               <dt className="text-ink-700">성별</dt>
-              <dd className="font-medium text-ink-900">{client.gender ?? "미기재"}</dd>
+              <dd className="font-medium text-ink-900">
+                {client.gender ? GENDER_LABEL[client.gender] ?? client.gender : "미기재"}
+              </dd>
               <dt className="text-ink-700">유입 경로</dt>
               <dd className="font-medium text-ink-900">{client.referralSource ?? "미기재"}</dd>
               <dt className="text-ink-700">메모</dt>
@@ -81,7 +82,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
             ) : (
               <ul className="divide-y divide-ivory-200">
                 {client.guardians.map((guardian) => (
-                  <li key={`${guardian.name}-${guardian.phone}`} className="py-3">
+                  <li key={guardian.id} className="py-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink-900">{guardian.name}</span>
                       <Badge variant="neutral">{RELATION_LABEL[guardian.role] ?? guardian.role}</Badge>
@@ -89,9 +90,18 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                       {guardian.isSigner ? <Badge variant="default">서명</Badge> : null}
                       {guardian.isNotifier ? <Badge variant="default">알림</Badge> : null}
                       {guardian.isLegalRep ? <Badge variant="default">법정대리인</Badge> : null}
+                      {canManage ? (
+                        <Link
+                          href={`/guardians/${guardian.id}/edit`}
+                          className="ml-auto text-sm font-semibold text-sage-600 underline"
+                        >
+                          보호자 수정
+                        </Link>
+                      ) : null}
                     </div>
                     <p className="mt-1 text-sm text-ink-700">
-                      {guardian.phone ?? "연락처 없음"} · 리포트 열람 {guardian.canViewReport ? "가능" : "제한"}
+                      {guardian.phone ?? "연락처 없음"} · 리포트 열람{" "}
+                      {guardian.canViewReport ? "가능" : "제한"}
                     </p>
                   </li>
                 ))}

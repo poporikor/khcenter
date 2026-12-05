@@ -80,7 +80,7 @@ export default async function DashboardPage() {
     getMissingNotes(session),
     countActiveClients(session),
   ]);
-  const clients = isGuardian ? await listClients(session) : [];
+  const clients = isGuardian ? (await listClients(session, { pageSize: 200 })).items : [];
 
   const done = today.filter((item) => item.status === "done").length;
   const scheduled = today.filter((item) => item.status === "scheduled").length;

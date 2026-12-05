@@ -130,6 +130,13 @@ async function goto(url) {
   await sleep(800);
 }
 
+async function gotoRedirect(url, expectedPathname) {
+  await send("Page.navigate", { url });
+  await waitFor(`location.pathname === ${JSON.stringify(expectedPathname)}`);
+  await waitFor(`document.readyState === "complete"`);
+  await sleep(500);
+}
+
 async function login(email, password) {
   await goto(`${BASE}/login`);
   await evaluate(`(() => {
@@ -174,6 +181,84 @@ try {
     throw new Error(`client list missing 김하늘: ${clientNames}`);
   }
   await shot("02-owner-clients");
+
+  const runId = String(Date.now());
+  const childName = `검증아동${runId}`;
+  const updatedName = `${childName}수정`;
+  const guardianName = `검증보호자${runId}`;
+  const guardianPhone = "010-9999-8877";
+
+  await goto(`${BASE}/clients/new`);
+  await evaluate(`(() => {
+    const form = document.getElementById("client-form");
+    form.querySelector('[name="name"]').value = ${JSON.stringify(childName)};
+    form.querySelector('[name="birthDate"]').value = "2020-05-15";
+    form.querySelector('[name="gender"]').value = "female";
+    form.querySelector('[name="ageGroup"]').value = "child";
+    form.querySelector('[name="status"]').value = "active";
+    form.querySelector('[name="referral_source"]').value = "검증 경로";
+    form.requestSubmit();
+    return true;
+  })()`);
+  await waitFor(`location.pathname.startsWith("/clients/") && location.pathname.endsWith("/edit")`);
+  const clientId = (await evaluate("location.pathname")).split("/")[2];
+  await waitFor(`document.body.innerText.includes(${JSON.stringify(childName)})`);
+
+  await evaluate(`(() => {
+    const form = document.getElementById("client-form");
+    form.querySelector('[name="name"]').value = ${JSON.stringify(updatedName)};
+    form.querySelector('[name="memo"]').value = "검증 메모";
+    form.requestSubmit();
+    return true;
+  })()`);
+  await waitFor(`document.querySelector("h1")?.textContent.includes(${JSON.stringify(updatedName)})`);
+
+  await goto(`${BASE}/guardians/new?clientId=${clientId}`);
+  await evaluate(`(() => {
+    const form = document.getElementById("guardian-form");
+    form.querySelector('[name="name"]').value = ${JSON.stringify(guardianName)};
+    form.querySelector('[name="relation"]').value = "mother";
+    form.querySelector('[name="phone"]').value = ${JSON.stringify(guardianPhone)};
+    form.querySelector('[name="email"]').value = "guardian-check@example.com";
+    form.requestSubmit();
+    return true;
+  })()`);
+  await waitFor(`location.pathname === ${JSON.stringify(`/clients/${clientId}/edit`)}`);
+  await waitFor(`document.body.innerText.includes(${JSON.stringify(guardianName)})`);
+
+  await evaluate(`(() => {
+    const form = document.getElementById("guardian-link-form");
+    const select = form.querySelector('[name="guardian_id"]');
+    const option = [...select.options].find((item) => item.textContent.includes(${JSON.stringify(guardianName)}));
+    if (!option) throw new Error("guardian option missing");
+    select.value = option.value;
+    form.querySelector('[name="role"]').value = "mother";
+    form.querySelector('[name="is_legal_rep"]').checked = true;
+    form.querySelector('[name="can_view_report"]').checked = true;
+    form.requestSubmit();
+    return true;
+  })()`);
+  await waitFor(
+    `document.querySelector("#linked-guardians")?.innerText.includes(${JSON.stringify(guardianName)})`,
+  );
+  await waitFor(`document.querySelector("#linked-guardians")?.innerText.includes("법정대리인")`);
+  await shot("02b-owner-client-edit");
+  await evaluate(`document.getElementById("linked-guardians").scrollIntoView({ block: "center" })`);
+  await sleep(400);
+  await shot("02c-owner-guardian-links");
+
+  await goto(`${BASE}/clients?q=${encodeURIComponent(updatedName)}`);
+  await waitFor(`document.body.innerText.includes(${JSON.stringify(updatedName)})`);
+  await shot("02d-owner-client-search");
+
+  await goto(`${BASE}/clients?q=${encodeURIComponent(guardianPhone)}`);
+  await waitFor(`document.body.innerText.includes(${JSON.stringify(updatedName)})`);
+
+  await goto(`${BASE}/clients?page=2`);
+  const pageTwoRows = await evaluate("document.querySelectorAll('table tbody tr').length");
+  if (pageTwoRows !== 20) {
+    throw new Error(`expected 20 clients on page 2, got ${pageTwoRows}`);
+  }
 
   await goto(`${BASE}/schedule`);
   await shot("03-owner-schedule");
@@ -228,6 +313,17 @@ try {
   await send("Emulation.clearDeviceMetricsOverride");
 
   await send("Network.clearBrowserCookies");
+  await login("therapist@khcenter.test", "Therapist1234!");
+  await goto(`${BASE}/clients`);
+  const therapistText = await evaluate("document.body.innerText");
+  if (therapistText.includes("아동 등록")) {
+    throw new Error("therapist sees the client create button");
+  }
+  await shot("08-therapist-clients");
+  await gotoRedirect(`${BASE}/clients/new`, "/");
+  await gotoRedirect(`${BASE}/clients/${clientId}/edit`, "/");
+
+  await send("Network.clearBrowserCookies");
   await login("guardian@khcenter.test", "Guardian1234!");
   await waitFor(`document.body.innerText.includes("연결된 아동")`);
   await shot("06-guardian-dashboard");
@@ -239,7 +335,12 @@ try {
   if (guardianText.includes("이지우")) {
     throw new Error("guardian sees an unlinked child");
   }
+  if (guardianText.includes("아동 등록")) {
+    throw new Error("guardian sees the client create button");
+  }
   await shot("07-guardian-clients");
+  await gotoRedirect(`${BASE}/clients/new`, "/");
+  await gotoRedirect(`${BASE}/clients/${clientId}/edit`, "/");
 
   const manifest = await send("Page.getAppManifest");
   if (manifest.errors?.length) throw new Error(`manifest errors: ${JSON.stringify(manifest.errors)}`);

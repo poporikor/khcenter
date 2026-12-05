@@ -93,8 +93,47 @@ export type ClientSummary = {
   guardianCount: number;
 };
 
-export async function listClients(session: Session) {
+export type ClientListOptions = { q?: string; page?: number; pageSize?: number };
+export type ClientListResult = {
+  items: ClientSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+const CLIENT_SEARCH_WHERE = `
+  c.status <> 'closed'
+  AND (
+    $1 = ''
+    OR c.name ILIKE '%' || $1 || '%'
+    OR EXISTS (
+      SELECT 1
+      FROM client_guardians cg
+      JOIN guardians gu ON gu.id = cg.guardian_id AND gu.tenant_id = cg.tenant_id
+      WHERE cg.client_id = c.id
+        AND cg.tenant_id = c.tenant_id
+        AND (gu.name ILIKE '%' || $1 || '%' OR COALESCE(gu.phone, '') ILIKE '%' || $1 || '%')
+    )
+  )
+`;
+
+export async function listClients(
+  session: Session,
+  options: ClientListOptions = {},
+): Promise<ClientListResult> {
+  const pageSize = Math.min(Math.max(options.pageSize ?? 20, 1), 200);
+  const page = Math.max(options.page ?? 1, 1);
+  const q = (options.q ?? "").trim().slice(0, 50);
+
   return withSession(session, async (db) => {
+    const totalResult = await db.query<{ count: number }>(
+      `SELECT count(*)::int AS count FROM clients c WHERE ${CLIENT_SEARCH_WHERE}`,
+      [q],
+    );
+    const total = totalResult.rows[0]?.count ?? 0;
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, pageCount);
+
     const result = await db.query<{
       id: string;
       name: string;
@@ -119,21 +158,29 @@ export async function listClients(session: Session) {
          JOIN guardians gu ON gu.id = cg.guardian_id AND gu.tenant_id = cg.tenant_id
          WHERE cg.client_id = c.id AND cg.tenant_id = c.tenant_id
        ) g ON true
-       WHERE c.status <> 'closed'
-       ORDER BY c.name`,
+       WHERE ${CLIENT_SEARCH_WHERE}
+       ORDER BY c.name
+       LIMIT $2 OFFSET $3`,
+      [q, pageSize, (safePage - 1) * pageSize],
     );
-    return result.rows.map(
-      (row): ClientSummary => ({
-        id: row.id,
-        name: row.name,
-        birthDate: row.birth_date,
-        status: row.status,
-        ageGroup: row.age_group,
-        therapistName: row.therapist_name,
-        guardianNames: row.guardian_names,
-        guardianCount: row.guardian_count,
-      }),
-    );
+
+    return {
+      items: result.rows.map(
+        (row): ClientSummary => ({
+          id: row.id,
+          name: row.name,
+          birthDate: row.birth_date,
+          status: row.status,
+          ageGroup: row.age_group,
+          therapistName: row.therapist_name,
+          guardianNames: row.guardian_names,
+          guardianCount: row.guardian_count,
+        }),
+      ),
+      total,
+      page: safePage,
+      pageSize,
+    };
   });
 }
 
@@ -144,13 +191,16 @@ export type ClientDetail = {
   gender: string | null;
   status: string;
   ageGroup: string;
+  primaryStaffId: string | null;
   referralSource: string | null;
   memo: string | null;
   therapistName: string | null;
   guardians: {
+    id: string;
     name: string;
     relation: string;
     phone: string | null;
+    email: string | null;
     role: string;
     isLegalRep: boolean;
     isPayer: boolean;
@@ -179,12 +229,13 @@ export async function getClientDetail(session: Session, clientId: string): Promi
       gender: string | null;
       status: string;
       age_group: string;
+      primary_staff_id: string | null;
       referral_source: string | null;
       memo: string | null;
       therapist_name: string | null;
     }>(
       `SELECT c.id, c.name, to_char(c.birth_date, 'YYYY-MM-DD') AS birth_date,
-              c.gender, c.status, c.age_group,
+              c.gender, c.status, c.age_group, c.primary_staff_id,
               c.referral_source, c.memo,
               app.therapist_name_for_client(c.id) AS therapist_name
        FROM clients c
@@ -195,9 +246,11 @@ export async function getClientDetail(session: Session, clientId: string): Promi
     if (!row) return null;
 
     const guardians = await db.query<{
+      id: string;
       name: string;
       relation: string;
       phone: string | null;
+      email: string | null;
       role: string;
       is_legal_rep: boolean;
       is_payer: boolean;
@@ -205,7 +258,7 @@ export async function getClientDetail(session: Session, clientId: string): Promi
       is_signer: boolean;
       can_view_report: boolean;
     }>(
-      `SELECT g.name, g.relation, g.phone, cg.role, cg.is_legal_rep, cg.is_payer,
+      `SELECT g.id, g.name, g.relation, g.phone, g.email, cg.role, cg.is_legal_rep, cg.is_payer,
               cg.is_notifier, cg.is_signer, cg.can_view_report
        FROM client_guardians cg
        JOIN guardians g ON g.id = cg.guardian_id AND g.tenant_id = cg.tenant_id
@@ -248,13 +301,16 @@ export async function getClientDetail(session: Session, clientId: string): Promi
       gender: row.gender,
       status: row.status,
       ageGroup: row.age_group,
+      primaryStaffId: row.primary_staff_id,
       referralSource: row.referral_source,
       memo: row.memo,
       therapistName: row.therapist_name,
       guardians: guardians.rows.map((g) => ({
+        id: g.id,
         name: g.name,
         relation: g.relation,
         phone: g.phone,
+        email: g.email,
         role: g.role,
         isLegalRep: g.is_legal_rep,
         isPayer: g.is_payer,
@@ -372,5 +428,46 @@ export async function countActiveClients(session: Session) {
       "SELECT count(*)::int AS count FROM clients WHERE status = 'active'",
     );
     return result.rows[0]?.count ?? 0;
+  });
+}
+
+export type StaffOption = { id: string; name: string };
+
+export async function listStaff(session: Session): Promise<StaffOption[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query<{ id: string; name: string }>(
+      `SELECT s.id, u.name
+       FROM staff s
+       JOIN users u ON u.id = s.user_id AND u.tenant_id = s.tenant_id
+       ORDER BY u.name`,
+    );
+    return result.rows;
+  });
+}
+
+export type GuardianOption = {
+  id: string;
+  name: string;
+  relation: string;
+  phone: string | null;
+  email: string | null;
+};
+
+export async function listGuardians(session: Session): Promise<GuardianOption[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query<GuardianOption>(
+      "SELECT id, name, relation, phone, email FROM guardians ORDER BY name",
+    );
+    return result.rows;
+  });
+}
+
+export async function getGuardian(session: Session, guardianId: string): Promise<GuardianOption | null> {
+  return withSession(session, async (db) => {
+    const result = await db.query<GuardianOption>(
+      "SELECT id, name, relation, phone, email FROM guardians WHERE id = $1",
+      [guardianId],
+    );
+    return result.rows[0] ?? null;
   });
 }
