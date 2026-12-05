@@ -4,11 +4,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
 import { getClientDetail, listGuardians, listStaff } from "@/lib/data";
+import { listClientServiceRegistrations, listServiceTypes } from "@/lib/services";
 import { linkGuardian, updateClient, updateGuardianLink } from "../../actions";
 import { ClientForm } from "../../client-form";
 import { GuardianLinkEditor, GuardianLinkForm } from "../../guardian-link-forms";
+import { ClientServiceSection } from "@/components/service-registration-section";
 
 export const metadata = { title: "아동 수정" };
+
+const SAVED_MESSAGE: Record<string, string> = {
+  "1": "저장했습니다.",
+  service: "사업을 등록했습니다.",
+  "service-pending": "중복 예외 승인 요청을 등록했습니다. 원장 승인 후 이용할 수 있습니다.",
+  "service-approved": "중복 예외를 승인했습니다.",
+  "service-rejected": "중복 예외를 거절했습니다.",
+};
 
 export default async function EditClientPage({
   params,
@@ -23,7 +33,13 @@ export default async function EditClientPage({
   const client = await getClientDetail(session, id);
   if (!client) notFound();
 
-  const [staff, guardians] = await Promise.all([listStaff(session), listGuardians(session)]);
+  const [staff, guardians, serviceTypes, serviceRegistrations] = await Promise.all([
+    listStaff(session),
+    listGuardians(session),
+    listServiceTypes(session),
+    listClientServiceRegistrations(session, client.id),
+  ]);
+  const savedMessage = saved ? SAVED_MESSAGE[saved] : undefined;
 
   return (
     <div className="space-y-6">
@@ -38,9 +54,9 @@ export default async function EditClientPage({
         <p className="mt-1 text-sm text-ink-700">기본 정보와 보호자 연결을 함께 관리합니다.</p>
       </div>
 
-      {saved === "1" ? (
-        <p role="status" className="rounded-lg bg-success-bg px-3 py-2 text-sm text-success-ink">
-          저장했습니다.
+      {savedMessage ? (
+        <p role="status" className="rounded-lg bg-success-bg px-4 py-3 text-base text-success-ink">
+          {savedMessage}
         </p>
       ) : null}
 
@@ -66,6 +82,13 @@ export default async function EditClientPage({
           />
         </CardContent>
       </Card>
+
+      <ClientServiceSection
+        clientId={client.id}
+        role={session.role}
+        serviceTypes={serviceTypes}
+        registrations={serviceRegistrations}
+      />
 
       <Card>
         <CardHeader>

@@ -17,7 +17,7 @@ const ids = {
   guardianOther: randomUUID(),
 };
 const entity = Object.fromEntries(
-  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA1Review", "apptA2", "apptB", "apptExtra", "noteA1", "noteA1Draft", "noteA1Review", "noteA2", "noteB"].map(
+  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA1Review", "apptA2", "apptB", "apptExtra", "noteA1", "noteA1Draft", "noteA1Review", "noteA2", "noteB", "clientA3", "clientA4", "clientA5", "clientA6", "clientA7", "clientA8", "svcDevA", "svcInfantA", "svcEduA", "svcPsyA", "svcPrivateA", "svcSchoolA", "svcDevB"].map(
     (key) => [key, randomUUID()],
   ),
 );
@@ -62,6 +62,27 @@ const as = async (identity, fn) => {
 
 const selectIds = (result) => result.rows.map((row) => row.id).sort();
 
+const insertRegistration = (db, tenantId, fields) =>
+  db.query(
+    `INSERT INTO client_service_registrations
+       (tenant_id, client_id, service_type_id, area, status, exception_status,
+        exception_reason, exception_evidence, requested_by, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     RETURNING id`,
+    [
+      tenantId,
+      fields.clientId,
+      fields.serviceTypeId,
+      fields.area ?? null,
+      fields.status ?? "active",
+      fields.exceptionStatus ?? "none",
+      fields.reason ?? null,
+      fields.evidence ?? null,
+      fields.requestedBy ?? null,
+      fields.createdBy ?? fields.requestedBy ?? null,
+    ],
+  );
+
 await admin.connect();
 try {
   await admin.query("BEGIN");
@@ -101,6 +122,40 @@ try {
     `INSERT INTO client_guardians (tenant_id, client_id, guardian_id, role, can_view_report) VALUES
      ($1,$2,$3,'mother',true), ($1,$4,$3,'mother',false), ($1,$5,$6,'mother',true)`,
     [ids.tenantA, entity.clientA1, entity.guardianA, entity.clientA2, entity.clientA2, entity.guardianOther],
+  );
+  await admin.query(
+    `INSERT INTO clients (id, tenant_id, name, birth_date) VALUES
+     ($1,$7,'SVC Child 3','2019-02-01'), ($2,$7,'SVC Child 4','2019-02-02'),
+     ($3,$7,'SVC Child 5','2019-02-03'), ($4,$7,'SVC Child 6','2019-02-04'),
+     ($5,$7,'SVC Child 7','2019-02-05'), ($6,$7,'SVC Child 8','2019-02-06')`,
+    [
+      entity.clientA3, entity.clientA4, entity.clientA5,
+      entity.clientA6, entity.clientA7, entity.clientA8, ids.tenantA,
+    ],
+  );
+  await admin.query(
+    `INSERT INTO service_types
+       (id, tenant_id, code, name, category, billing_cycle, badge_key, sort_order) VALUES
+     ($1,$7,'dev_rehab','발달재활','voucher','evoucher_3period','sage',1),
+     ($2,$7,'infant_dev','영유아발달지원','local','evoucher_3period','blue',2),
+     ($3,$7,'edu_office','교육청','edu','monthly','lavender',3),
+     ($4,$7,'child_psy','아동·청소년 심리지원','local','evoucher_3period','coral',4),
+     ($5,$7,'private','일반 자비','private','immediate','sand',5),
+     ($6,$7,'school_support','학교지원','school','term','amber',6),
+     ($8,$9,'dev_rehab','발달재활','voucher','evoucher_3period','sage',1)`,
+    [
+      entity.svcDevA, entity.svcInfantA, entity.svcEduA, entity.svcPsyA,
+      entity.svcPrivateA, entity.svcSchoolA, ids.tenantA, entity.svcDevB, ids.tenantB,
+    ],
+  );
+  await admin.query(
+    `INSERT INTO service_overlap_rules
+       (tenant_id, service_type_id, conflicts_with_service_type_id, same_area_only, conflicts_area) VALUES
+     ($1,$2,$3,false,NULL), ($1,$2,$4,false,NULL), ($1,$5,$3,true,NULL), ($1,$6,$3,false,'언어치료')`,
+    [
+      ids.tenantA, entity.svcPsyA, entity.svcDevA, entity.svcInfantA,
+      entity.svcEduA, entity.svcSchoolA,
+    ],
   );
   await admin.query(
     `INSERT INTO appointments (id, tenant_id, client_id, staff_id, start_at, end_at, status) VALUES
@@ -247,6 +302,193 @@ try {
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientB], "tenant B sees only tenant B");
     assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 1, "tenant B sees only tenant B members");
   });
+
+  await as(identities.ownerA, async (db) => {
+    assert.equal((await db.query("SELECT id FROM service_types")).rowCount, 6, "owner A sees six configured service types");
+    assert.equal((await db.query("SELECT id FROM service_overlap_rules")).rowCount, 4, "owner A sees overlap rules");
+    await insertRegistration(db, ids.tenantA, { clientId: entity.clientA3, serviceTypeId: entity.svcPsyA });
+    await insertRegistration(db, ids.tenantA, { clientId: entity.clientA3, serviceTypeId: entity.svcPrivateA });
+    await insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA4,
+      serviceTypeId: entity.svcEduA,
+      area: "언어치료",
+    });
+    await insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA5,
+      serviceTypeId: entity.svcSchoolA,
+      area: "학습지원",
+    });
+    await insertRegistration(db, ids.tenantA, { clientId: entity.clientA8, serviceTypeId: entity.svcPrivateA });
+  });
+
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, { clientId: entity.clientA3, serviceTypeId: entity.svcDevA }),
+    ),
+    (error) => error.code === "23514",
+    "심리지원 ↔ 발달재활 is blocked",
+  );
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, { clientId: entity.clientA3, serviceTypeId: entity.svcInfantA }),
+    ),
+    (error) => error.code === "23514",
+    "심리지원 ↔ 영유아발달지원 is blocked",
+  );
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, {
+        clientId: entity.clientA4,
+        serviceTypeId: entity.svcDevA,
+        area: "언어치료",
+      }),
+    ),
+    (error) => error.code === "23514",
+    "교육청 ↔ 발달재활 with the same area is blocked",
+  );
+  await as(identities.ownerA, (db) =>
+    insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA4,
+      serviceTypeId: entity.svcDevA,
+      area: "놀이치료",
+    }),
+  );
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, {
+        clientId: entity.clientA5,
+        serviceTypeId: entity.svcDevA,
+        area: "언어치료",
+      }),
+    ),
+    (error) => error.code === "23514",
+    "학교지원 ↔ 언어치료 영역 is blocked",
+  );
+  await as(identities.ownerA, (db) =>
+    insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA5,
+      serviceTypeId: entity.svcDevA,
+      area: "놀이치료",
+    }),
+  );
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, { clientId: entity.clientA8, serviceTypeId: entity.svcPrivateA }),
+    ),
+    (error) => error.code === "23505",
+    "the same active service cannot be registered twice",
+  );
+
+  await as(identities.managerA, async (db) => {
+    await insertRegistration(db, ids.tenantA, { clientId: entity.clientA6, serviceTypeId: entity.svcPsyA });
+    await insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA6,
+      serviceTypeId: entity.svcDevA,
+      status: "pending",
+      exceptionStatus: "pending",
+      reason: "보호자 병행 요청",
+      evidence: "상담 기록",
+      requestedBy: ids.managerA,
+    });
+  });
+  await assert.rejects(
+    as(identities.managerA, (db) =>
+      db.query(
+        `UPDATE client_service_registrations
+         SET status='active', exception_status='approved', decided_by=$1, decided_at=now()
+         WHERE client_id=$2 AND service_type_id=$3 AND status='pending'`,
+        [ids.managerA, entity.clientA6, entity.svcDevA],
+      ),
+    ),
+    (error) => error.code === "42501",
+    "manager cannot approve an overlap exception",
+  );
+  await as(identities.ownerA, async (db) => {
+    const approved = await db.query(
+      `UPDATE client_service_registrations
+       SET status='active', exception_status='approved', decided_by=$1, decided_at=now()
+       WHERE client_id=$2 AND service_type_id=$3 AND status='pending'`,
+      [ids.ownerA, entity.clientA6, entity.svcDevA],
+    );
+    assert.equal(approved.rowCount, 1, "owner can approve an overlap exception");
+    const row = await db.query(
+      "SELECT status, exception_status FROM client_service_registrations WHERE client_id=$1 AND service_type_id=$2",
+      [entity.clientA6, entity.svcDevA],
+    );
+    assert.deepEqual(row.rows[0], { status: "active", exception_status: "approved" });
+  });
+  await assert.rejects(
+    as(identities.managerA, (db) =>
+      insertRegistration(db, ids.tenantA, {
+        clientId: entity.clientA8,
+        serviceTypeId: entity.svcSchoolA,
+        status: "active",
+        exceptionStatus: "approved",
+        reason: "r",
+        evidence: "e",
+        requestedBy: ids.managerA,
+      }),
+    ),
+    (error) => error.code === "42501",
+    "manager cannot self-approve on insert",
+  );
+
+  await as(identities.managerA, async (db) => {
+    await insertRegistration(db, ids.tenantA, { clientId: entity.clientA7, serviceTypeId: entity.svcPsyA });
+    await insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA7,
+      serviceTypeId: entity.svcDevA,
+      status: "pending",
+      exceptionStatus: "pending",
+      reason: "r",
+      evidence: "e",
+      requestedBy: ids.managerA,
+    });
+  });
+  await assert.rejects(
+    as(identities.managerA, (db) =>
+      db.query(
+        `UPDATE client_service_registrations
+         SET status='rejected', exception_status='rejected', decided_by=$1, decided_at=now()
+         WHERE client_id=$2 AND service_type_id=$3 AND status='pending'`,
+        [ids.managerA, entity.clientA7, entity.svcDevA],
+      ),
+    ),
+    (error) => error.code === "42501",
+    "manager cannot reject an overlap request",
+  );
+  await as(identities.ownerA, async (db) => {
+    const rejected = await db.query(
+      `UPDATE client_service_registrations
+       SET status='rejected', exception_status='rejected', decided_by=$1, decided_at=now()
+       WHERE client_id=$2 AND service_type_id=$3 AND status='pending'`,
+      [ids.ownerA, entity.clientA7, entity.svcDevA],
+    );
+    assert.equal(rejected.rowCount, 1, "owner can reject an overlap request");
+  });
+
+  await as(identities.ownerB, async (db) => {
+    assert.equal((await db.query("SELECT id FROM service_types")).rowCount, 1, "tenant B sees only its service type");
+    assert.equal((await db.query("SELECT id FROM service_overlap_rules")).rowCount, 0, "tenant B sees no tenant A rules");
+    assert.equal((await db.query("SELECT id FROM client_service_registrations")).rowCount, 0, "tenant B sees no tenant A registrations");
+  });
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantB, { clientId: entity.clientB, serviceTypeId: entity.svcDevB }),
+    ),
+    (error) => error.code === "42501",
+    "cross-tenant service registration is rejected",
+  );
+  await assert.rejects(
+    as(identities.guardianA, (db) =>
+      insertRegistration(db, ids.tenantA, {
+        clientId: entity.clientA1,
+        serviceTypeId: entity.svcPrivateA,
+      }),
+    ),
+    (error) => error.code === "42501",
+    "guardian cannot register a service",
+  );
 
   await assert.rejects(
     as(identities.ownerA, (db) =>

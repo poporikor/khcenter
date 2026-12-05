@@ -80,6 +80,58 @@ try {
     [guardians.kim, guardians.park, guardians.lee, TENANT_A, users.guardian.id],
   );
 
+  // 사업 6종은 코드가 아니라 설정 데이터다. 단가·등급·한도는 비워 둔다.
+  const serviceTypePresets = [
+    { code: "dev_rehab", name: "발달재활", category: "voucher", cycle: "evoucher_3period", badge: "sage", order: 1 },
+    { code: "infant_dev", name: "영유아발달지원", category: "local", cycle: "evoucher_3period", badge: "blue", order: 2 },
+    { code: "edu_office", name: "교육청", category: "edu", cycle: "monthly", badge: "lavender", order: 3 },
+    { code: "child_psy", name: "아동·청소년 심리지원", category: "local", cycle: "evoucher_3period", badge: "coral", order: 4 },
+    { code: "private", name: "일반 자비", category: "private", cycle: "immediate", badge: "sand", order: 5 },
+    { code: "school_support", name: "학교지원", category: "school", cycle: "term", badge: "amber", order: 6 },
+  ];
+  const serviceTypes = {};
+  for (const preset of serviceTypePresets) {
+    const serviceTypeId = id();
+    serviceTypes[preset.code] = serviceTypeId;
+    await db.query(
+      `INSERT INTO service_types
+         (id, tenant_id, code, name, category, billing_cycle, badge_key, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        serviceTypeId,
+        TENANT_A,
+        preset.code,
+        preset.name,
+        preset.category,
+        preset.cycle,
+        preset.badge,
+        preset.order,
+      ],
+    );
+  }
+
+  for (const [code, conflictCode, sameAreaOnly, serviceArea, conflictsArea] of [
+    ["child_psy", "dev_rehab", false, null, null],
+    ["child_psy", "infant_dev", false, null, null],
+    ["edu_office", "dev_rehab", true, null, null],
+    ["school_support", "dev_rehab", false, null, "언어치료"],
+  ]) {
+    await db.query(
+      `INSERT INTO service_overlap_rules
+         (tenant_id, service_type_id, conflicts_with_service_type_id,
+          same_area_only, service_area, conflicts_area)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        TENANT_A,
+        serviceTypes[code],
+        serviceTypes[conflictCode],
+        sameAreaOnly,
+        serviceArea,
+        conflictsArea,
+      ],
+    );
+  }
+
   const clients = {
     haneul: id(),
     seojun: id(),
@@ -103,6 +155,42 @@ try {
        ($1, $5, $6, 'father', true, true, true, true, true)`,
     [TENANT_A, clients.haneul, guardians.kim, clients.seojun, clients.jiwoo, guardians.lee],
   );
+
+  for (const registration of [
+    { client: "haneul", code: "dev_rehab", area: "언어치료", status: "active", exceptionStatus: "none" },
+    {
+      client: "haneul",
+      code: "child_psy",
+      area: "심리지원",
+      status: "pending",
+      exceptionStatus: "pending",
+      reason: "보호자 요청으로 심리지원 병행 상담",
+      evidence: "보호자 상담 기록(가짜) 2026-12-04",
+      requestedBy: users.manager.id,
+    },
+    { client: "seojun", code: "infant_dev", area: "언어치료", status: "active", exceptionStatus: "none" },
+    { client: "jiwoo", code: "edu_office", area: "언어치료", status: "active", exceptionStatus: "none" },
+    { client: "jiwoo", code: "private", area: null, status: "active", exceptionStatus: "none" },
+  ]) {
+    await db.query(
+      `INSERT INTO client_service_registrations
+         (id, tenant_id, client_id, service_type_id, area, status, exception_status,
+          exception_reason, exception_evidence, requested_by, created_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10)`,
+      [
+        id(),
+        TENANT_A,
+        clients[registration.client],
+        serviceTypes[registration.code],
+        registration.area,
+        registration.status,
+        registration.exceptionStatus,
+        registration.reason ?? null,
+        registration.evidence ?? null,
+        registration.requestedBy ?? null,
+      ],
+    );
+  }
 
   // 200명 규모 검색·페이지 나눔 확인용 가짜 아동/보호자.
   const pad3 = (value) => String(value).padStart(3, "0");
