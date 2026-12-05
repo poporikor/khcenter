@@ -45,19 +45,19 @@ export function ClientForm({
   );
 
   return (
-    <form id="client-form" action={formAction} className="space-y-5">
-      <p className="text-sm text-ink-700">이름과 생년월일은 꼭 필요합니다.</p>
+    <form id="client-form" action={formAction} className="space-y-6">
+      <p className="text-sm text-ink-700">이름과 생년월일은 꼭 필요합니다. 나머지는 나중에 채워도 됩니다.</p>
 
       {errors.form ? (
         <p
           role="alert"
-          className="rounded-lg border border-destructive/30 bg-danger-bg px-3 py-2 text-sm text-danger-ink"
+          className="rounded-xl border border-destructive/30 bg-danger-bg px-4 py-3 text-base text-danger-ink"
         >
           {errors.form}
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">이름</Label>
           <Input id="name" name="name" defaultValue={initial?.name ?? ""} required maxLength={80} />
@@ -107,10 +107,10 @@ export function ClientForm({
         open={hasOptional}
         className="rounded-xl border border-ivory-300 bg-ivory-100 p-4"
       >
-        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-ink-900">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-900">
           추가 정보 (선택)
         </summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="gender">성별</Label>
             <Select id="gender" name="gender" defaultValue={initial?.gender ?? ""}>

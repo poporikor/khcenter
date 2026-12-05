@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { loginAction } from "./actions";
+import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,9 +45,9 @@ export default async function LoginPage({
               width={1600}
               height={480}
               priority
-              className="h-auto w-64 min-[360px]:w-80 sm:w-96"
+              className="h-auto w-full max-w-xs sm:max-w-sm"
             />
-            <h1 className="mt-5 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
+            <h1 className="mt-6 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
               오늘 할 일부터
               <br />
               한 화면에.
@@ -55,10 +56,17 @@ export default async function LoginPage({
               원장·실장·치료사·보호자가 같은 기록을 역할에 맞게 봅니다.
             </p>
           </div>
-          <ul className="space-y-2 text-sm text-ink-700">
-            <li>오늘 일정과 미작성 일지</li>
-            <li>아동·보호자 기록</li>
-            <li>휴대폰에서도 같은 화면</li>
+          <ul className="space-y-2.5 text-sm text-ink-700">
+            {["오늘 일정과 미작성 일지", "아동·보호자 기록", "휴대폰에서도 같은 화면"].map(
+              (item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span aria-hidden className="font-semibold text-sage-600">
+                    ✓
+                  </span>
+                  {item}
+                </li>
+              ),
+            )}
           </ul>
         </section>
 
@@ -66,15 +74,12 @@ export default async function LoginPage({
           <h2 className="text-xl font-semibold text-ink-900">로그인</h2>
           <p className="mt-1 text-sm text-ink-700">센터에서 받은 이메일과 비밀번호를 입력하세요.</p>
           {errorMessage ? (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg border border-destructive/30 bg-danger-bg px-3 py-2 text-sm text-danger-ink"
-            >
+            <StatusMessage tone="error" className="mt-4">
               {errorMessage}
-            </p>
+            </StatusMessage>
           ) : null}
 
-          <form action={loginAction} className="mt-5 space-y-4">
+          <form action={loginAction} className="mt-6 space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email">이메일</Label>
               <Input
@@ -101,8 +106,8 @@ export default async function LoginPage({
             </Button>
           </form>
 
-          <details className="mt-6 rounded-lg border border-ivory-300 bg-ivory-100 p-3 text-sm">
-            <summary className="min-h-11 cursor-pointer py-3 font-semibold text-ink-900">
+          <details className="mt-6 rounded-lg border border-ivory-300 bg-ivory-100 p-4 text-sm">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-ink-900">
               데모 계정 보기
             </summary>
             <ul className="space-y-2 text-ink-700">

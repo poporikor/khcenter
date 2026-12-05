@@ -21,8 +21,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         본문으로 바로가기
       </a>
       <header className="border-b border-ivory-300 bg-ivory/95">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-2 sm:px-6">
-          <div className="flex min-w-0 items-center gap-4">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-5">
             <Link href="/" className="flex shrink-0 items-center">
               <Image
                 src="/brand/khcenter-horizontal.png"
@@ -30,7 +30,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                 width={1600}
                 height={480}
                 priority
-                className="h-16 w-auto min-[380px]:h-20 sm:h-24"
+                className="h-12 w-auto sm:h-14"
               />
             </Link>
             <div className="hidden lg:block">
@@ -44,7 +44,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               <Badge variant="neutral">{ROLE_LABEL[session.role]}</Badge>
             </div>
             <form action={logoutAction}>
-              <Button type="submit" variant="outline" size="sm" className="px-3">
+              <Button type="submit" variant="outline" size="sm" className="px-4">
                 로그아웃
               </Button>
             </form>
@@ -52,12 +52,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:py-10">
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
         {children}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ivory-300 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="mx-auto w-full max-w-5xl">
+      <div
+        data-bottom-nav
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-ivory-300 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(43_47_51_/_0.06)] lg:hidden"
+      >
+        <div className="mx-auto w-full max-w-6xl">
           <AppNav mobile />
         </div>
       </div>

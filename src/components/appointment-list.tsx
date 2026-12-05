@@ -17,7 +17,7 @@ export function AppointmentList({
   emptyMessage?: string;
 }) {
   if (items.length === 0) {
-    return <p className="py-8 text-center text-sm text-ink-700">{emptyMessage}</p>;
+    return <p className="py-10 text-center text-base text-ink-700">{emptyMessage}</p>;
   }
 
   return (
@@ -25,8 +25,8 @@ export function AppointmentList({
       {items.map((item) => {
         const missingNote = canWriteNotes && item.status === "done" && !item.noteStatus;
         return (
-          <li key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-4">
-            <div className="w-20 shrink-0 text-sm font-semibold tabular-nums text-ink-900">
+          <li key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
+            <div className="shrink-0 text-base font-semibold leading-snug tabular-nums text-ink-900 sm:w-28">
               {showDate ? formatDate(item.startAt) : formatTime(item.startAt)}
               {showDate ? <span className="block text-xs font-normal text-ink-700">{formatTime(item.startAt)}</span> : null}
             </div>

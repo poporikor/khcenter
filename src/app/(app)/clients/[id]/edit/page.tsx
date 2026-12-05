@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SectionDisclosure } from "@/components/section-disclosure";
+import { StatusMessage } from "@/components/status-message";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
@@ -42,23 +44,21 @@ export default async function EditClientPage({
   const savedMessage = saved ? SAVED_MESSAGE[saved] : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Link
           href={`/clients/${client.id}`}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
           {client.name} 상세
         </Link>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{client.name} 수정</h1>
-        <p className="mt-1 text-sm text-ink-700">기본 정보와 보호자 연결을 함께 관리합니다.</p>
+        <p className="mt-1 text-base text-ink-700">
+          기본 정보와 사업·보호자 연결을 이 화면에서 관리합니다.
+        </p>
       </div>
 
-      {savedMessage ? (
-        <p role="status" className="rounded-lg bg-success-bg px-4 py-3 text-base text-success-ink">
-          {savedMessage}
-        </p>
-      ) : null}
+      {savedMessage ? <StatusMessage tone="success">{savedMessage}</StatusMessage> : null}
 
       <Card>
         <CardHeader>
@@ -90,18 +90,17 @@ export default async function EditClientPage({
         registrations={serviceRegistrations}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>보호자 연결</CardTitle>
-          <CardDescription>
+      <SectionDisclosure title="보호자 연결" meta={`${client.guardians.length}명`}>
+        <div className="space-y-5">
+          <p className="text-sm text-ink-700">
             한 아이에 여러 보호자, 한 보호자에 여러 아이를 연결할 수 있습니다. 법정대리인과
             수신·결제 역할을 보호자별로 지정합니다.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
+          </p>
           <div id="linked-guardians">
             {client.guardians.length === 0 ? (
-              <p className="py-4 text-sm text-ink-700">연결된 보호자가 없습니다.</p>
+              <p className="rounded-xl border border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-6 text-center text-base text-ink-700">
+                연결된 보호자가 없습니다.
+              </p>
             ) : (
               <div className="divide-y divide-ivory-200">
                 {client.guardians.map((guardian) => (
@@ -124,7 +123,7 @@ export default async function EditClientPage({
           </div>
 
           {guardians.length === 0 ? (
-            <p className="text-sm text-ink-700">등록된 보호자가 없습니다. 먼저 보호자를 등록해 주세요.</p>
+            <p className="text-base text-ink-700">등록된 보호자가 없습니다. 먼저 보호자를 등록해 주세요.</p>
           ) : (
             <GuardianLinkForm
               action={linkGuardian.bind(null, client.id)}
@@ -132,11 +131,11 @@ export default async function EditClientPage({
             />
           )}
 
-          <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href={`/guardians/new?clientId=${client.id}`}>새 보호자 등록</Link>
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionDisclosure>
     </div>
   );
 }

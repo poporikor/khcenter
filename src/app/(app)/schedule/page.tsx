@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ScheduleAppointment } from "@/components/schedule-appointment";
+import { StatusMessage } from "@/components/status-message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import {
   startOfWeek,
   WEEKDAYS,
   WEEKDAY_ORDER_MONDAY_FIRST,
+  weekdayLabel,
 } from "@/lib/schedule";
 import { canManageClients } from "@/lib/validation";
 
@@ -100,8 +102,8 @@ export default async function SchedulePage({
     : undefined;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold text-ink-900">일정</h1>
           <p className="mt-1 text-base text-ink-700">
@@ -115,21 +117,13 @@ export default async function SchedulePage({
         ) : null}
       </div>
 
-      {savedMessage ? (
-        <p role="status" className="rounded-lg bg-success-bg px-4 py-3 text-base text-success-ink">
-          {savedMessage}
-        </p>
-      ) : null}
-      {errorMessage ? (
-        <p role="alert" className="rounded-lg bg-danger-bg px-4 py-3 text-base text-danger-ink">
-          {errorMessage}
-        </p>
-      ) : null}
+      {savedMessage ? <StatusMessage tone="success">{savedMessage}</StatusMessage> : null}
+      {errorMessage ? <StatusMessage tone="error">{errorMessage}</StatusMessage> : null}
 
       <Card>
-        <CardContent className="space-y-4 pt-5 sm:pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-2">
+        <CardContent className="space-y-5 p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid grid-cols-3 gap-2 sm:flex">
               <Button asChild variant="outline" size="sm">
                 <Link href={href(view, previousDate)}>이전</Link>
               </Button>
@@ -140,11 +134,11 @@ export default async function SchedulePage({
                 <Link href={href(view, nextDate)}>다음</Link>
               </Button>
             </div>
-            <div className="flex rounded-full border border-ivory-300 bg-ivory-100 p-1">
+            <div className="flex self-start rounded-full border border-ivory-300 bg-ivory-100 p-1">
               <Link
                 href={href("week", anchor)}
                 aria-current={view === "week" ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-full px-4 text-base font-semibold ${
+                className={`flex min-h-11 items-center rounded-full px-5 text-base font-semibold ${
                   view === "week" ? "bg-white text-sage-700 shadow-soft" : "text-ink-700"
                 }`}
               >
@@ -153,7 +147,7 @@ export default async function SchedulePage({
               <Link
                 href={href("month", anchor)}
                 aria-current={view === "month" ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-full px-4 text-base font-semibold ${
+                className={`flex min-h-11 items-center rounded-full px-5 text-base font-semibold ${
                   view === "month" ? "bg-white text-sage-700 shadow-soft" : "text-ink-700"
                 }`}
               >
@@ -169,35 +163,105 @@ export default async function SchedulePage({
 
       {view === "week" ? (
         <div className="space-y-5">
-          {weekDays.map((day) => {
-            const dayItems = grouped.get(day) ?? [];
-            return (
-              <Card key={day}>
-                <CardHeader className="flex-row items-center justify-between gap-3">
-                  <CardTitle className="text-lg">{formatDateWithYear(kstStart(day))}</CardTitle>
-                  <Badge variant="neutral">{dayItems.length}회기</Badge>
-                </CardHeader>
-                <CardContent>
-                  {dayItems.length === 0 ? (
-                    <p className="py-6 text-center text-base text-ink-700">
-                      이 날짜에 회기가 없습니다.
-                    </p>
-                  ) : (
-                    <ul className="space-y-3">
-                      {dayItems.map((appointment) => (
-                        <ScheduleAppointment
-                          key={appointment.id}
-                          appointment={appointment}
-                          canManage={canManage}
-                          canRecord={canRecord}
-                        />
-                      ))}
-                    </ul>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
+          <Card>
+            <CardContent className="p-3 sm:p-4">
+              <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="list" aria-label="이번 주 요약">
+                {weekDays.map((day) => {
+                  const count = grouped.get(day)?.length ?? 0;
+                  const isToday = day === today;
+                  const label = weekdayLabel(day);
+                  return (
+                    <div
+                      key={day}
+                      role="listitem"
+                      aria-label={`${label}요일 ${Number(day.slice(8, 10))}일, ${count}회기`}
+                      className={`rounded-lg border px-1 py-2 text-center sm:rounded-xl sm:px-2 sm:py-3 ${
+                        isToday ? "border-sage-600 bg-sage-100" : "border-ivory-200 bg-white"
+                      }`}
+                    >
+                      <p
+                        className={`text-xs font-semibold ${
+                          isToday ? "text-sage-700" : "text-ink-700"
+                        }`}
+                      >
+                        {label}
+                      </p>
+                      <p
+                        className={`mt-0.5 text-xl leading-tight font-semibold tabular-nums ${
+                          isToday ? "text-sage-800" : "text-ink-900"
+                        }`}
+                      >
+                        {Number(day.slice(8, 10))}
+                      </p>
+                      <p
+                        className={`mt-0.5 text-xs tabular-nums ${
+                          count === 0 ? "text-ink-500" : "text-ink-700"
+                        }`}
+                      >
+                        {count === 0 ? "—" : `${count}회기`}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          {items.length === 0 ? (
+            <Card>
+              <CardContent className="p-6">
+                <div className="rounded-xl border border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-12 text-center">
+                  <p className="text-base font-medium text-ink-900">
+                    이번 주에는 예정된 회기가 없습니다.
+                  </p>
+                  <p className="mt-1 text-sm text-ink-700">
+                    {canManage
+                      ? "다른 주로 이동하거나 새 일정을 등록해 보세요."
+                      : "다른 주로 이동해 보세요."}
+                  </p>
+                  {canManage ? (
+                    <Button asChild className="mt-5">
+                      <Link href={`/schedule/new?date=${anchor}`}>일정 등록</Link>
+                    </Button>
+                  ) : null}
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {weekDays
+                .filter((day) => (grouped.get(day)?.length ?? 0) > 0)
+                .map((day) => {
+                  const dayItems = grouped.get(day) ?? [];
+                  return (
+                    <section
+                      key={day}
+                      className="overflow-hidden rounded-xl border border-ivory-300 bg-card shadow-soft"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-200 bg-sage-25 px-4 py-3 sm:px-5">
+                        <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink-900">
+                          {formatDateWithYear(kstStart(day))}
+                          {day === today ? <Badge>오늘</Badge> : null}
+                        </h2>
+                        <Badge variant="neutral" className="tabular-nums">
+                          {dayItems.length}회기
+                        </Badge>
+                      </div>
+                      <ul className="space-y-3 p-4 sm:p-5">
+                        {dayItems.map((appointment) => (
+                          <ScheduleAppointment
+                            key={appointment.id}
+                            appointment={appointment}
+                            canManage={canManage}
+                            canRecord={canRecord}
+                          />
+                        ))}
+                      </ul>
+                    </section>
+                  );
+                })}
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -226,7 +290,7 @@ export default async function SchedulePage({
                     <div className="flex items-center justify-between gap-1">
                       <Link
                         href={href("week", day)}
-                        className={`inline-flex min-h-8 min-w-8 items-center justify-center rounded-full px-1 text-base font-semibold tabular-nums ${
+                        className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-1 text-base font-semibold tabular-nums ${
                           day === today ? "bg-sage-600 text-white" : inMonth ? "text-ink-900" : "text-ink-500"
                         }`}
                       >
@@ -281,7 +345,7 @@ export default async function SchedulePage({
                     key={day}
                     href={href("week", day)}
                     className={`flex min-h-11 flex-col items-center justify-center rounded-lg text-base tabular-nums ${
-                      inMonth ? "text-ink-900" : "text-ink-300"
+                      inMonth ? "text-ink-900" : "text-ink-500"
                     } ${day === today ? "bg-sage-600 text-white" : "hover:bg-sage-50"}`}
                   >
                     {Number(day.slice(8, 10))}
@@ -294,9 +358,9 @@ export default async function SchedulePage({
             {items.length === 0 ? (
               <Card>
                 <CardContent>
-                  <p className="py-8 text-center text-base text-ink-700">
-                    이 달에는 예정된 회기가 없습니다.
-                  </p>
+                  <div className="rounded-xl border border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-10 text-center">
+                    <p className="text-base text-ink-700">이 달에는 예정된 회기가 없습니다.</p>
+                  </div>
                 </CardContent>
               </Card>
             ) : (
@@ -309,7 +373,7 @@ export default async function SchedulePage({
                       <Badge variant="neutral">{grouped.get(day)?.length ?? 0}회기</Badge>
                     </CardHeader>
                     <CardContent>
-                      <ul className="space-y-1.5">
+                      <div className="space-y-1.5">
                         {(grouped.get(day) ?? []).map((appointment) => (
                           <ScheduleAppointment
                             key={appointment.id}
@@ -319,7 +383,7 @@ export default async function SchedulePage({
                             compact
                           />
                         ))}
-                      </ul>
+                      </div>
                     </CardContent>
                   </Card>
                 ))
@@ -327,10 +391,6 @@ export default async function SchedulePage({
           </div>
         </>
       )}
-
-      {items.length === 0 && view === "week" ? (
-        <p className="sr-only">이번 주에 예정된 회기가 없습니다.</p>
-      ) : null}
     </div>
   );
 }

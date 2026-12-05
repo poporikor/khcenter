@@ -29,11 +29,11 @@ export default async function NewSchedulePage({
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Link
           href={`/schedule?view=week&date=${date}`}
-          className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline"
+          className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
         >
           일정으로 돌아가기
         </Link>

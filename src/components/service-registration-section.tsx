@@ -4,9 +4,9 @@ import {
   rejectServiceRegistration,
 } from "@/app/(app)/clients/service-actions";
 import { ServiceRegistrationForm } from "@/app/(app)/clients/service-registration-form";
+import { SectionDisclosure } from "@/components/section-disclosure";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   BILLING_CYCLE_LABEL,
   EXCEPTION_STATUS_LABEL,
@@ -40,15 +40,15 @@ export function ClientServiceSection({
     .map((registration) => registration.serviceTypeId);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">사업 등록</CardTitle>
-        <CardDescription className="text-base">
+    <SectionDisclosure
+      title="사업 등록"
+      meta={registrations.length > 0 ? `${registrations.length}건` : undefined}
+    >
+      <div className="space-y-6">
+        <p className="text-sm text-ink-700">
           한 아동에 여러 사업을 등록할 수 있습니다. 정해진 중복 조합은 예외 사유·증빙을
           입력하고 원장 승인을 받아야 합니다.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+        </p>
         {registrations.length === 0 ? (
           <p className="rounded-lg border border-ivory-300 bg-ivory-100 px-4 py-4 text-base text-ink-700">
             등록된 사업이 없습니다.
@@ -135,7 +135,7 @@ export function ClientServiceSection({
         )}
 
         <div className="rounded-xl border border-ivory-300 p-4 sm:p-5">
-          <h3 className="text-base font-semibold text-ink-900">사업 추가</h3>
+          <h3 className="text-lg font-semibold text-ink-900">사업 추가</h3>
           <div className="mt-4">
             <ServiceRegistrationForm
               action={addServiceRegistration.bind(null, clientId)}
@@ -145,7 +145,7 @@ export function ClientServiceSection({
             />
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </SectionDisclosure>
   );
 }

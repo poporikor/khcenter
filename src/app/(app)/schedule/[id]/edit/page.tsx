@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AppointmentForm } from "../../appointment-form";
 import { cancelAppointment, updateAppointment } from "../../actions";
 import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-badge";
+import { StatusMessage } from "@/components/status-message";
 import { ConfirmSubmit } from "@/components/confirm-submit";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,11 +39,11 @@ export default async function EditSchedulePage({
     appointment.status === "no_show" || appointment.status === "canceled";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Link
           href={`/schedule?view=week&date=${kstDateKey(appointment.startAt)}`}
-          className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline"
+          className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
         >
           일정으로 돌아가기
         </Link>
@@ -60,11 +61,7 @@ export default async function EditSchedulePage({
         </p>
       </div>
 
-      {saved === "1" ? (
-        <p role="status" className="rounded-lg bg-success-bg px-4 py-3 text-base text-success-ink">
-          일정을 저장했습니다.
-        </p>
-      ) : null}
+      {saved === "1" ? <StatusMessage tone="success">일정을 저장했습니다.</StatusMessage> : null}
 
       <Card>
         <CardHeader>

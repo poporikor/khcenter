@@ -33,9 +33,11 @@ function Stat({
   }[tone];
 
   return (
-    <div className={`rounded-xl border border-ivory-300 ${toneClass} p-4`}>
-      <p className="text-sm font-medium text-ink-700">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums text-ink-900">{value}</p>
+    <div className={`rounded-xl border border-ivory-300 ${toneClass} p-5`}>
+      <p className="text-base font-medium text-ink-700">{label}</p>
+      <p className="mt-1 text-3xl leading-tight font-semibold tabular-nums text-ink-900 sm:text-4xl">
+        {value}
+      </p>
       {hint ? <p className="mt-1 text-xs text-ink-700">{hint}</p> : null}
     </div>
   );
@@ -50,13 +52,13 @@ function ChildrenCard({ clients }: { clients: ClientSummary[] }) {
       </CardHeader>
       <CardContent>
         {clients.length === 0 ? (
-          <p className="py-6 text-center text-sm text-ink-700">
+          <p className="py-10 text-center text-base text-ink-700">
             연결된 아동이 없습니다. 센터에 연결을 요청해 주세요.
           </p>
         ) : (
           <ul className="divide-y divide-ivory-200">
             {clients.map((client) => (
-              <li key={client.id} className="flex items-center justify-between gap-3 py-3">
+              <li key={client.id} className="flex items-center justify-between gap-3 py-4">
                 <div>
                   <Link
                     href={`/clients/${client.id}`}
@@ -66,7 +68,9 @@ function ChildrenCard({ clients }: { clients: ClientSummary[] }) {
                   </Link>
                   <p className="text-sm text-ink-700">{client.therapistName ?? "담당 미배정"}</p>
                 </div>
-                <Badge variant="neutral">보호자 {client.guardianCount}명</Badge>
+                <Badge variant="neutral" className="tabular-nums">
+                  보호자 {client.guardianCount}명
+                </Badge>
               </li>
             ))}
           </ul>
@@ -92,16 +96,16 @@ export default async function DashboardPage() {
   const progress = today.length === 0 ? 0 : Math.round((done / today.length) * 100);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-ink-700">{formatDateWithYear(new Date())}</p>
+        <p className="text-sm font-medium text-ink-700">{formatDateWithYear(new Date())}</p>
         <h1 className="font-display text-3xl font-bold text-ink-900">오늘 할 일</h1>
         <p className="text-sm text-ink-700">
           {session.name} {ROLE_LABEL[session.role]}으로 로그인했습니다.
         </p>
       </div>
 
-      <div className={`grid gap-3 ${isGuardian ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-2 lg:grid-cols-4"}`}>
+      <div className={`grid gap-4 ${isGuardian ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-2 lg:grid-cols-4"}`}>
         <Stat label={isGuardian ? "연결 아동" : "관리 중인 아동"} value={clientCount} />
         <Stat label="오늘 일정" value={today.length} hint={`예정 ${scheduled}건`} tone="info" />
         <Stat label="오늘 완료" value={done} hint={`진행률 ${progress}%`} />
@@ -146,11 +150,11 @@ export default async function DashboardPage() {
               </CardHeader>
               <CardContent>
                 {missing.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-ink-700">밀린 일지가 없습니다.</p>
+                  <p className="py-10 text-center text-base text-ink-700">밀린 일지가 없습니다.</p>
                 ) : (
                   <ul className="divide-y divide-ivory-200">
                     {missing.map((item) => (
-                      <li key={item.id} className="py-3">
+                      <li key={item.id} className="py-4">
                         <div className="flex items-center justify-between gap-2">
                           <Link
                             href={`/notes/${item.id}`}

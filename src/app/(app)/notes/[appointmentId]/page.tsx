@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { saveNote } from "./actions";
 import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-badge";
+import { StatusMessage } from "@/components/status-message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,11 +35,11 @@ export default async function NotePage({
   const content = detail.note?.content ?? EMPTY_NOTE_CONTENT;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
           오늘 할 일
         </Link>
@@ -49,18 +50,14 @@ export default async function NotePage({
           <AppointmentStatusBadge status={detail.appointment.status} />
           {detail.note ? <NoteStatusBadge status={detail.note.status} /> : <Badge variant="warning"><span aria-hidden>!</span>미작성</Badge>}
         </div>
-        <p className="mt-1 text-sm text-ink-700">
+        <p className="mt-1 text-base text-ink-700">
           {formatDateWithYear(detail.appointment.startAt)} {formatTime(detail.appointment.startAt)} ·{" "}
           {detail.appointment.therapistName}
           {detail.appointment.room ? ` · ${detail.appointment.room}` : ""}
         </p>
       </div>
 
-      {saved === "1" ? (
-        <p role="status" className="rounded-lg bg-success-bg px-3 py-2 text-sm text-success-ink">
-          일지를 저장했습니다.
-        </p>
-      ) : null}
+      {saved === "1" ? <StatusMessage tone="success">일지를 저장했습니다.</StatusMessage> : null}
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Card>
@@ -72,8 +69,8 @@ export default async function NotePage({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form action={saveNote.bind(null, detail.appointment.id)} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form action={saveNote.bind(null, detail.appointment.id)} className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
                 {NOTE_CONTENT_FIELDS.map((field) => (
                   <div key={field.key} className="space-y-2">
                     <Label htmlFor={field.key}>{field.label}</Label>
@@ -96,7 +93,7 @@ export default async function NotePage({
                   저장
                 </Button>
                 <details className="w-full sm:w-auto">
-                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-sage-700 underline">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-sage-700 underline underline-offset-4">
                     다른 상태로 저장
                   </summary>
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -120,7 +117,7 @@ export default async function NotePage({
           </CardHeader>
           <CardContent>
             {detail.history.length === 0 ? (
-              <p className="py-6 text-center text-sm text-ink-700">아직 이전 버전이 없습니다.</p>
+              <p className="py-10 text-center text-base text-ink-700">아직 이전 버전이 없습니다.</p>
             ) : (
               <ol className="space-y-3">
                 {detail.history.map((revision, index) => (

@@ -9,6 +9,8 @@ loadEnv();
 
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const SET = process.argv[2] ?? "before";
+const ONLY = process.argv[3] ?? null;
+const WIDTH_ONLY = process.argv[4] ?? null;
 const OUT = path.join(
   "docs",
   "screenshots",
@@ -77,10 +79,30 @@ const failedAppointment =
           [tenantId],
         )
       ).rows[0]?.id;
+const editClientId =
+  SET === "redesign"
+    ? (
+        (
+          await db.query(
+            `SELECT id FROM clients WHERE tenant_id = $1 AND name = '김하늘' LIMIT 1`,
+            [tenantId],
+          )
+        ).rows[0] ??
+        (
+          await db.query(
+            `SELECT id FROM clients WHERE tenant_id = $1 ORDER BY name LIMIT 1`,
+            [tenantId],
+          )
+        ).rows[0]
+      )?.id
+    : null;
 await db.end();
 
 if (!noteToConfirm || !noteToWrite) {
   throw new Error("seeded note fixtures not found; run npm run db:seed first");
+}
+if (SET === "redesign" && !editClientId) {
+  throw new Error("seeded client fixture not found; run npm run db:seed first");
 }
 
 const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "khcenter-shots-"));
@@ -214,6 +236,15 @@ async function setViewport(width, height) {
 
 async function capture(name, url) {
   await goto(url);
+  await evaluate(`(() => {
+    const nav = document.querySelector("[data-bottom-nav]");
+    if (nav) {
+      nav.style.position = "static";
+      if (nav.parentElement) nav.parentElement.style.paddingBottom = "0";
+    }
+    return true;
+  })()`).catch(() => {});
+  await sleep(200);
   const metrics = await send("Page.getLayoutMetrics");
   const size = metrics.cssContentSize ?? metrics.contentSize;
   const { data } = await send("Page.captureScreenshot", {
@@ -242,6 +273,20 @@ if (MONTH_ONLY) {
   add("06-owner-schedule", `${BASE}/schedule`);
   add("07-owner-note-write", `${BASE}/notes/${noteToWrite}`);
   add("08-owner-note-confirm", `${BASE}/notes/${noteToConfirm}`);
+} else if (SET === "redesign") {
+  add("01-login", `${BASE}/login`);
+  add("02-owner-dashboard", `${BASE}/`);
+  add("03-therapist-dashboard", `${BASE}/`);
+  add("04-clients", `${BASE}/clients`);
+  add("05-client-new", `${BASE}/clients/new`);
+  add("06-client-edit", `${BASE}/clients/${editClientId}/edit`);
+  add("07-schedule-week", `${BASE}/schedule?view=week`);
+  add("08-schedule-month", `${BASE}/schedule?view=month`);
+  add("09-note-write", `${BASE}/notes/${noteToWrite}`);
+  add("10-note-confirm", `${BASE}/notes/${noteToConfirm}`);
+  add("11-state-empty", `${BASE}/clients?q=${encodeURIComponent("없는이름")}`);
+  add("12-state-error", `${BASE}/schedule?view=week&error=notfound`);
+  add("13-state-saved", `${BASE}/schedule?view=week&saved=updated`);
 } else {
   add("01-schedule-week", `${BASE}/schedule?view=week`);
   add("02-schedule-month", `${BASE}/schedule?view=month`);
@@ -260,12 +305,18 @@ try {
   await send("Log.enable");
   await send("Network.enable");
 
-  for (const target of targets) {
+  const selectedTargets = ONLY && ONLY !== "all"
+    ? targets.filter((target) => target.name.includes(ONLY))
+    : targets;
+  if (selectedTargets.length === 0) throw new Error(`no capture target matches ${ONLY}`);
+
+  for (const target of selectedTargets) {
     if (target.name === "01-login") {
       for (const [width, height, label] of [
         [1440, 900, "1440"],
         [390, 844, "390"],
       ]) {
+        if (WIDTH_ONLY && label !== WIDTH_ONLY) continue;
         await send("Network.clearBrowserCookies");
         await setViewport(width, height);
         await capture(`${target.name}-${label}`, target.url);
@@ -277,6 +328,7 @@ try {
         [1440, 900, "1440"],
         [390, 844, "390"],
       ]) {
+        if (WIDTH_ONLY && label !== WIDTH_ONLY) continue;
         await login("owner@khcenter.test", "Owner1234!");
         await setViewport(width, height);
         await capture(`${target.name}-${label}`, target.url);
@@ -287,7 +339,12 @@ try {
       [1440, 900, "1440"],
       [390, 844, "390"],
     ]) {
-      await login("owner@khcenter.test", "Owner1234!");
+      if (WIDTH_ONLY && label !== WIDTH_ONLY) continue;
+      const [email, password] =
+        target.name === "03-therapist-dashboard"
+          ? ["therapist@khcenter.test", "Therapist1234!"]
+          : ["owner@khcenter.test", "Owner1234!"];
+      await login(email, password);
       await setViewport(width, height);
       await capture(`${target.name}-${label}`, target.url);
     }
@@ -308,7 +365,7 @@ try {
     console.error("browser errors:", browserErrors);
     process.exitCode = 1;
   }
-  console.log(`done: ${OUT} (${targets.length} screens x 2 widths)`);
+  console.log(`done: ${OUT} (${selectedTargets.length} screens x 2 widths)`);
 } finally {
   ws.close();
   chrome.kill();

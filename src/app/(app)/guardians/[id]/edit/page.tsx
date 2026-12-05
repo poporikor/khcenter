@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { StatusMessage } from "@/components/status-message";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
 import { getGuardian } from "@/lib/data";
@@ -22,23 +23,19 @@ export default async function EditGuardianPage({
   if (!guardian) notFound();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Link
           href="/clients"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
           아동 목록
         </Link>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{guardian.name} 수정</h1>
-        <p className="mt-1 text-sm text-ink-700">보호자 연락처와 관계를 수정합니다.</p>
+        <p className="mt-1 text-base text-ink-700">보호자 연락처와 관계를 수정합니다.</p>
       </div>
 
-      {saved === "1" ? (
-        <p role="status" className="rounded-lg bg-success-bg px-3 py-2 text-sm text-success-ink">
-          저장했습니다.
-        </p>
-      ) : null}
+      {saved === "1" ? <StatusMessage tone="success">저장했습니다.</StatusMessage> : null}
 
       <Card>
         <CardHeader>

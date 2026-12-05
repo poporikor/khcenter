@@ -27,11 +27,11 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   const canManage = canManageClients(session.role);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <Link
           href="/clients"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
           아동 목록
         </Link>
@@ -40,11 +40,11 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           <Badge variant={client.status === "active" ? "success" : "neutral"}>
             {CLIENT_STATUS_LABEL[client.status] ?? client.status}
           </Badge>
-          <span className="text-sm text-ink-700">
+          <span className="text-base text-ink-700">
             만 {ageFromBirthDate(client.birthDate)}세 · {formatBirthDate(client.birthDate)}
           </span>
           {canManage ? (
-            <Button asChild size="sm" variant="outline" className="ml-auto">
+            <Button asChild variant="outline" className="w-full sm:ml-auto sm:w-auto">
               <Link href={`/clients/${client.id}/edit`}>수정</Link>
             </Button>
           ) : null}
@@ -61,7 +61,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <dt className="text-ink-700">담당 치료사</dt>
               <dd className="font-medium text-ink-900">{client.therapistName ?? "미배정"}</dd>
               <dt className="text-ink-700">생년월일</dt>
-              <dd className="font-medium text-ink-900">{formatBirthDate(client.birthDate)}</dd>
+              <dd className="font-medium tabular-nums text-ink-900">{formatBirthDate(client.birthDate)}</dd>
               <dt className="text-ink-700">성별</dt>
               <dd className="font-medium text-ink-900">
                 {client.gender ? GENDER_LABEL[client.gender] ?? client.gender : "미기재"}
@@ -69,7 +69,9 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <dt className="text-ink-700">유입 경로</dt>
               <dd className="font-medium text-ink-900">{client.referralSource ?? "미기재"}</dd>
               <dt className="text-ink-700">메모</dt>
-              <dd className="col-span-1 font-medium text-ink-900">{client.memo ?? "없음"}</dd>
+              <dd className="col-span-2 whitespace-pre-wrap break-words font-medium text-ink-900">
+                {client.memo ?? "없음"}
+              </dd>
             </dl>
           </CardContent>
         </Card>
@@ -81,7 +83,14 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           </CardHeader>
           <CardContent>
             {client.guardians.length === 0 ? (
-              <p className="py-6 text-center text-sm text-ink-700">연결된 보호자가 없습니다.</p>
+              <div className="rounded-xl border border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-8 text-center">
+                <p className="text-base text-ink-700">연결된 보호자가 없습니다.</p>
+                {canManage ? (
+                  <Button asChild variant="outline" size="sm" className="mt-4">
+                    <Link href={`/clients/${client.id}/edit`}>보호자 연결하기</Link>
+                  </Button>
+                ) : null}
+              </div>
             ) : (
               <ul className="divide-y divide-ivory-200">
                 {client.guardians.map((guardian) => (
@@ -131,7 +140,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           </CardHeader>
         <CardContent>
           {client.notes.length === 0 ? (
-            <p className="py-6 text-center text-sm text-ink-700">작성된 일지가 없습니다.</p>
+            <p className="py-10 text-center text-base text-ink-700">작성된 일지가 없습니다.</p>
           ) : (
             <ul className="divide-y divide-ivory-200">
               {client.notes.map((note) => (

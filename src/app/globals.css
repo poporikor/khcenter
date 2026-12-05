@@ -5,6 +5,12 @@
     "Malgun Gothic", system-ui, sans-serif;
   --font-display: "Gowun Batang", "Noto Sans KR", serif;
 
+  /* Body copy must stay readable for non-technical staff and guardians. */
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.6;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+
   --color-ivory: #fbf9f4;
   --color-ivory-100: #f5f2ea;
   --color-ivory-200: #ede8dc;
@@ -13,7 +19,7 @@
 
   --color-ink-900: #2b2f33;
   --color-ink-700: #5a6169;
-  --color-ink-500: #7c838b;
+  --color-ink-500: #666d75;
   --color-ink-300: #a8aeb4;
   --color-brand-ink: #223029;
 
