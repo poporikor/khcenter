@@ -14,19 +14,22 @@ export default async function NewClientPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/clients" className="text-sm font-semibold text-sage-600 underline">
+        <Link
+          href="/clients"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+        >
           아동 목록
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-ink-900">아동 등록</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">아동 등록</h1>
         <p className="mt-1 text-sm text-ink-700">
-          이름·생년월일·담당 치료사를 등록한 뒤 보호자를 연결할 수 있습니다.
+          이름과 생년월일을 등록한 뒤 담당 치료사와 보호자를 연결할 수 있습니다.
         </p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>기본 정보</CardTitle>
-          <CardDescription>주민등록번호와 고유식별정보는 받지 않습니다.</CardDescription>
+          <CardDescription>주민등록번호는 받지 않습니다.</CardDescription>
         </CardHeader>
         <CardContent>
           <ClientForm action={createClient} staff={staff} />

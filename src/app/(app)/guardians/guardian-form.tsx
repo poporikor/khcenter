@@ -91,7 +91,7 @@ export function GuardianForm({
         </div>
       </div>
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} className="w-full sm:w-auto">
         {pending ? "저장 중…" : initial ? "보호자 정보 저장" : "보호자 등록"}
       </Button>
     </form>

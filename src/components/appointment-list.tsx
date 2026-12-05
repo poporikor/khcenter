@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Appointment, NoteStatus } from "@/lib/data";
 import { formatDate, formatTime } from "@/lib/format";
 
@@ -50,12 +51,11 @@ export function AppointmentList({
                 <NoteStatusBadge status={item.noteStatus as NoteStatus} />
               ) : null}
               {canWriteNotes ? (
-                <Link
-                  href={`/notes/${item.id}`}
-                  className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-sage-700 hover:bg-sage-50"
-                >
-                  {item.noteId ? "일지 보기" : "일지 작성"}
-                </Link>
+                <Button asChild size="sm" variant={item.noteId ? "outline" : "default"}>
+                  <Link href={`/notes/${item.id}`}>
+                    {item.noteId ? "일지 보기" : "일지 작성"}
+                  </Link>
+                </Button>
               ) : null}
             </div>
           </li>

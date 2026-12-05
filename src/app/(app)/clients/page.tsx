@@ -35,11 +35,11 @@ export default async function ClientsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">아동</h1>
+          <h1 className="font-display text-3xl font-bold text-ink-900">아동</h1>
           <p className="mt-1 text-sm text-ink-700">
             {session.role === "guardian"
-              ? "보호자로 연결된 아동만 표시됩니다."
-              : "재원 아동과 담당 치료사, 보호자 연결을 확인합니다."}
+              ? "내 아이로 연결된 아동만 보입니다."
+              : "아동 기록을 찾고, 담당 치료사와 보호자를 확인합니다."}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -55,7 +55,7 @@ export default async function ClientsPage({
       <Card>
         <CardHeader>
           <CardTitle>아동 검색</CardTitle>
-          <CardDescription>이름, 보호자 이름, 보호자 연락처로 찾을 수 있습니다.</CardDescription>
+          <CardDescription>이름이나 보호자 연락처로 찾아보세요.</CardDescription>
         </CardHeader>
         <CardContent>
           <form method="get" action="/clients" className="flex flex-col gap-2 sm:flex-row">
@@ -66,7 +66,7 @@ export default async function ClientsPage({
               aria-label="아동 검색"
               className="sm:max-w-sm"
             />
-            <Button type="submit" variant="outline">
+            <Button type="submit" variant="outline" className="sm:w-auto">
               검색
             </Button>
             {q ? (
@@ -81,12 +81,12 @@ export default async function ClientsPage({
       <Card>
         <CardHeader>
           <CardTitle>재원 아동 명단</CardTitle>
-          <CardDescription>행을 선택하면 보호자 연결과 최근 회기 일지를 볼 수 있습니다.</CardDescription>
+          <CardDescription>이름을 누르면 보호자와 최근 일지를 볼 수 있습니다.</CardDescription>
         </CardHeader>
         <CardContent>
           {result.items.length === 0 ? (
             <p className="py-10 text-center text-sm text-ink-700">
-              {q ? "검색 결과가 없습니다." : "표시할 아동이 없습니다."}
+              {q ? "검색 결과가 없습니다. 다른 이름으로 찾아보세요." : "아직 등록된 아동이 없습니다."}
             </p>
           ) : (
             <>
@@ -94,11 +94,11 @@ export default async function ClientsPage({
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
                     <tr className="bg-sage-50 text-sage-700">
-                      <th className="rounded-l-lg px-3 py-3 font-semibold">이름</th>
-                      <th className="px-3 py-3 font-semibold">생년월일</th>
-                      <th className="px-3 py-3 font-semibold">담당 치료사</th>
-                      <th className="px-3 py-3 font-semibold">보호자</th>
-                      <th className="rounded-r-lg px-3 py-3 font-semibold">상태</th>
+                      <th scope="col" className="rounded-l-lg px-3 py-3 font-semibold">이름</th>
+                      <th scope="col" className="px-3 py-3 font-semibold">생년월일</th>
+                      <th scope="col" className="px-3 py-3 font-semibold">담당 치료사</th>
+                      <th scope="col" className="px-3 py-3 font-semibold">보호자</th>
+                      <th scope="col" className="rounded-r-lg px-3 py-3 font-semibold">상태</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -138,7 +138,7 @@ export default async function ClientsPage({
                     <div className="flex items-center justify-between gap-3">
                       <Link
                         href={`/clients/${client.id}`}
-                        className="text-base font-semibold text-ink-900 underline-offset-4 hover:underline"
+                        className="inline-flex min-h-11 items-center text-base font-semibold text-ink-900 underline-offset-4 hover:underline"
                       >
                         {client.name}
                       </Link>

@@ -14,17 +14,23 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen pb-24 lg:pb-0">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:text-primary-foreground"
+      >
+        본문으로 바로가기
+      </a>
       <header className="border-b border-ivory-300 bg-ivory/95">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-2 sm:px-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <Link href="/" className="flex shrink-0 items-center">
               <Image
                 src="/brand/khcenter-horizontal.png"
-                alt="경희언어발달센터"
+                alt="경희언어심리지원센터"
                 width={1600}
                 height={480}
                 priority
-                className="h-12 w-auto sm:h-14"
+                className="h-16 w-auto min-[380px]:h-20 sm:h-24"
               />
             </Link>
             <div className="hidden lg:block">
@@ -32,13 +38,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <div className="hidden items-center gap-2 sm:flex">
               <span className="text-sm text-ink-700">{session.name}</span>
               <Badge variant="neutral">{ROLE_LABEL[session.role]}</Badge>
             </div>
             <form action={logoutAction}>
-              <Button type="submit" variant="outline" size="sm">
+              <Button type="submit" variant="outline" size="sm" className="px-3">
                 로그아웃
               </Button>
             </form>
@@ -46,7 +52,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:py-10">
+        {children}
+      </main>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ivory-300 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="mx-auto w-full max-w-5xl">

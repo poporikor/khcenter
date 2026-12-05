@@ -21,14 +21,14 @@ export default async function SchedulePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-ink-900">일정</h1>
+        <h1 className="font-display text-3xl font-bold text-ink-900">일정</h1>
         <p className="mt-1 text-sm text-ink-700">오늘부터 7일간의 회기입니다.</p>
       </div>
 
       {groups.size === 0 ? (
         <Card>
           <CardContent>
-            <p className="py-10 text-center text-sm text-ink-700">예정된 회기가 없습니다.</p>
+            <p className="py-10 text-center text-sm text-ink-700">이번 주 예정된 회기가 없습니다.</p>
           </CardContent>
         </Card>
       ) : (

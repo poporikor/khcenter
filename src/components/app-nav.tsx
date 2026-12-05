@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  { href: "/", label: "대시보드" },
+  { href: "/", label: "오늘" },
   { href: "/clients", label: "아동" },
   { href: "/schedule", label: "일정" },
 ];
@@ -23,8 +23,8 @@ export function AppNav({ mobile = false }: { mobile?: boolean }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-lg text-sm font-medium transition-colors",
-              mobile ? "flex min-h-14 flex-col items-center justify-center gap-0.5" : "px-3 py-2",
+              "rounded-full text-sm font-medium transition-colors",
+              mobile ? "flex min-h-14 flex-col items-center justify-center gap-0.5" : "px-4 py-2.5",
               active ? "bg-sage-100 text-sage-700" : "text-ink-700 hover:bg-sage-50 hover:text-sage-700",
             )}
           >

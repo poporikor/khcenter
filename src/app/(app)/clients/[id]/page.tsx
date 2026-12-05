@@ -29,11 +29,14 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/clients" className="text-sm font-semibold text-sage-600 underline">
+        <Link
+          href="/clients"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+        >
           아동 목록
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-ink-900">{client.name}</h1>
+          <h1 className="font-display text-3xl font-bold text-ink-900">{client.name}</h1>
           <Badge variant={client.status === "active" ? "success" : "neutral"}>
             {CLIENT_STATUS_LABEL[client.status] ?? client.status}
           </Badge>
@@ -74,7 +77,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
         <Card>
           <CardHeader>
             <CardTitle>보호자 연결</CardTitle>
-            <CardDescription>N:M 관계와 역할별 권한입니다.</CardDescription>
+            <CardDescription>아이와 연결된 보호자와 권한입니다.</CardDescription>
           </CardHeader>
           <CardContent>
             {client.guardians.length === 0 ? (
@@ -93,7 +96,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                       {canManage ? (
                         <Link
                           href={`/guardians/${guardian.id}/edit`}
-                          className="ml-auto text-sm font-semibold text-sage-600 underline"
+                          className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
                         >
                           보호자 수정
                         </Link>
@@ -122,10 +125,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>회기 일지</CardTitle>
-          <CardDescription>수정할 때마다 이전 버전이 보존됩니다.</CardDescription>
-        </CardHeader>
+          <CardHeader>
+            <CardTitle>회기 일지</CardTitle>
+            <CardDescription>저장할 때마다 이전 내용이 남습니다.</CardDescription>
+          </CardHeader>
         <CardContent>
           {client.notes.length === 0 ? (
             <p className="py-6 text-center text-sm text-ink-700">작성된 일지가 없습니다.</p>
@@ -144,7 +147,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                     {canWriteNotes ? (
                       <Link
                         href={`/notes/${note.appointmentId}`}
-                        className="text-sm font-semibold text-sage-600 underline"
+                        className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
                       >
                         일지 보기
                       </Link>

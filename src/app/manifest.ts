@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "경희언어발달센터 운영",
-    short_name: "경희센터",
-    description: "아동·보호자·일정·회기 일지를 한 곳에서 관리하는 센터 운영 MVP",
+    name: "경희언어심리지원센터",
+    short_name: "경희언어심리지원센터",
+    description: "아동·보호자·일정·일지를 한 곳에서 관리합니다.",
     start_url: "/",
     display: "standalone",
     background_color: "#FBF9F4",

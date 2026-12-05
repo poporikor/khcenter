@@ -165,6 +165,15 @@ try {
 
   await goto(`${BASE}/login`);
   await shot("00-login");
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await goto(`${BASE}/login`);
+  await shot("00b-login-mobile");
+  await send("Emulation.clearDeviceMetricsOverride");
   await login("owner@khcenter.test", "Owner1234!");
   const heading = await evaluate("document.querySelector('h1')?.textContent");
   if (heading !== "오늘 할 일") {
@@ -272,6 +281,9 @@ try {
   if (!noteHref) throw new Error("no note link found");
   await goto(`${BASE}${noteHref}`);
   const noteHeading = await evaluate("document.querySelector('h1')?.textContent");
+  const versionBefore = await evaluate(
+    "Number(document.body.innerText.match(/현재 v(\\d+)/)?.[1] ?? 0)",
+  );
   await shot("04-owner-note");
 
   const noteFields = {
@@ -280,7 +292,7 @@ try {
     activity: "그림카드 분류",
     child_response: "스스로 3회 시도",
     evaluation: "3회 중 2회 성공",
-    next_plan: "'왜?' 질문 넣기",
+    next_plan: `'왜?' 질문 넣기 (${runId})`,
   };
   await evaluate(`(() => {
     const form = document.querySelector('form:has(textarea)');
@@ -292,7 +304,9 @@ try {
     return true;
   })()`);
   await waitFor(`location.search.includes("saved=1")`);
-  await waitFor(`document.body.innerText.includes("현재 v1")`);
+  await waitFor(
+    `document.body.innerText.includes(${JSON.stringify(`현재 v${versionBefore + 1}`)})`,
+  );
   await evaluate(`(() => {
     const form = document.querySelector('form:has(textarea)');
     const nextPlan = form.querySelector('textarea[name="next_plan"]');
@@ -300,8 +314,12 @@ try {
     form.requestSubmit(form.querySelector('button[value="approved"]'));
     return true;
   })()`);
-  await waitFor(`document.body.innerText.includes("현재 v2")`);
-  await waitFor(`document.body.innerText.includes("v1")`);
+  await waitFor(
+    `document.body.innerText.includes(${JSON.stringify(`현재 v${versionBefore + 2}`)})`,
+  );
+  await waitFor(
+    `document.body.innerText.includes(${JSON.stringify(`v${versionBefore + 1}`)})`,
+  );
   await shot("04b-owner-note-history");
 
   await send("Emulation.setDeviceMetricsOverride", {
@@ -312,6 +330,14 @@ try {
   });
   await goto(`${BASE}/`);
   await shot("05-owner-dashboard-mobile");
+  await goto(`${BASE}/clients`);
+  await shot("05b-owner-clients-mobile");
+  await goto(`${BASE}/clients/new`);
+  await shot("05c-owner-client-new-mobile");
+  await goto(`${BASE}/schedule`);
+  await shot("05d-owner-schedule-mobile");
+  await goto(`${BASE}${noteHref}`);
+  await shot("05e-owner-note-mobile");
   await send("Emulation.clearDeviceMetricsOverride");
 
   await send("Network.clearBrowserCookies");

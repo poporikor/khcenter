@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo",
+  --font-sans: "Noto Sans KR", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo",
     "Malgun Gothic", system-ui, sans-serif;
+  --font-display: "Gowun Batang", "Noto Sans KR", serif;
 
   --color-ivory: #fbf9f4;
   --color-ivory-100: #f5f2ea;
@@ -69,9 +70,9 @@
   --color-biz-school-bg: #fbedd0;
   --color-biz-school-ink: #7d5a18;
 
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
-  --shadow-soft: 0 1px 2px rgb(43 47 51 / 0.06);
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.125rem;
+  --shadow-soft: 0 1px 2px rgb(43 47 51 / 0.04), 0 8px 24px rgb(43 47 51 / 0.05);
 }
 
 @layer base {
@@ -83,7 +84,13 @@
     background-color: var(--color-ivory);
     color: var(--color-ink-900);
     font-family: var(--font-sans);
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
   }
 
   ::selection {

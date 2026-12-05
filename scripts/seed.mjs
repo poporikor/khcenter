@@ -29,7 +29,7 @@ try {
 
   await db.query(
     "INSERT INTO tenants (id, name) VALUES ($1, $2), ($3, $4)",
-    [TENANT_A, "경희언어발달센터 (데모)", TENANT_B, "2호 테스트 센터 (격리 확인용)"],
+    [TENANT_A, "경희언어심리지원센터 (데모)", TENANT_B, "2호 테스트 센터 (격리 확인용)"],
   );
 
   const users = {

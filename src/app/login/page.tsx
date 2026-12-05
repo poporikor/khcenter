@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loginAction } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -36,18 +35,18 @@ export default async function LoginPage({
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:py-12">
-      <Card className="w-full max-w-4xl overflow-hidden rounded-2xl md:grid md:grid-cols-[1.05fr_1fr]">
-        <section className="flex flex-col justify-between gap-10 bg-sage-50 p-7 sm:p-10">
+      <Card className="w-full max-w-4xl overflow-hidden rounded-2xl md:grid md:grid-cols-[1.1fr_1fr]">
+        <section className="flex flex-col justify-between gap-8 bg-sage-50 p-6 sm:p-10">
           <div>
             <Image
               src="/brand/khcenter-horizontal.png"
-              alt="경희언어발달센터"
+              alt="경희언어심리지원센터"
               width={1600}
               height={480}
               priority
-              className="h-16 w-auto sm:h-20"
+              className="h-auto w-64 min-[360px]:w-80 sm:w-96"
             />
-            <h1 className="mt-4 text-3xl leading-tight font-semibold text-brand-ink sm:text-4xl">
+            <h1 className="mt-5 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
               오늘 할 일부터
               <br />
               한 화면에.
@@ -57,14 +56,15 @@ export default async function LoginPage({
             </p>
           </div>
           <ul className="space-y-2 text-sm text-ink-700">
-            <li>✓ 오늘 일정과 미작성 일지</li>
-            <li>✓ 아동·보호자 N:M 연결</li>
-            <li>✓ 테넌트별 데이터 격리(RLS)</li>
+            <li>오늘 일정과 미작성 일지</li>
+            <li>아동·보호자 기록</li>
+            <li>휴대폰에서도 같은 화면</li>
           </ul>
         </section>
 
-        <section className="p-7 sm:p-10">
+        <section className="p-6 sm:p-10">
           <h2 className="text-xl font-semibold text-ink-900">로그인</h2>
+          <p className="mt-1 text-sm text-ink-700">센터에서 받은 이메일과 비밀번호를 입력하세요.</p>
           {errorMessage ? (
             <p
               role="alert"
@@ -74,7 +74,7 @@ export default async function LoginPage({
             </p>
           ) : null}
 
-          <form action={loginAction} className="mt-6 space-y-4">
+          <form action={loginAction} className="mt-5 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">이메일</Label>
               <Input
@@ -102,8 +102,10 @@ export default async function LoginPage({
           </form>
 
           <details className="mt-6 rounded-lg border border-ivory-300 bg-ivory-100 p-3 text-sm">
-            <summary className="cursor-pointer font-semibold text-ink-900">데모 계정 보기</summary>
-            <ul className="mt-3 space-y-2 text-ink-700">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold text-ink-900">
+              데모 계정 보기
+            </summary>
+            <ul className="space-y-2 text-ink-700">
               {DEMO_ACCOUNTS.map(([role, email, password]) => (
                 <li key={email} className="flex flex-col gap-0.5">
                   <span className="font-medium text-ink-900">{role}</span>
@@ -113,14 +115,8 @@ export default async function LoginPage({
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-ink-700">모두 가짜 데이터입니다.</p>
+            <p className="mt-3 text-xs text-ink-700">모두 시험용 가짜 데이터입니다.</p>
           </details>
-
-          <p className="mt-6 text-xs text-ink-700">
-            <Link href="/manifest.webmanifest" className="text-sage-600 underline">
-              PWA 설치 정보
-            </Link>
-          </p>
         </section>
       </Card>
     </main>

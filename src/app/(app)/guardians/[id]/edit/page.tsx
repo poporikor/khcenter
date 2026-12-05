@@ -24,10 +24,13 @@ export default async function EditGuardianPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/clients" className="text-sm font-semibold text-sage-600 underline">
+        <Link
+          href="/clients"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+        >
           아동 목록
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-ink-900">{guardian.name} 수정</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{guardian.name} 수정</h1>
         <p className="mt-1 text-sm text-ink-700">보호자 연락처와 관계를 수정합니다.</p>
       </div>
 

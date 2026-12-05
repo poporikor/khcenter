@@ -36,11 +36,14 @@ export default async function NotePage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/" className="text-sm font-semibold text-sage-600 underline">
-          대시보드
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+        >
+          오늘 할 일
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold text-ink-900">
+          <h1 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">
             {detail.appointment.clientName} 회기 일지
           </h1>
           <AppointmentStatusBadge status={detail.appointment.status} />
@@ -64,8 +67,7 @@ export default async function NotePage({
           <CardHeader>
             <CardTitle>일지 작성</CardTitle>
             <CardDescription>
-              영역·목표·활동·아동 반응·평가·다음 계획 여섯 칸으로 저장합니다. 저장할 때마다 이전
-              내용이 버전으로 보존됩니다.
+              여섯 칸을 채우고 저장하세요. 저장할 때마다 이전 내용이 남습니다.
               {detail.note ? ` 현재 v${detail.note.version}` : ""}
             </CardDescription>
           </CardHeader>
@@ -86,19 +88,26 @@ export default async function NotePage({
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-ink-700">
-                초안·검토는 빈 칸을 허용합니다. 승인하면 대시보드 미작성 목록에서 빠집니다.
+              <p className="text-sm text-ink-700">
+                저장하면 승인으로 기록되고, 미작성 목록에서 빠집니다.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <Button type="submit" name="status" value="approved">
-                  승인하고 저장
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <Button type="submit" name="status" value="approved" className="w-full sm:w-auto">
+                  저장
                 </Button>
-                <Button type="submit" name="status" value="review" variant="subtle">
-                  검토로 저장
-                </Button>
-                <Button type="submit" name="status" value="draft" variant="outline">
-                  초안으로 저장
-                </Button>
+                <details className="w-full sm:w-auto">
+                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-sage-700 underline">
+                    다른 상태로 저장
+                  </summary>
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                    <Button type="submit" name="status" value="review" variant="subtle" className="w-full sm:w-auto">
+                      검토로 저장
+                    </Button>
+                    <Button type="submit" name="status" value="draft" variant="outline" className="w-full sm:w-auto">
+                      초안으로 저장
+                    </Button>
+                  </div>
+                </details>
               </div>
             </form>
           </CardContent>
@@ -107,7 +116,7 @@ export default async function NotePage({
         <Card>
           <CardHeader>
             <CardTitle>수정 이력</CardTitle>
-            <CardDescription>이전 버전은 읽기 전용으로 보관됩니다.</CardDescription>
+            <CardDescription>이전 내용은 읽기만 할 수 있습니다.</CardDescription>
           </CardHeader>
           <CardContent>
             {detail.history.length === 0 ? (
@@ -147,10 +156,6 @@ export default async function NotePage({
           </CardContent>
         </Card>
       </div>
-
-      <p className="text-xs text-ink-700">
-        일지 열람·수정은 감사로그 대상입니다. 감사로그 테이블은 다음 마일스톤입니다.
-      </p>
     </div>
   );
 }

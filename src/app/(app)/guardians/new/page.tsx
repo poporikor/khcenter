@@ -21,13 +21,13 @@ export default async function NewGuardianPage({
       <div>
         <Link
           href={safeClientId ? `/clients/${safeClientId}/edit` : "/clients"}
-          className="text-sm font-semibold text-sage-600 underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
         >
           {safeClientId ? "아동 수정으로 돌아가기" : "아동 목록"}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-ink-900">보호자 등록</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">보호자 등록</h1>
         <p className="mt-1 text-sm text-ink-700">
-          보호자를 먼저 등록한 뒤 아동 수정 화면에서 연결과 역할을 지정합니다.
+          보호자를 먼저 등록한 뒤 아동 수정 화면에서 연결과 역할을 정합니다.
         </p>
       </div>
 

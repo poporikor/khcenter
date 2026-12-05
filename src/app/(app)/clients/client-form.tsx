@@ -40,9 +40,14 @@ export function ClientForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
+  const hasOptional = Boolean(
+    initial && (initial.gender || initial.referralSource || initial.memo || initial.ageGroup !== "child"),
+  );
 
   return (
     <form id="client-form" action={formAction} className="space-y-5">
+      <p className="text-sm text-ink-700">이름과 생년월일은 꼭 필요합니다.</p>
+
       {errors.form ? (
         <p
           role="alert"
@@ -70,39 +75,6 @@ export function ClientForm({
           <FieldError message={errors.birthDate} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="gender">성별</Label>
-          <Select id="gender" name="gender" defaultValue={initial?.gender ?? ""}>
-            {GENDER_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-          <FieldError message={errors.gender} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="ageGroup">아동·성인 구분</Label>
-          <Select id="ageGroup" name="ageGroup" defaultValue={initial?.ageGroup ?? "child"}>
-            {AGE_GROUP_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-          <FieldError message={errors.ageGroup} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="status">상태</Label>
-          <Select id="status" name="status" defaultValue={initial?.status ?? "active"}>
-            {CLIENT_STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-          <FieldError message={errors.status} />
-        </div>
-        <div className="space-y-2">
           <Label htmlFor="primary_staff_id">담당 치료사</Label>
           <Select
             id="primary_staff_id"
@@ -118,32 +90,76 @@ export function ClientForm({
           </Select>
           <FieldError message={errors.primaryStaffId} />
         </div>
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="referral_source">유입 경로</Label>
-          <Input
-            id="referral_source"
-            name="referral_source"
-            defaultValue={initial?.referralSource ?? ""}
-            maxLength={200}
-            placeholder="예: 지역아동센터, 보호자 소개"
-          />
-          <FieldError message={errors.referralSource} />
-        </div>
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="memo">메모</Label>
-          <textarea
-            id="memo"
-            name="memo"
-            rows={3}
-            defaultValue={initial?.memo ?? ""}
-            maxLength={2000}
-            className={TEXTAREA_CLASS}
-          />
-          <FieldError message={errors.memo} />
+        <div className="space-y-2">
+          <Label htmlFor="status">상태</Label>
+          <Select id="status" name="status" defaultValue={initial?.status ?? "active"}>
+            {CLIENT_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+          <FieldError message={errors.status} />
         </div>
       </div>
 
-      <Button type="submit" disabled={pending}>
+      <details
+        open={hasOptional}
+        className="rounded-xl border border-ivory-300 bg-ivory-100 p-4"
+      >
+        <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-ink-900">
+          추가 정보 (선택)
+        </summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="gender">성별</Label>
+            <Select id="gender" name="gender" defaultValue={initial?.gender ?? ""}>
+              {GENDER_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+            <FieldError message={errors.gender} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ageGroup">아동/성인</Label>
+            <Select id="ageGroup" name="ageGroup" defaultValue={initial?.ageGroup ?? "child"}>
+              {AGE_GROUP_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+            <FieldError message={errors.ageGroup} />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="referral_source">유입 경로</Label>
+            <Input
+              id="referral_source"
+              name="referral_source"
+              defaultValue={initial?.referralSource ?? ""}
+              maxLength={200}
+              placeholder="예: 지역아동센터, 보호자 소개"
+            />
+            <FieldError message={errors.referralSource} />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="memo">메모</Label>
+            <textarea
+              id="memo"
+              name="memo"
+              rows={3}
+              defaultValue={initial?.memo ?? ""}
+              maxLength={2000}
+              className={TEXTAREA_CLASS}
+            />
+            <FieldError message={errors.memo} />
+          </div>
+        </div>
+      </details>
+
+      <Button type="submit" disabled={pending} className="w-full sm:w-auto">
         {pending ? "저장 중…" : initial ? "아동 정보 저장" : "아동 등록"}
       </Button>
     </form>

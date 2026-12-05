@@ -28,10 +28,13 @@ export default async function EditClientPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link href={`/clients/${client.id}`} className="text-sm font-semibold text-sage-600 underline">
+        <Link
+          href={`/clients/${client.id}`}
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
+        >
           {client.name} 상세
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold text-ink-900">{client.name} 수정</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{client.name} 수정</h1>
         <p className="mt-1 text-sm text-ink-700">기본 정보와 보호자 연결을 함께 관리합니다.</p>
       </div>
 
@@ -68,7 +71,7 @@ export default async function EditClientPage({
         <CardHeader>
           <CardTitle>보호자 연결</CardTitle>
           <CardDescription>
-            한 아동에 여러 보호자, 한 보호자에 여러 아동을 연결할 수 있습니다. 법정대리인과
+            한 아이에 여러 보호자, 한 보호자에 여러 아이를 연결할 수 있습니다. 법정대리인과
             수신·결제 역할을 보호자별로 지정합니다.
           </CardDescription>
         </CardHeader>
@@ -106,7 +109,7 @@ export default async function EditClientPage({
             />
           )}
 
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
             <Link href={`/guardians/new?clientId=${client.id}`}>새 보호자 등록</Link>
           </Button>
         </CardContent>
