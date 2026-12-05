@@ -16,10 +16,28 @@ const ids = {
   guardianOther: randomUUID(),
 };
 const entity = Object.fromEntries(
-  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA2", "apptB", "noteA1", "noteA1Draft", "noteA2", "noteB"].map(
+  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA2", "apptB", "apptExtra", "noteA1", "noteA1Draft", "noteA2", "noteB"].map(
     (key) => [key, randomUUID()],
   ),
 );
+
+const content = (goal) => ({
+  domain: "표현언어",
+  goal,
+  activity: "그림카드 분류",
+  child_response: "스스로 3회 시도",
+  evaluation: "3회 중 2회 성공",
+  next_plan: "다음 회기 반복",
+});
+
+const emptyContent = {
+  domain: "",
+  goal: "",
+  activity: "",
+  child_response: "",
+  evaluation: "",
+  next_plan: "",
+};
 
 const admin = new pg.Client({ connectionString: ADMIN_URL.replace(/\/[^/]+$/, "/khcenter_mvp") });
 const pool = new pg.Pool({ connectionString: APP_URL });
@@ -30,7 +48,6 @@ const as = async (identity, fn) => {
     await client.query("BEGIN");
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [identity.tenantId]);
     await client.query("SELECT set_config('app.user_id', $1, true)", [identity.userId]);
-    await client.query("SELECT set_config('app.role', $1, true)", [identity.role]);
     const result = await fn(client);
     await client.query("COMMIT");
     return result;
@@ -57,8 +74,12 @@ try {
     ["guardianOther", "guardian", ids.tenantA],
   ]) {
     await admin.query(
-      "INSERT INTO users (id, tenant_id, email, name, password_hash, role) VALUES ($1,$2,$3,$4,'x',$5)",
-      [ids[key], tenantId, `rls-${key}-${key}@test.example`, `RLS ${key}`, role],
+      "INSERT INTO users (id, tenant_id, email, name, password_hash) VALUES ($1,$2,$3,$4,'x')",
+      [ids[key], tenantId, `rls-${key}-${key}@test.example`, `RLS ${key}`],
+    );
+    await admin.query(
+      "INSERT INTO tenant_members (tenant_id, user_id, role, status) VALUES ($1,$2,$3,'active')",
+      [tenantId, ids[key], role],
     );
   }
   await admin.query("INSERT INTO staff (id, tenant_id, user_id) VALUES ($1,$4,$5),($2,$4,$6),($3,$7,$8)", [
@@ -84,8 +105,9 @@ try {
      ($1,$5,$7,$10,now()-interval '2 hours',now()-interval '1 hour','done'),
      ($2,$5,$7,$10,now()-interval '1 day',now()-interval '23 hours','done'),
      ($3,$5,$8,$11,now()-interval '2 hours',now()-interval '1 hour','done'),
-     ($4,$6,$9,$12,now()-interval '2 hours',now()-interval '1 hour','done')`,
-    [entity.apptA1, entity.apptA1Draft, entity.apptA2, entity.apptB, ids.tenantA, ids.tenantB, entity.clientA1, entity.clientA2, entity.clientB, entity.staffA1, entity.staffA2, entity.staffB],
+     ($4,$6,$9,$12,now()-interval '2 hours',now()-interval '1 hour','done'),
+     ($13,$5,$7,$10,now()+interval '1 day',now()+interval '1 day 40 minutes','scheduled')`,
+    [entity.apptA1, entity.apptA1Draft, entity.apptA2, entity.apptB, ids.tenantA, ids.tenantB, entity.clientA1, entity.clientA2, entity.clientB, entity.staffA1, entity.staffA2, entity.staffB, entity.apptExtra],
   );
   for (const [key, apptKey, status] of [
     ["noteA1", "apptA1", "approved"],
@@ -94,8 +116,15 @@ try {
     ["noteB", "apptB", "approved"],
   ]) {
     await admin.query(
-      "INSERT INTO session_notes (id, tenant_id, appointment_id, content, status, approved_by, approved_at, created_by, updated_by) VALUES ($1,$2,$3,$4,$5,$6,now(),$6,$6)",
-      [entity[key], key === "noteB" ? ids.tenantB : ids.tenantA, entity[apptKey], `note ${key}`, status, key === "noteB" ? ids.ownerB : ids.ownerA],
+      "INSERT INTO session_notes (id, tenant_id, appointment_id, content, status, approved_by, approved_at, created_by, updated_by) VALUES ($1,$2,$3,$4::jsonb,$5,$6,now(),$6,$6)",
+      [
+        entity[key],
+        key === "noteB" ? ids.tenantB : ids.tenantA,
+        entity[apptKey],
+        JSON.stringify(content(`note ${key}`)),
+        status,
+        key === "noteB" ? ids.ownerB : ids.ownerA,
+      ],
     );
   }
   await admin.query("COMMIT");
@@ -105,13 +134,18 @@ try {
 }
 
 const identities = {
-  ownerA: { tenantId: ids.tenantA, userId: ids.ownerA, role: "owner" },
-  ownerB: { tenantId: ids.tenantB, userId: ids.ownerB, role: "owner" },
-  therapistA1: { tenantId: ids.tenantA, userId: ids.therapistA1, role: "therapist" },
-  guardianA: { tenantId: ids.tenantA, userId: ids.guardianA, role: "guardian" },
+  ownerA: { tenantId: ids.tenantA, userId: ids.ownerA },
+  ownerB: { tenantId: ids.tenantB, userId: ids.ownerB },
+  therapistA1: { tenantId: ids.tenantA, userId: ids.therapistA1 },
+  guardianA: { tenantId: ids.tenantA, userId: ids.guardianA },
 };
 
 try {
+  const roleColumn = await admin.query(
+    "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name='role'",
+  );
+  assert.equal(roleColumn.rowCount, 0, "users.role is removed; tenant_members is the role source");
+
   await as(identities.ownerA, async (db) => {
     const clients = await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'");
     assert.deepEqual(selectIds(clients), [entity.clientA1, entity.clientA2].sort(), "owner A sees only tenant A clients");
@@ -120,8 +154,9 @@ try {
     assert.equal(other.rowCount, 0, "tenant A token cannot read tenant B client");
 
     const appts = await db.query("SELECT id FROM appointments");
-    assert.equal(appts.rowCount, 3, "owner A sees only tenant A appointments");
+    assert.equal(appts.rowCount, 4, "owner A sees only tenant A appointments");
 
+    assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 5, "owner A sees tenant A members");
     assert.equal((await db.query("SELECT id FROM notification_outbox")).rowCount, 0);
     await db.query(
       "INSERT INTO notification_outbox (tenant_id, channel, category, dedupe_key) VALUES ($1,'push','test','rls-a')",
@@ -142,37 +177,71 @@ try {
 
   await as(identities.therapistA1, async (db) => {
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientA1], "therapist sees own client");
-    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft].sort(), "therapist sees own appointments");
+    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft, entity.apptExtra].sort(), "therapist sees own appointments");
     assert.equal((await db.query("SELECT id FROM session_notes")).rowCount, 2, "therapist sees own notes");
     assert.equal((await db.query("SELECT id FROM clients WHERE id = $1", [entity.clientA2])).rowCount, 0, "therapist cannot read another therapist's client");
   });
 
   await as(identities.guardianA, async (db) => {
+    // A forged session claim must not change the role; RLS reads tenant_members.
+    await db.query("SELECT set_config('app.role', 'owner', true)");
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientA1], "guardian sees only linked, report-visible client");
-    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft].sort(), "guardian sees linked client's appointments");
+    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft, entity.apptExtra].sort(), "guardian sees linked client's appointments");
     assert.deepEqual(selectIds(await db.query("SELECT id FROM session_notes")), [entity.noteA1], "guardian sees approved notes only");
     assert.equal((await db.query("SELECT id FROM clients WHERE id = $1", [entity.clientB])).rowCount, 0, "guardian cannot read tenant B client");
     assert.equal((await db.query("SELECT id FROM users")).rowCount, 1, "guardian sees only own user row");
+    assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 1, "guardian sees only own membership");
   });
 
   await as(identities.ownerB, async (db) => {
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientB], "tenant B sees only tenant B");
+    assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 1, "tenant B sees only tenant B members");
   });
 
   await as(identities.ownerA, async (db) => {
-    await db.query("UPDATE session_notes SET content = 'note A1 revised', updated_by = $1 WHERE id = $2", [ids.ownerA, entity.noteA1]);
-    const note = await db.query("SELECT version FROM session_notes WHERE id = $1", [entity.noteA1]);
+    await db.query("UPDATE session_notes SET content = $1::jsonb, updated_by = $2 WHERE id = $3", [
+      JSON.stringify(content("note A1 revised")),
+      ids.ownerA,
+      entity.noteA1,
+    ]);
+    const note = await db.query("SELECT version, content FROM session_notes WHERE id = $1", [entity.noteA1]);
     assert.equal(note.rows[0].version, 2, "note update bumps version");
+    assert.deepEqual(note.rows[0].content, content("note A1 revised"), "note body is jsonb");
     const revisions = await db.query("SELECT version, content FROM session_note_revisions WHERE session_note_id = $1", [entity.noteA1]);
-    assert.deepEqual(revisions.rows, [{ version: 1, content: "note noteA1" }], "old note version is preserved");
+    assert.deepEqual(revisions.rows, [{ version: 1, content: content("note noteA1") }], "old six-field note version is preserved");
   });
 
-  const login = await pool.query("SELECT name FROM auth_lookup_user($1)", ["owner@khcenter.test"]);
-  assert.equal(login.rowCount, 1, "auth lookup returns seeded user");
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      db.query(
+        "INSERT INTO session_notes (tenant_id, appointment_id, content, status, created_by, updated_by) VALUES ($1,$2,$3::jsonb,'approved',$4,$4)",
+        [ids.tenantA, entity.apptExtra, JSON.stringify({ ...emptyContent, next_plan: undefined }), ids.ownerA],
+      ),
+    ),
+    (error) => error.code === "23514",
+    "approved note requires all six jsonb keys",
+  );
+
+  await as(identities.ownerA, async (db) => {
+    await db.query(
+      "INSERT INTO session_notes (tenant_id, appointment_id, content, status, created_by, updated_by) VALUES ($1,$2,$3::jsonb,'draft',$4,$4)",
+      [ids.tenantA, entity.apptExtra, JSON.stringify(emptyContent), ids.ownerA],
+    );
+    await db.query("UPDATE session_notes SET status = 'review', updated_by = $1 WHERE appointment_id = $2", [
+      ids.ownerA,
+      entity.apptExtra,
+    ]);
+    const review = await db.query("SELECT status FROM session_notes WHERE appointment_id = $1", [entity.apptExtra]);
+    assert.equal(review.rows[0].status, "review", "draft can move to review");
+  });
+
+  const login = await pool.query("SELECT name, role FROM auth_lookup_user($1)", ["rls-ownerA-ownerA@test.example"]);
+  assert.equal(login.rowCount, 1, "auth lookup returns a member user");
+  assert.equal(login.rows[0].role, "owner", "login role comes from tenant_members");
 } finally {
   await admin.query("DELETE FROM tenants WHERE id = ANY($1)", [[ids.tenantA, ids.tenantB]]);
   await admin.end();
   await pool.end();
 }
 
-console.log("RLS + note version regression tests passed");
+console.log("RLS + note jsonb/version + tenant_members regression tests passed");

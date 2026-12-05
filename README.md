@@ -39,9 +39,9 @@ npm run dev                  # http://localhost:3000
 
 ## 구현 범위
 
-- 넷 역할(owner/manager/therapist/guardian) 로그인, HMAC 서명 세션 쿠키, scrypt 비밀번호 해시
+- 넷 역할(owner/manager/therapist/guardian) 로그인, HMAC 서명 세션 쿠키, scrypt 비밀번호 해시. 역할의 유일한 출처는 `tenant_members.role`이며 RLS도 이 테이블을 읽습니다.
 - 아동(`clients`)·보호자(`guardians`) N:M(`client_guardians`)과 역할 플래그
-- 일정(`appointments`), 회기 일지(`session_notes`) + 수정 시 이전 버전을 남기는 DB 트리거(`session_note_revisions`)
+- 일정(`appointments`), 회기 일지(`session_notes`: jsonb 6필드 `domain/goal/activity/child_response/evaluation/next_plan`, `goal_scores` jsonb, status `draft|review|approved`) + 수정 시 이전 버전을 남기는 DB 트리거(`session_note_revisions`)
 - 원장/실장/치료사 대시보드: 오늘 일정·진행률·미작성 일지, 치료사는 본인 담당 범위
 - 보호자: 연결된 아동과 그 일정만 조회
 - 모든 업무 테이블 `tenant_id` + RLS. 교차 테넌트 쓰기는 DB가 거부
@@ -64,6 +64,8 @@ npm run dev                  # http://localhost:3000
 - 테넌트 A 세션에서 테넌트 B 행 INSERT 시 RLS `WITH CHECK` 거부(42501)
 - 치료사는 본인 담당 아동/일정/일지만 조회
 - 보호자는 `client_guardians`가 유효하고 `can_view_report=true`인 아동만, 승인된 일지만 조회
+- 세션에 조작된 `app.role`을 넣어도 `tenant_members.role` 기준으로만 권한이 결정
+- 일지 본문은 6키 jsonb만 허용하고, 승인 일지에 6키가 없으면 DB CHECK가 거부
 - 일지 UPDATE 시 버전 증가와 이전 버전 보존
 
 브라우저 확인 캡처: `docs/screenshots/` (원장 대시보드·아동·일정·일지/버전·모바일·보호자).

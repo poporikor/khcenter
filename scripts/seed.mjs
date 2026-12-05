@@ -41,10 +41,16 @@ try {
     ownerB: { id: id(), name: "B센터 원장", email: "owner-b@khcenter.test", role: "owner", pw: "OwnerB1234!" },
   };
   for (const u of Object.values(users)) {
+    const tenantId = u.id === users.ownerB.id ? TENANT_B : TENANT_A;
     await db.query(
-      `INSERT INTO users (id, tenant_id, email, name, password_hash, role)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [u.id, u.id === users.ownerB.id ? TENANT_B : TENANT_A, u.email, u.name, hash(u.pw), u.role],
+      `INSERT INTO users (id, tenant_id, email, name, password_hash)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [u.id, tenantId, u.email, u.name, hash(u.pw)],
+    );
+    await db.query(
+      `INSERT INTO tenant_members (tenant_id, user_id, role, status)
+       VALUES ($1, $2, $3, 'active')`,
+      [tenantId, u.id, u.role],
     );
   }
 
@@ -117,20 +123,37 @@ try {
     );
   }
 
+  const noteDraft = {
+    domain: "표현언어",
+    goal: "",
+    activity: "그림카드 분류",
+    child_response: "",
+    evaluation: "",
+    next_plan: "",
+  };
+  const noteFull = {
+    domain: "표현언어",
+    goal: "두 단어 조합 산출",
+    activity: "그림카드 분류",
+    child_response: "스스로 3회 시도",
+    evaluation: "목표 단어 조합 3회 중 2회 성공",
+    next_plan: "'왜?' 질문 넣기",
+  };
+
   const noteId = id();
   await db.query(
     `INSERT INTO session_notes
        (id, tenant_id, appointment_id, content, status, approved_by, approved_at, created_by, updated_by)
-     VALUES ($1, $2, $3, $4, 'approved', $5, now(), $5, $5)`,
-    [noteId, TENANT_A, appointments.n1, "목표: 두 단어 조합 산출. 활동: 그림카드 분류. 반응: 스스로 3회 시도. 다음: '왜?' 질문 넣기.", users.therapist2.id],
+     VALUES ($1, $2, $3, $4::jsonb, 'approved', $5, now(), $5, $5)`,
+    [noteId, TENANT_A, appointments.n1, JSON.stringify(noteFull), users.therapist2.id],
   );
   await db.query(
-    "UPDATE session_notes SET content = $1, status = 'draft', approved_at = NULL WHERE id = $2",
-    ["목표: 두 단어 조합 산출. 활동: 그림카드 분류.", noteId],
+    "UPDATE session_notes SET content = $1::jsonb, status = 'draft', approved_at = NULL WHERE id = $2",
+    [JSON.stringify(noteDraft), noteId],
   );
   await db.query(
-    "UPDATE session_notes SET content = $1, status = 'approved', approved_by = $2, approved_at = now(), updated_by = $2 WHERE id = $3",
-    ["목표: 두 단어 조합 산출. 활동: 그림카드 분류. 반응: 스스로 3회 시도. 다음: '왜?' 질문 넣기.", users.therapist2.id, noteId],
+    "UPDATE session_notes SET content = $1::jsonb, status = 'approved', approved_by = $2, approved_at = now(), updated_by = $2 WHERE id = $3",
+    [JSON.stringify(noteFull), users.therapist2.id, noteId],
   );
 
   await db.query(

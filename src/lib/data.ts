@@ -1,8 +1,9 @@
 import type { Session } from "./auth";
 import { withSession } from "./db";
+import { normalizeNoteContent, type NoteContent } from "./notes";
 
 export type AppointmentStatus = "scheduled" | "done" | "no_show" | "canceled";
-export type NoteStatus = "draft" | "approved";
+export type NoteStatus = "draft" | "review" | "approved";
 
 type RawAppointment = {
   id: string;
@@ -231,7 +232,7 @@ export async function getClientDetail(session: Session, clientId: string): Promi
       start_at: Date;
     }>(
       `SELECT n.id, n.appointment_id, n.status, n.version, n.updated_at,
-              left(n.content, 180) AS preview, a.start_at
+              left(concat_ws(' ', n.content->>'goal', n.content->>'activity'), 180) AS preview, a.start_at
        FROM session_notes n
        JOIN appointments a ON a.id = n.appointment_id AND a.tenant_id = n.tenant_id
        WHERE a.client_id = $1
@@ -279,7 +280,7 @@ export type NoteDetail = {
   appointment: Appointment;
   note: {
     id: string;
-    content: string;
+    content: NoteContent;
     status: NoteStatus;
     version: number;
     approvedAt: Date | null;
@@ -287,7 +288,7 @@ export type NoteDetail = {
   } | null;
   history: {
     version: number;
-    content: string;
+    content: NoteContent;
     status: NoteStatus;
     createdAt: Date;
   }[];
@@ -304,7 +305,7 @@ export async function getNoteDetail(session: Session, appointmentId: string): Pr
 
     const note = await db.query<{
       id: string;
-      content: string;
+      content: unknown;
       status: NoteStatus;
       version: number;
       approved_at: Date | null;
@@ -319,7 +320,7 @@ export async function getNoteDetail(session: Session, appointmentId: string): Pr
     const history = noteRow
       ? await db.query<{
           version: number;
-          content: string;
+          content: unknown;
           status: NoteStatus;
           created_at: Date;
         }>(
@@ -336,7 +337,7 @@ export async function getNoteDetail(session: Session, appointmentId: string): Pr
       note: noteRow
         ? {
             id: noteRow.id,
-            content: noteRow.content,
+            content: normalizeNoteContent(noteRow.content),
             status: noteRow.status,
             version: noteRow.version,
             approvedAt: noteRow.approved_at,
@@ -345,7 +346,7 @@ export async function getNoteDetail(session: Session, appointmentId: string): Pr
         : null,
       history: history.rows.map((h) => ({
         version: h.version,
-        content: h.content,
+        content: normalizeNoteContent(h.content),
         status: h.status,
         createdAt: h.created_at,
       })),

@@ -70,6 +70,7 @@ export const APPOINTMENT_STATUS_STYLE: Record<
 
 export const NOTE_STATUS_STYLE: Record<NoteStatus, { label: string; symbol: string }> = {
   draft: { label: "초안", symbol: "!" },
+  review: { label: "검토", symbol: "•" },
   approved: { label: "승인", symbol: "✓" },
 };
 

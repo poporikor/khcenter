@@ -22,10 +22,7 @@ export function AppointmentList({
   return (
     <ul className="divide-y divide-ivory-200">
       {items.map((item) => {
-        const missingNote =
-          canWriteNotes &&
-          item.status === "done" &&
-          item.noteStatus !== "approved";
+        const missingNote = canWriteNotes && item.status === "done" && !item.noteStatus;
         return (
           <li key={item.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-4">
             <div className="w-20 shrink-0 text-sm font-semibold tabular-nums text-ink-900">

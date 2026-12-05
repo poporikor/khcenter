@@ -187,10 +187,20 @@ try {
   const noteHeading = await evaluate("document.querySelector('h1')?.textContent");
   await shot("04-owner-note");
 
+  const noteFields = {
+    domain: "표현언어",
+    goal: "두 단어 조합 산출",
+    activity: "그림카드 분류",
+    child_response: "스스로 3회 시도",
+    evaluation: "3회 중 2회 성공",
+    next_plan: "'왜?' 질문 넣기",
+  };
   await evaluate(`(() => {
     const form = document.querySelector('form:has(textarea)');
-    form.querySelector('textarea[name="content"]').value =
-      "목표: 두 단어 조합 산출. 활동: 그림카드 분류. 반응: 스스로 3회 시도. 다음: '왜?' 질문 넣기.";
+    const values = ${JSON.stringify(noteFields)};
+    for (const [key, value] of Object.entries(values)) {
+      form.querySelector('textarea[name="' + key + '"]').value = value;
+    }
     form.requestSubmit(form.querySelector('button[value="draft"]'));
     return true;
   })()`);
@@ -198,8 +208,8 @@ try {
   await waitFor(`document.body.innerText.includes("현재 v1")`);
   await evaluate(`(() => {
     const form = document.querySelector('form:has(textarea)');
-    form.querySelector('textarea[name="content"]').value +=
-      " 보호자 상담: 가정에서 같은 카드 사용 안내.";
+    const nextPlan = form.querySelector('textarea[name="next_plan"]');
+    nextPlan.value += " 보호자 상담: 가정에서 같은 카드 사용 안내.";
     form.requestSubmit(form.querySelector('button[value="approved"]'));
     return true;
   })()`);

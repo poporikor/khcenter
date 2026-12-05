@@ -20,7 +20,6 @@ export async function withSession<T>(session: Session, fn: (db: Db) => Promise<T
     await client.query("BEGIN");
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [session.tenantId]);
     await client.query("SELECT set_config('app.user_id', $1, true)", [session.userId]);
-    await client.query("SELECT set_config('app.role', $1, true)", [session.role]);
     const result = await fn(client);
     await client.query("COMMIT");
     return result;

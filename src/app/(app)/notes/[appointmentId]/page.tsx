@@ -9,32 +9,29 @@ import { Label } from "@/components/ui/label";
 import { requireSession } from "@/lib/auth";
 import { getNoteDetail } from "@/lib/data";
 import { formatDateWithYear, formatTime } from "@/lib/format";
+import { EMPTY_NOTE_CONTENT, NOTE_CONTENT_FIELDS } from "@/lib/notes";
 
 export const metadata = { title: "회기 일지" };
+
+const TEXTAREA_CLASS =
+  "w-full rounded-lg border border-line bg-white px-3 py-3 text-base leading-relaxed text-ink-900 placeholder:text-ink-500 focus-visible:border-sage-600 focus-visible:bg-sage-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
 
 export default async function NotePage({
   params,
   searchParams,
 }: {
   params: Promise<{ appointmentId: string }>;
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireSession();
   if (session.role === "guardian") redirect("/");
 
   const { appointmentId } = await params;
-  const { saved, error } = await searchParams;
+  const { saved } = await searchParams;
   const detail = await getNoteDetail(session, appointmentId);
   if (!detail) notFound();
 
-  const message =
-    saved === "1"
-      ? "일지를 저장했습니다."
-      : error === "empty"
-        ? "일지 내용을 입력해 주세요."
-        : error === "long"
-          ? "일지는 20,000자까지 저장할 수 있습니다."
-          : null;
+  const content = detail.note?.content ?? EMPTY_NOTE_CONTENT;
 
   return (
     <div className="space-y-6">
@@ -56,14 +53,9 @@ export default async function NotePage({
         </p>
       </div>
 
-      {message ? (
-        <p
-          role="status"
-          className={`rounded-lg px-3 py-2 text-sm ${
-            saved === "1" ? "bg-success-bg text-success-ink" : "bg-danger-bg text-danger-ink"
-          }`}
-        >
-          {message}
+      {saved === "1" ? (
+        <p role="status" className="rounded-lg bg-success-bg px-3 py-2 text-sm text-success-ink">
+          일지를 저장했습니다.
         </p>
       ) : null}
 
@@ -72,31 +64,37 @@ export default async function NotePage({
           <CardHeader>
             <CardTitle>일지 작성</CardTitle>
             <CardDescription>
-              저장할 때마다 이전 내용이 버전으로 보존됩니다.
+              영역·목표·활동·아동 반응·평가·다음 계획 여섯 칸으로 저장합니다. 저장할 때마다 이전
+              내용이 버전으로 보존됩니다.
               {detail.note ? ` 현재 v${detail.note.version}` : ""}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form action={saveNote.bind(null, detail.appointment.id)} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="content">회기 내용</Label>
-                <textarea
-                  id="content"
-                  name="content"
-                  rows={14}
-                  maxLength={20000}
-                  required
-                  defaultValue={detail.note?.content ?? ""}
-                  placeholder="목표, 활동, 아동 반응, 평가, 다음 계획 순서로 적어 주세요."
-                  className="w-full rounded-lg border border-line bg-white px-3 py-3 text-base leading-relaxed text-ink-900 placeholder:text-ink-500 focus-visible:border-sage-600 focus-visible:bg-sage-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
-                />
-                <p className="text-xs text-ink-700">
-                  승인하면 대시보드 미작성 목록에서 빠집니다. 최대 20,000자.
-                </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {NOTE_CONTENT_FIELDS.map((field) => (
+                  <div key={field.key} className="space-y-2">
+                    <Label htmlFor={field.key}>{field.label}</Label>
+                    <textarea
+                      id={field.key}
+                      name={field.key}
+                      rows={field.rows}
+                      defaultValue={content[field.key]}
+                      placeholder={field.placeholder}
+                      className={TEXTAREA_CLASS}
+                    />
+                  </div>
+                ))}
               </div>
+              <p className="text-xs text-ink-700">
+                초안·검토는 빈 칸을 허용합니다. 승인하면 대시보드 미작성 목록에서 빠집니다.
+              </p>
               <div className="flex flex-wrap gap-3">
                 <Button type="submit" name="status" value="approved">
                   승인하고 저장
+                </Button>
+                <Button type="submit" name="status" value="review" variant="subtle">
+                  검토로 저장
                 </Button>
                 <Button type="submit" name="status" value="draft" variant="outline">
                   초안으로 저장
@@ -116,14 +114,32 @@ export default async function NotePage({
               <p className="py-6 text-center text-sm text-ink-700">아직 이전 버전이 없습니다.</p>
             ) : (
               <ol className="space-y-3">
-                {detail.history.map((revision) => (
-                  <li key={revision.version} className="rounded-lg border border-ivory-300 bg-ivory-100 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-ink-900">v{revision.version}</span>
-                      <NoteStatusBadge status={revision.status} />
-                    </div>
-                    <p className="mt-1 text-xs text-ink-700">{formatDateWithYear(revision.createdAt)}</p>
-                    <p className="mt-2 line-clamp-3 text-sm text-ink-700">{revision.content}</p>
+                {detail.history.map((revision, index) => (
+                  <li key={revision.version}>
+                    <details
+                      open={index === 0}
+                      className="rounded-lg border border-ivory-300 bg-ivory-100 p-3"
+                    >
+                      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-ink-900">v{revision.version}</span>
+                        <span className="flex items-center gap-2">
+                          <span className="text-xs text-ink-700">
+                            {formatDateWithYear(revision.createdAt)}
+                          </span>
+                          <NoteStatusBadge status={revision.status} />
+                        </span>
+                      </summary>
+                      <dl className="mt-3 space-y-2">
+                        {NOTE_CONTENT_FIELDS.map((field) => (
+                          <div key={field.key}>
+                            <dt className="text-xs font-semibold text-ink-700">{field.label}</dt>
+                            <dd className="whitespace-pre-wrap text-sm text-ink-900">
+                              {revision.content[field.key] || "—"}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
                   </li>
                 ))}
               </ol>

@@ -22,7 +22,7 @@ export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }
 export function NoteStatusBadge({ status }: { status: NoteStatus }) {
   const style = NOTE_STATUS_STYLE[status];
   return (
-    <Badge variant={status === "approved" ? "success" : "warning"}>
+    <Badge variant={status === "approved" ? "success" : status === "review" ? "info" : "warning"}>
       <span aria-hidden>{style.symbol}</span>
       {style.label}
     </Badge>

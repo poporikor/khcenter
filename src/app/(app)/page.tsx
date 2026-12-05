@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppointmentList } from "@/components/appointment-list";
+import { NoteStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession, ROLE_LABEL } from "@/lib/auth";
@@ -168,9 +169,13 @@ export default async function DashboardPage() {
                           >
                             {item.clientName}
                           </Link>
-                          <Badge variant="warning">
-                            <span aria-hidden>!</span>미작성
-                          </Badge>
+                          {item.noteStatus ? (
+                            <NoteStatusBadge status={item.noteStatus} />
+                          ) : (
+                            <Badge variant="warning">
+                              <span aria-hidden>!</span>미작성
+                            </Badge>
+                          )}
                         </div>
                         <p className="mt-0.5 text-sm text-ink-700">
                           {item.therapistName} · {formatDateWithYear(item.startAt)} {formatTime(item.startAt)}
