@@ -110,11 +110,29 @@ try {
     );
   }
 
+  for (const tenantId of [TENANT_A, TENANT_B]) {
+    for (const [code, label, sortOrder] of [
+      ["speech", "언어치료", 1],
+      ["play", "놀이치료", 2],
+      ["art", "미술치료", 3],
+      ["sensory", "감각통합", 4],
+      ["cognitive", "인지치료", 5],
+      ["counseling", "심리상담", 6],
+      ["other", "기타", 7],
+    ]) {
+      await db.query(
+        `INSERT INTO service_areas (id, tenant_id, code, label, sort_order)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [id(), tenantId, code, label, sortOrder],
+      );
+    }
+  }
+
   for (const [code, conflictCode, sameAreaOnly, serviceArea, conflictsArea] of [
     ["child_psy", "dev_rehab", false, null, null],
     ["child_psy", "infant_dev", false, null, null],
     ["edu_office", "dev_rehab", true, null, null],
-    ["school_support", "dev_rehab", false, null, "언어치료"],
+    ["school_support", "dev_rehab", false, null, "speech"],
   ]) {
     await db.query(
       `INSERT INTO service_overlap_rules
@@ -157,32 +175,33 @@ try {
   );
 
   for (const registration of [
-    { client: "haneul", code: "dev_rehab", area: "언어치료", status: "active", exceptionStatus: "none" },
+    { client: "haneul", code: "dev_rehab", area: "speech", status: "active", exceptionStatus: "none" },
     {
       client: "haneul",
       code: "child_psy",
-      area: "심리지원",
+      area: "counseling",
       status: "pending",
       exceptionStatus: "pending",
       reason: "보호자 요청으로 심리지원 병행 상담",
       evidence: "보호자 상담 기록(가짜) 2026-12-04",
       requestedBy: users.manager.id,
     },
-    { client: "seojun", code: "infant_dev", area: "언어치료", status: "active", exceptionStatus: "none" },
-    { client: "jiwoo", code: "edu_office", area: "언어치료", status: "active", exceptionStatus: "none" },
+    { client: "seojun", code: "infant_dev", area: "speech", status: "active", exceptionStatus: "none" },
+    { client: "jiwoo", code: "edu_office", area: "speech", status: "active", exceptionStatus: "none" },
     { client: "jiwoo", code: "private", area: null, status: "active", exceptionStatus: "none" },
   ]) {
     await db.query(
       `INSERT INTO client_service_registrations
-         (id, tenant_id, client_id, service_type_id, area, status, exception_status,
+         (id, tenant_id, client_id, service_type_id, area, area_memo, status, exception_status,
           exception_reason, exception_evidence, requested_by, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)`,
       [
         id(),
         TENANT_A,
         clients[registration.client],
         serviceTypes[registration.code],
         registration.area,
+        registration.areaMemo ?? null,
         registration.status,
         registration.exceptionStatus,
         registration.reason ?? null,
@@ -297,7 +316,8 @@ try {
   );
 
   const noteDraft = {
-    domain: "표현언어",
+    domain: "speech",
+    domain_memo: "",
     goal: "",
     activity: "그림카드 분류",
     child_response: "",
@@ -305,7 +325,8 @@ try {
     next_plan: "",
   };
   const noteFull = {
-    domain: "표현언어",
+    domain: "speech",
+    domain_memo: "",
     goal: "두 단어 조합 산출",
     activity: "그림카드 분류",
     child_response: "스스로 3회 시도",

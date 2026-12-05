@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
 import { getClientDetail, listGuardians, listStaff } from "@/lib/data";
-import { listClientServiceRegistrations, listServiceTypes } from "@/lib/services";
+import { listClientServiceRegistrations, listServiceAreas, listServiceTypes } from "@/lib/services";
 import { linkGuardian, updateClient, updateGuardianLink } from "../../actions";
 import { ClientForm } from "../../client-form";
 import { GuardianLinkEditor, GuardianLinkForm } from "../../guardian-link-forms";
@@ -35,10 +35,11 @@ export default async function EditClientPage({
   const client = await getClientDetail(session, id);
   if (!client) notFound();
 
-  const [staff, guardians, serviceTypes, serviceRegistrations] = await Promise.all([
+  const [staff, guardians, serviceTypes, serviceAreas, serviceRegistrations] = await Promise.all([
     listStaff(session),
     listGuardians(session),
     listServiceTypes(session),
+    listServiceAreas(session),
     listClientServiceRegistrations(session, client.id),
   ]);
   const savedMessage = saved ? SAVED_MESSAGE[saved] : undefined;
@@ -87,6 +88,7 @@ export default async function EditClientPage({
         clientId={client.id}
         role={session.role}
         serviceTypes={serviceTypes}
+        areas={serviceAreas}
         registrations={serviceRegistrations}
       />
 

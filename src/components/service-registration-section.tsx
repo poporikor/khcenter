@@ -11,6 +11,7 @@ import {
   BILLING_CYCLE_LABEL,
   EXCEPTION_STATUS_LABEL,
   SERVICE_STATUS_LABEL,
+  type ServiceArea,
   type ServiceRegistration,
   type ServiceType,
 } from "@/lib/services";
@@ -27,11 +28,13 @@ export function ClientServiceSection({
   clientId,
   role,
   serviceTypes,
+  areas,
   registrations,
 }: {
   clientId: string;
   role: string;
   serviceTypes: ServiceType[];
+  areas: ServiceArea[];
   registrations: ServiceRegistration[];
 }) {
   const canApprove = role === "owner";
@@ -61,8 +64,14 @@ export function ClientServiceSection({
                   <div>
                     <p className="text-base font-semibold text-ink-900">
                       {registration.serviceName}
-                      {registration.area ? (
-                        <span className="font-normal text-ink-700"> · {registration.area}</span>
+                      {registration.areaLabel ? (
+                        <span className="font-normal text-ink-700">
+                          {" "}
+                          · {registration.areaLabel}
+                          {registration.area === "other" && registration.areaMemo
+                            ? ` (${registration.areaMemo})`
+                            : ""}
+                        </span>
                       ) : null}
                     </p>
                     <p className="text-base text-ink-700">
@@ -140,6 +149,7 @@ export function ClientServiceSection({
             <ServiceRegistrationForm
               action={addServiceRegistration.bind(null, clientId)}
               serviceTypes={serviceTypes}
+              areas={areas}
               registeredServiceTypeIds={registeredServiceTypeIds}
               today={todayIso()}
             />

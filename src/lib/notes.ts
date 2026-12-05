@@ -1,5 +1,6 @@
 export type NoteContent = {
   domain: string;
+  domain_memo: string;
   goal: string;
   activity: string;
   child_response: string;
@@ -7,8 +8,7 @@ export type NoteContent = {
   next_plan: string;
 };
 
-export const NOTE_CONTENT_FIELDS = [
-  { key: "domain", label: "영역", rows: 2, placeholder: "예: 표현언어" },
+export const NOTE_TEXT_FIELDS = [
   { key: "goal", label: "목표", rows: 2, placeholder: "이번 회기의 목표" },
   { key: "activity", label: "활동", rows: 3, placeholder: "진행한 활동과 자료" },
   { key: "child_response", label: "아동 반응", rows: 3, placeholder: "아동이 보인 반응과 수행" },
@@ -21,10 +21,15 @@ export const NOTE_CONTENT_FIELDS = [
   placeholder: string;
 }[];
 
-export const NOTE_CONTENT_KEYS = NOTE_CONTENT_FIELDS.map((field) => field.key);
+export const NOTE_CONTENT_KEYS = [
+  "domain",
+  "domain_memo",
+  ...NOTE_TEXT_FIELDS.map((field) => field.key),
+] as const;
 
 export const EMPTY_NOTE_CONTENT: NoteContent = {
   domain: "",
+  domain_memo: "",
   goal: "",
   activity: "",
   child_response: "",
@@ -44,6 +49,7 @@ export function normalizeNoteContent(value: unknown): NoteContent {
   const object = (parsed ?? {}) as Record<string, unknown>;
   return {
     domain: typeof object.domain === "string" ? object.domain : "",
+    domain_memo: typeof object.domain_memo === "string" ? object.domain_memo : "",
     goal: typeof object.goal === "string" ? object.goal : "",
     activity: typeof object.activity === "string" ? object.activity : "",
     child_response: typeof object.child_response === "string" ? object.child_response : "",

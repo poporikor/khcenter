@@ -9,6 +9,7 @@ import { isUuid, todayIso, type FormState } from "@/lib/validation";
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
 class ServiceOverlapError extends Error {}
+class ServiceAreaError extends Error {}
 
 function isDateOnly(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -17,13 +18,14 @@ function isDateOnly(value: string) {
 }
 
 function serviceErrorMessage(error: unknown) {
+  if (error instanceof ServiceAreaError) return error.message;
   if (error instanceof ServiceOverlapError) return error.message;
   const code = (error as { code?: string }).code;
   if (code === "23514")
     return "중복 지원 조합입니다. 예외 사유와 증빙 설명을 입력하면 원장 승인 후 등록할 수 있습니다.";
   if (code === "23505") return "이미 등록했거나 승인 대기 중인 사업입니다.";
   if (code === "42501") return "권한이 없습니다. 원장만 중복 예외를 승인할 수 있습니다.";
-  if (code === "23503") return "아동이나 사업 설정을 찾을 수 없습니다.";
+  if (code === "23503") return "아동·사업·영역 설정을 찾을 수 없습니다.";
   return "사업을 등록하지 못했습니다. 다시 시도해 주세요.";
 }
 
@@ -37,13 +39,16 @@ export async function addServiceRegistration(
 
   const serviceTypeId = text(formData, "service_type_id");
   const area = text(formData, "area");
+  const areaMemo = text(formData, "area_memo");
   const startedOn = text(formData, "started_on") || todayIso();
   const reason = text(formData, "exception_reason");
   const evidence = text(formData, "exception_evidence");
 
   const errors: Record<string, string> = {};
   if (!isUuid(serviceTypeId)) errors.serviceTypeId = "사업을 선택해 주세요.";
-  if (area.length > 60) errors.area = "영역은 60자 이내로 입력해 주세요.";
+  if (area.length > 40) errors.area = "영역을 목록에서 선택해 주세요.";
+  if (areaMemo.length > 120) errors.areaMemo = "기타 영역 메모는 120자 이내로 입력해 주세요.";
+  if (area === "other" && !areaMemo) errors.areaMemo = "기타 영역은 메모를 입력해 주세요.";
   if (!isDateOnly(startedOn)) errors.startedOn = "시작일을 YYYY-MM-DD 형식으로 입력해 주세요.";
   if (reason.length > 1000) errors.exceptionReason = "예외 사유는 1000자 이내로 입력해 주세요.";
   if (evidence.length > 1000) errors.exceptionEvidence = "증빙 설명은 1000자 이내로 입력해 주세요.";
@@ -64,6 +69,19 @@ export async function addServiceRegistration(
       );
       if (!serviceType.rowCount) throw new Error("service type not found");
 
+      if (area) {
+        const areaConfig = await db.query(
+          "SELECT 1 FROM service_areas WHERE code = $1 AND active",
+          [area],
+        );
+        if (!areaConfig.rowCount) {
+          throw new ServiceAreaError("영역을 목록에서 선택해 주세요.");
+        }
+      }
+      if (area === "other" && !areaMemo) {
+        throw new ServiceAreaError("기타 영역은 메모를 입력해 주세요.");
+      }
+
       const conflict = await db.query<{
         other_service_type_id: string;
         other_name: string;
@@ -82,14 +100,15 @@ export async function addServiceRegistration(
         }
         await db.query(
           `INSERT INTO client_service_registrations
-             (tenant_id, client_id, service_type_id, area, status, started_on,
+             (tenant_id, client_id, service_type_id, area, area_memo, status, started_on,
               exception_reason, exception_evidence, exception_status, requested_by, created_by)
-           VALUES ($1, $2, $3, $4, 'pending', $5::date, $6, $7, 'pending', $8, $8)`,
+           VALUES ($1, $2, $3, $4, $5, 'pending', $6::date, $7, $8, 'pending', $9, $9)`,
           [
             session.tenantId,
             clientId,
             serviceTypeId,
             area || null,
+            area === "other" ? areaMemo : null,
             startedOn,
             reason,
             evidence,
@@ -101,10 +120,18 @@ export async function addServiceRegistration(
 
       await db.query(
         `INSERT INTO client_service_registrations
-           (tenant_id, client_id, service_type_id, area, status, started_on,
+           (tenant_id, client_id, service_type_id, area, area_memo, status, started_on,
             exception_status, created_by)
-         VALUES ($1, $2, $3, $4, 'active', $5::date, 'none', $6)`,
-        [session.tenantId, clientId, serviceTypeId, area || null, startedOn, session.userId],
+         VALUES ($1, $2, $3, $4, $5, 'active', $6::date, 'none', $7)`,
+        [
+          session.tenantId,
+          clientId,
+          serviceTypeId,
+          area || null,
+          area === "other" ? areaMemo : null,
+          startedOn,
+          session.userId,
+        ],
       );
       return "active";
     });

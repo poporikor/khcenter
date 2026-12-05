@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { FieldError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import type { ServiceType } from "@/lib/services";
+import type { ServiceArea, ServiceType } from "@/lib/services";
 import type { FormState } from "@/lib/validation";
 
 const TEXTAREA_CLASS =
@@ -15,15 +15,18 @@ const TEXTAREA_CLASS =
 export function ServiceRegistrationForm({
   action,
   serviceTypes,
+  areas,
   registeredServiceTypeIds,
   today,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   serviceTypes: ServiceType[];
+  areas: ServiceArea[];
   registeredServiceTypeIds: string[];
   today: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const [area, setArea] = useState("");
   const errors = state.errors ?? {};
   const registered = new Set(registeredServiceTypeIds);
   const available = serviceTypes.filter((type) => !registered.has(type.id));
@@ -66,13 +69,35 @@ export function ServiceRegistrationForm({
           <Label htmlFor="area" className="text-base">
             영역
           </Label>
-          <Input
+          <Select
             id="area"
             name="area"
-            maxLength={60}
-            placeholder="예: 언어치료, 놀이치료 (선택)"
-          />
+            value={area}
+            onChange={(event) => setArea(event.target.value)}
+          >
+            <option value="">선택 안 함</option>
+            {areas.map((item) => (
+              <option key={item.code} value={item.code}>
+                {item.label}
+              </option>
+            ))}
+          </Select>
           <FieldError message={errors.area} />
+          {area === "other" ? (
+            <div className="space-y-2 pt-2">
+              <Label htmlFor="area_memo" className="text-base">
+                기타 영역 메모
+              </Label>
+              <Input
+                id="area_memo"
+                name="area_memo"
+                maxLength={120}
+                required
+                placeholder="예: 심리지원, 학습지원"
+              />
+              <FieldError message={errors.areaMemo} />
+            </div>
+          ) : null}
         </div>
         <div className="space-y-2">
           <Label htmlFor="started_on" className="text-base">

@@ -17,12 +17,20 @@ export type ServiceType = {
   sortOrder: number;
 };
 
+export type ServiceArea = {
+  code: string;
+  label: string;
+  sortOrder: number;
+};
+
 export type ServiceRegistration = {
   id: string;
   serviceTypeId: string;
   serviceName: string;
   serviceCode: string;
   area: string | null;
+  areaLabel: string | null;
+  areaMemo: string | null;
   status: ServiceRegistrationStatus;
   startedOn: string;
   endedOn: string | null;
@@ -72,6 +80,8 @@ type RegistrationRow = {
   service_name: string;
   service_code: string;
   area: string | null;
+  area_label: string | null;
+  area_memo: string | null;
   status: ServiceRegistrationStatus;
   started_on: string;
   ended_on: string | null;
@@ -83,6 +93,22 @@ type RegistrationRow = {
   billing_cycle: BillingCycle;
   badge_key: string;
 };
+
+export async function listServiceAreas(session: Session): Promise<ServiceArea[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query<{ code: string; label: string; sort_order: number }>(
+      `SELECT code, label, sort_order
+       FROM service_areas
+       WHERE active
+       ORDER BY sort_order, label`,
+    );
+    return result.rows.map((row) => ({
+      code: row.code,
+      label: row.label,
+      sortOrder: row.sort_order,
+    }));
+  });
+}
 
 export async function listServiceTypes(session: Session): Promise<ServiceType[]> {
   return withSession(session, async (db) => {
@@ -113,13 +139,15 @@ export async function listClientServiceRegistrations(
     const result = await db.query<RegistrationRow>(
       `SELECT
          r.id, r.service_type_id, t.name AS service_name, t.code AS service_code,
-         r.area, r.status, to_char(r.started_on, 'YYYY-MM-DD') AS started_on,
+         r.area, a.label AS area_label, r.area_memo, r.status,
+         to_char(r.started_on, 'YYYY-MM-DD') AS started_on,
          to_char(r.ended_on, 'YYYY-MM-DD') AS ended_on,
          r.exception_status, r.exception_reason, r.exception_evidence,
          ru.name AS requested_by_name, du.name AS decided_by_name,
          t.billing_cycle, t.badge_key
        FROM client_service_registrations r
        JOIN service_types t ON t.id = r.service_type_id AND t.tenant_id = r.tenant_id
+       LEFT JOIN service_areas a ON a.tenant_id = r.tenant_id AND a.code = r.area
        LEFT JOIN users ru ON ru.id = r.requested_by AND ru.tenant_id = r.tenant_id
        LEFT JOIN users du ON du.id = r.decided_by AND du.tenant_id = r.tenant_id
        WHERE r.client_id = $1
@@ -132,6 +160,8 @@ export async function listClientServiceRegistrations(
       serviceName: row.service_name,
       serviceCode: row.service_code,
       area: row.area,
+      areaLabel: row.area_label,
+      areaMemo: row.area_memo,
       status: row.status,
       startedOn: row.started_on,
       endedOn: row.ended_on,

@@ -202,7 +202,7 @@ try {
     const option = [...select.options].find((item) => item.textContent.includes("교육청"));
     if (!option) throw new Error("edu option missing");
     select.value = option.value;
-    form.querySelector('input[name="area"]').value = "언어치료";
+    form.querySelector('select[name="area"]').value = "speech";
     form.requestSubmit();
     return true;
   })()`);
@@ -215,7 +215,7 @@ try {
     const option = [...select.options].find((item) => item.textContent.includes("교육청"));
     if (!option) throw new Error("edu option missing");
     select.value = option.value;
-    form.querySelector('input[name="area"]').value = "언어치료";
+    form.querySelector('select[name="area"]').value = "speech";
     form.querySelector('textarea[name="exception_reason"]').value = "보호자 병행 요청";
     form.querySelector('textarea[name="exception_evidence"]').value = "보호자 상담 기록(가짜) 2026-12-04";
     form.requestSubmit();

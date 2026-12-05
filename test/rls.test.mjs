@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { APP_URL, ADMIN_URL, loadEnv } from "../scripts/env.mjs";
@@ -17,13 +17,14 @@ const ids = {
   guardianOther: randomUUID(),
 };
 const entity = Object.fromEntries(
-  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA1Review", "apptA2", "apptB", "apptExtra", "noteA1", "noteA1Draft", "noteA1Review", "noteA2", "noteB", "clientA3", "clientA4", "clientA5", "clientA6", "clientA7", "clientA8", "svcDevA", "svcInfantA", "svcEduA", "svcPsyA", "svcPrivateA", "svcSchoolA", "svcDevB"].map(
+  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA1Review", "apptA2", "apptB", "apptExtra", "noteA1", "noteA1Draft", "noteA1Review", "noteA2", "noteB", "clientA3", "clientA4", "clientA5", "clientA6", "clientA7", "clientA8", "clientA9", "clientA10", "svcDevA", "svcInfantA", "svcEduA", "svcPsyA", "svcPrivateA", "svcSchoolA", "svcDevB"].map(
     (key) => [key, randomUUID()],
   ),
 );
 
 const content = (goal) => ({
-  domain: "표현언어",
+  domain: "speech",
+  domain_memo: "",
   goal,
   activity: "그림카드 분류",
   child_response: "스스로 3회 시도",
@@ -33,6 +34,7 @@ const content = (goal) => ({
 
 const emptyContent = {
   domain: "",
+  domain_memo: "",
   goal: "",
   activity: "",
   child_response: "",
@@ -65,15 +67,16 @@ const selectIds = (result) => result.rows.map((row) => row.id).sort();
 const insertRegistration = (db, tenantId, fields) =>
   db.query(
     `INSERT INTO client_service_registrations
-       (tenant_id, client_id, service_type_id, area, status, exception_status,
+       (tenant_id, client_id, service_type_id, area, area_memo, status, exception_status,
         exception_reason, exception_evidence, requested_by, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      RETURNING id`,
     [
       tenantId,
       fields.clientId,
       fields.serviceTypeId,
       fields.area ?? null,
+      fields.areaMemo ?? null,
       fields.status ?? "active",
       fields.exceptionStatus ?? "none",
       fields.reason ?? null,
@@ -127,10 +130,12 @@ try {
     `INSERT INTO clients (id, tenant_id, name, birth_date) VALUES
      ($1,$7,'SVC Child 3','2019-02-01'), ($2,$7,'SVC Child 4','2019-02-02'),
      ($3,$7,'SVC Child 5','2019-02-03'), ($4,$7,'SVC Child 6','2019-02-04'),
-     ($5,$7,'SVC Child 7','2019-02-05'), ($6,$7,'SVC Child 8','2019-02-06')`,
+     ($5,$7,'SVC Child 7','2019-02-05'), ($6,$7,'SVC Child 8','2019-02-06'),
+     ($8,$7,'SVC Child 9','2019-02-07'), ($9,$7,'SVC Child 10','2019-02-08')`,
     [
       entity.clientA3, entity.clientA4, entity.clientA5,
       entity.clientA6, entity.clientA7, entity.clientA8, ids.tenantA,
+      entity.clientA9, entity.clientA10,
     ],
   );
   await admin.query(
@@ -149,9 +154,17 @@ try {
     ],
   );
   await admin.query(
+    `INSERT INTO service_areas (tenant_id, code, label, sort_order) VALUES
+     ($1,'speech','언어치료',1), ($1,'play','놀이치료',2), ($1,'art','미술치료',3),
+     ($1,'sensory','감각통합',4), ($1,'cognitive','인지치료',5), ($1,'counseling','심리상담',6),
+     ($1,'other','기타',7),
+     ($2,'speech','언어치료',1), ($2,'other','기타',7)`,
+    [ids.tenantA, ids.tenantB],
+  );
+  await admin.query(
     `INSERT INTO service_overlap_rules
        (tenant_id, service_type_id, conflicts_with_service_type_id, same_area_only, conflicts_area) VALUES
-     ($1,$2,$3,false,NULL), ($1,$2,$4,false,NULL), ($1,$5,$3,true,NULL), ($1,$6,$3,false,'언어치료')`,
+     ($1,$2,$3,false,NULL), ($1,$2,$4,false,NULL), ($1,$5,$3,true,NULL), ($1,$6,$3,false,'speech')`,
     [
       ids.tenantA, entity.svcPsyA, entity.svcDevA, entity.svcInfantA,
       entity.svcEduA, entity.svcSchoolA,
@@ -304,6 +317,7 @@ try {
   });
 
   await as(identities.ownerA, async (db) => {
+    assert.equal((await db.query("SELECT id FROM service_areas")).rowCount, 7, "owner A sees seven configured areas");
     assert.equal((await db.query("SELECT id FROM service_types")).rowCount, 6, "owner A sees six configured service types");
     assert.equal((await db.query("SELECT id FROM service_overlap_rules")).rowCount, 4, "owner A sees overlap rules");
     await insertRegistration(db, ids.tenantA, { clientId: entity.clientA3, serviceTypeId: entity.svcPsyA });
@@ -311,12 +325,12 @@ try {
     await insertRegistration(db, ids.tenantA, {
       clientId: entity.clientA4,
       serviceTypeId: entity.svcEduA,
-      area: "언어치료",
+      area: "speech",
     });
     await insertRegistration(db, ids.tenantA, {
       clientId: entity.clientA5,
       serviceTypeId: entity.svcSchoolA,
-      area: "학습지원",
+      area: "other", areaMemo: "학습지원",
     });
     await insertRegistration(db, ids.tenantA, { clientId: entity.clientA8, serviceTypeId: entity.svcPrivateA });
   });
@@ -340,7 +354,7 @@ try {
       insertRegistration(db, ids.tenantA, {
         clientId: entity.clientA4,
         serviceTypeId: entity.svcDevA,
-        area: "언어치료",
+        area: "speech",
       }),
     ),
     (error) => error.code === "23514",
@@ -350,7 +364,7 @@ try {
     insertRegistration(db, ids.tenantA, {
       clientId: entity.clientA4,
       serviceTypeId: entity.svcDevA,
-      area: "놀이치료",
+      area: "play",
     }),
   );
   await assert.rejects(
@@ -358,7 +372,7 @@ try {
       insertRegistration(db, ids.tenantA, {
         clientId: entity.clientA5,
         serviceTypeId: entity.svcDevA,
-        area: "언어치료",
+        area: "speech",
       }),
     ),
     (error) => error.code === "23514",
@@ -368,9 +382,63 @@ try {
     insertRegistration(db, ids.tenantA, {
       clientId: entity.clientA5,
       serviceTypeId: entity.svcDevA,
-      area: "놀이치료",
+      area: "play",
     }),
   );
+
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, {
+        clientId: entity.clientA9,
+        serviceTypeId: entity.svcEduA,
+        area: "other",
+      }),
+    ),
+    (error) => error.code === "23514",
+    "other area requires a memo",
+  );
+  await as(identities.ownerA, async (db) => {
+    await insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA9,
+      serviceTypeId: entity.svcEduA,
+      area: "other",
+      areaMemo: "학습지원",
+    });
+    await insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA9,
+      serviceTypeId: entity.svcDevA,
+      area: "other",
+      areaMemo: "심리지원",
+    });
+  });
+  await as(identities.ownerA, (db) =>
+    insertRegistration(db, ids.tenantA, {
+      clientId: entity.clientA10,
+      serviceTypeId: entity.svcEduA,
+    }),
+  );
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, {
+        clientId: entity.clientA10,
+        serviceTypeId: entity.svcDevA,
+      }),
+    ),
+    (error) => error.code === "23514",
+    "education and development rehab still conflict when both areas are empty",
+  );
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      insertRegistration(db, ids.tenantA, {
+        clientId: entity.clientA9,
+        serviceTypeId: entity.svcSchoolA,
+        area: "표현언어",
+      }),
+    ),
+    (error) => error.code === "23503",
+    "a value outside the configured area list is rejected",
+  );
+
   await assert.rejects(
     as(identities.ownerA, (db) =>
       insertRegistration(db, ids.tenantA, { clientId: entity.clientA8, serviceTypeId: entity.svcPrivateA }),
@@ -650,7 +718,34 @@ try {
       ),
     ),
     (error) => error.code === "23514",
-    "approved note requires all six jsonb keys",
+    "approved note requires all note jsonb keys",
+  );
+
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      db.query("UPDATE session_notes SET content = $1::jsonb WHERE id = $2", [
+        JSON.stringify({ ...content("domain check"), domain: "표현언어" }),
+        entity.noteA2,
+      ]),
+    ),
+    (error) => error.code === "23514",
+    "note domain outside the configured list is rejected",
+  );
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      db.query("UPDATE session_notes SET content = $1::jsonb WHERE id = $2", [
+        JSON.stringify({ ...content("domain check"), domain: "other", domain_memo: "" }),
+        entity.noteA2,
+      ]),
+    ),
+    (error) => error.code === "23514",
+    "other note domain requires a memo",
+  );
+  await as(identities.ownerA, (db) =>
+    db.query("UPDATE session_notes SET content = $1::jsonb WHERE id = $2", [
+      JSON.stringify({ ...content("domain check"), domain: "other", domain_memo: "표현언어" }),
+      entity.noteA2,
+    ]),
   );
 
   await as(identities.ownerA, async (db) => {
