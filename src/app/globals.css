@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo",
+    "Malgun Gothic", system-ui, sans-serif;
+
+  --color-ivory: #fbf9f4;
+  --color-ivory-100: #f5f2ea;
+  --color-ivory-200: #ede8dc;
+  --color-ivory-300: #dcd5c6;
+  --color-line: #8b928a;
+
+  --color-ink-900: #2b2f33;
+  --color-ink-700: #5a6169;
+  --color-ink-500: #7c838b;
+  --color-ink-300: #a8aeb4;
+
+  --color-sage-25: #f7faf8;
+  --color-sage-50: #f1f6f2;
+  --color-sage-100: #e2ede5;
+  --color-sage-200: #c8dccf;
+  --color-sage-300: #a8c6b4;
+  --color-sage-400: #86ac94;
+  --color-sage-500: #6f9b7d;
+  --color-sage-600: #4c7460;
+  --color-sage-700: #3e5f4e;
+  --color-sage-800: #2f473b;
+  --color-sage-900: #22362c;
+
+  --color-background: #fbf9f4;
+  --color-foreground: #2b2f33;
+  --color-card: #ffffff;
+  --color-card-foreground: #2b2f33;
+  --color-primary: #4c7460;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f5f2ea;
+  --color-secondary-foreground: #2b2f33;
+  --color-muted: #f5f2ea;
+  --color-muted-foreground: #5a6169;
+  --color-accent: #e2ede5;
+  --color-accent-foreground: #3e5f4e;
+  --color-destructive: #b04b34;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #dcd5c6;
+  --color-input: #8b928a;
+  --color-ring: #4c7460;
+
+  --color-info-bg: #e1edf6;
+  --color-info-ink: #2f5d80;
+  --color-warning-bg: #fbedd2;
+  --color-warning-ink: #7d5a18;
+  --color-danger-bg: #fce5df;
+  --color-danger-ink: #9e4433;
+  --color-success-bg: #e2ede5;
+  --color-success-ink: #3e5f4e;
+
+  --color-biz-rehab-bg: #dfeee3;
+  --color-biz-rehab-ink: #2f6b48;
+  --color-biz-infant-bg: #e1edf6;
+  --color-biz-infant-ink: #2f5d80;
+  --color-biz-edu-bg: #e8e4f4;
+  --color-biz-edu-ink: #4a4080;
+  --color-biz-psy-bg: #f7dfe7;
+  --color-biz-psy-ink: #8a3d5c;
+  --color-biz-private-bg: #f2ede1;
+  --color-biz-private-ink: #6b5b3e;
+  --color-biz-school-bg: #fbedd0;
+  --color-biz-school-ink: #7d5a18;
+
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --shadow-soft: 0 1px 2px rgb(43 47 51 / 0.06);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-sage-200);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sage-600);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

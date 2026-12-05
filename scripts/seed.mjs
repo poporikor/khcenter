@@ -1,0 +1,153 @@
+import { randomUUID, scryptSync, randomBytes } from "node:crypto";
+import pg from "pg";
+import { ADMIN_URL, APP_DB, loadEnv } from "./env.mjs";
+
+loadEnv();
+
+const TENANT_A = "11111111-1111-4111-8111-111111111111";
+const TENANT_B = "22222222-2222-4222-8222-222222222222";
+
+const hash = (password) => {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
+};
+
+const adminUrl = new URL(ADMIN_URL);
+adminUrl.pathname = `/${APP_DB}`;
+const db = new pg.Client({ connectionString: adminUrl.toString() });
+await db.connect();
+
+const id = () => randomUUID();
+const today = (hour, minute) =>
+  `(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') + interval '${hour} hours ${minute} minutes') AT TIME ZONE 'Asia/Seoul'`;
+const daysAgo = (days, hour, minute) =>
+  `(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') - interval '${days} days' + interval '${hour} hours ${minute} minutes') AT TIME ZONE 'Asia/Seoul'`;
+
+try {
+  await db.query("BEGIN");
+  await db.query("DELETE FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
+
+  await db.query(
+    "INSERT INTO tenants (id, name) VALUES ($1, $2), ($3, $4)",
+    [TENANT_A, "경희언어발달센터 (데모)", TENANT_B, "2호 테스트 센터 (격리 확인용)"],
+  );
+
+  const users = {
+    owner: { id: id(), name: "김원장", email: "owner@khcenter.test", role: "owner", pw: "Owner1234!" },
+    manager: { id: id(), name: "이실장", email: "manager@khcenter.test", role: "manager", pw: "Manager1234!" },
+    therapist1: { id: id(), name: "박치료", email: "therapist@khcenter.test", role: "therapist", pw: "Therapist1234!" },
+    therapist2: { id: id(), name: "최치료", email: "therapist2@khcenter.test", role: "therapist", pw: "Therapist1234!" },
+    guardian: { id: id(), name: "김보호", email: "guardian@khcenter.test", role: "guardian", pw: "Guardian1234!" },
+    ownerB: { id: id(), name: "B센터 원장", email: "owner-b@khcenter.test", role: "owner", pw: "OwnerB1234!" },
+  };
+  for (const u of Object.values(users)) {
+    await db.query(
+      `INSERT INTO users (id, tenant_id, email, name, password_hash, role)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [u.id, u.id === users.ownerB.id ? TENANT_B : TENANT_A, u.email, u.name, hash(u.pw), u.role],
+    );
+  }
+
+  const staff = {
+    therapist1: id(),
+    therapist2: id(),
+    ownerB: id(),
+  };
+  await db.query(
+    `INSERT INTO staff (id, tenant_id, user_id) VALUES
+       ($1, $5, $3), ($2, $5, $4), ($6, $7, $8)`,
+    [staff.therapist1, staff.therapist2, users.therapist1.id, users.therapist2.id, TENANT_A, staff.ownerB, TENANT_B, users.ownerB.id],
+  );
+
+  const guardians = {
+    kim: id(),
+    park: id(),
+    lee: id(),
+  };
+  await db.query(
+    `INSERT INTO guardians (id, tenant_id, user_id, name, relation, phone) VALUES
+       ($1, $4, $5, '김보호', 'mother', '010-0000-0001'),
+       ($2, $4, NULL, '박보호', 'father', '010-0000-0002'),
+       ($3, $4, NULL, '이보호', 'mother', '010-0000-0003')`,
+    [guardians.kim, guardians.park, guardians.lee, TENANT_A, users.guardian.id],
+  );
+
+  const clients = {
+    haneul: id(),
+    seojun: id(),
+    jiwoo: id(),
+    bChild: id(),
+  };
+  await db.query(
+    `INSERT INTO clients (id, tenant_id, name, birth_date, gender, primary_staff_id, referral_source) VALUES
+       ($1, $5, '김하늘', '2019-03-12', 'female', $6, '지역아동센터'),
+       ($2, $5, '박서준', '2021-08-04', 'male',   $6, '보호자 소개'),
+       ($3, $5, '이지우', '2018-11-23', 'male',   $7, '네이버 예약'),
+       ($4, $8, 'B센터 아동', '2020-01-01', 'female', $9, '테스트')`,
+    [clients.haneul, clients.seojun, clients.jiwoo, clients.bChild, TENANT_A, staff.therapist1, staff.therapist2, TENANT_B, staff.ownerB],
+  );
+
+  await db.query(
+    `INSERT INTO client_guardians
+       (tenant_id, client_id, guardian_id, role, is_legal_rep, is_payer, is_notifier, is_signer, can_view_report) VALUES
+       ($1, $2, $3, 'mother', true, true, true, true, true),
+       ($1, $4, $3, 'mother', true, false, true, true, true),
+       ($1, $5, $6, 'father', true, true, true, true, true)`,
+    [TENANT_A, clients.haneul, guardians.kim, clients.seojun, clients.jiwoo, guardians.lee],
+  );
+
+  const appointments = {};
+  const rows = [
+    ["a1", clients.haneul, staff.therapist1, "1층 언어실", today(10, 0), today(10, 40), "scheduled"],
+    ["a2", clients.seojun, staff.therapist1, "1층 언어실", today(11, 0), today(11, 40), "scheduled"],
+    ["a3", clients.jiwoo, staff.therapist2, "2층 감각실", today(13, 30), today(14, 10), "scheduled"],
+    ["a4", clients.haneul, staff.therapist2, "1층 언어실", today(15, 0), today(15, 40), "scheduled"],
+    ["m1", clients.haneul, staff.therapist1, "1층 언어실", daysAgo(1, 10, 0), daysAgo(1, 10, 40), "done"],
+    ["m2", clients.seojun, staff.therapist1, "1층 언어실", daysAgo(1, 11, 0), daysAgo(1, 11, 40), "done"],
+    ["n1", clients.jiwoo, staff.therapist2, "2층 감각실", daysAgo(2, 13, 30), daysAgo(2, 14, 10), "done"],
+    ["b1", clients.bChild, staff.ownerB, "B실", today(10, 0), today(10, 40), "scheduled"],
+  ];
+  for (const [key, clientId, staffId, room, start, end, status] of rows) {
+    const apptId = id();
+    appointments[key] = apptId;
+    await db.query(
+      `INSERT INTO appointments (id, tenant_id, client_id, staff_id, room, start_at, end_at, status)
+       VALUES ($1, $2, $3, $4, $5, ${start}, ${end}, $6)`,
+      [apptId, key === "b1" ? TENANT_B : TENANT_A, clientId, staffId, room, status],
+    );
+  }
+
+  const noteId = id();
+  await db.query(
+    `INSERT INTO session_notes
+       (id, tenant_id, appointment_id, content, status, approved_by, approved_at, created_by, updated_by)
+     VALUES ($1, $2, $3, $4, 'approved', $5, now(), $5, $5)`,
+    [noteId, TENANT_A, appointments.n1, "목표: 두 단어 조합 산출. 활동: 그림카드 분류. 반응: 스스로 3회 시도. 다음: '왜?' 질문 넣기.", users.therapist2.id],
+  );
+  await db.query(
+    "UPDATE session_notes SET content = $1, status = 'draft', approved_at = NULL WHERE id = $2",
+    ["목표: 두 단어 조합 산출. 활동: 그림카드 분류.", noteId],
+  );
+  await db.query(
+    "UPDATE session_notes SET content = $1, status = 'approved', approved_by = $2, approved_at = now(), updated_by = $2 WHERE id = $3",
+    ["목표: 두 단어 조합 산출. 활동: 그림카드 분류. 반응: 스스로 3회 시도. 다음: '왜?' 질문 넣기.", users.therapist2.id, noteId],
+  );
+
+  await db.query(
+    `INSERT INTO notification_outbox (tenant_id, recipient_guardian_id, channel, category, dedupe_key, payload)
+     VALUES ($1, $2, 'push', 'next_day_appointment', $3, '{"children":["김하늘"]}'::jsonb)`,
+    [TENANT_A, guardians.kim, "demo:next-day"],
+  );
+
+  await db.query("COMMIT");
+  console.log("seed ready");
+  console.log("owner@khcenter.test / Owner1234!");
+  console.log("manager@khcenter.test / Manager1234!");
+  console.log("therapist@khcenter.test / Therapist1234!");
+  console.log("guardian@khcenter.test / Guardian1234!");
+} catch (error) {
+  await db.query("ROLLBACK");
+  throw error;
+} finally {
+  await db.end();
+}

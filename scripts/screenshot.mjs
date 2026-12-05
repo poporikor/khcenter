@@ -1,0 +1,253 @@
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const PORT = 9222;
+const CHROME_CANDIDATES = [
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+];
+
+const chromePath = CHROME_CANDIDATES.find((candidate) => fs.existsSync(candidate));
+if (!chromePath) throw new Error("Chrome or Edge not found");
+
+const outDir = path.join("docs", "screenshots");
+fs.mkdirSync(outDir, { recursive: true });
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "khcenter-chrome-"));
+
+const chrome = spawn(
+  chromePath,
+  [
+    "--headless=new",
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${profileDir}`,
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    "--window-size=1440,900",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForJson() {
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${PORT}/json/version`);
+      if (response.ok) return;
+    } catch {
+      // Chrome is still starting.
+    }
+    await sleep(250);
+  }
+  throw new Error("Chrome DevTools endpoint did not start");
+}
+
+await waitForJson();
+
+const target = await (
+  await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent("about:blank")}`, {
+    method: "PUT",
+  })
+).json();
+
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((resolve, reject) => {
+  ws.addEventListener("open", resolve, { once: true });
+  ws.addEventListener("error", reject, { once: true });
+});
+
+let nextId = 0;
+const pending = new Map();
+const browserErrors = [];
+
+ws.addEventListener("message", (message) => {
+  const data = JSON.parse(message.data);
+  if (data.id && pending.has(data.id)) {
+    const { resolve, reject } = pending.get(data.id);
+    pending.delete(data.id);
+    if (data.error) reject(new Error(JSON.stringify(data.error)));
+    else resolve(data.result);
+    return;
+  }
+  if (data.method === "Runtime.exceptionThrown") {
+    browserErrors.push(data.params.exceptionDetails.text);
+  }
+  if (data.method === "Log.entryAdded" && data.params.entry.level === "error") {
+    browserErrors.push(`${data.params.entry.text} ${data.params.entry.url ?? ""}`.trim());
+  }
+  if (data.method === "Runtime.consoleAPICalled" && data.params.type === "error") {
+    browserErrors.push(data.params.args.map((arg) => arg.value ?? arg.description).join(" "));
+  }
+  if (data.method === "Network.responseReceived" && data.params.response.status >= 400) {
+    browserErrors.push(`HTTP ${data.params.response.status} ${data.params.response.url}`);
+  }
+});
+
+function send(method, params = {}) {
+  const id = ++nextId;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+async function evaluate(expression) {
+  const result = await send("Runtime.evaluate", {
+    expression,
+    returnByValue: true,
+    awaitPromise: true,
+  });
+  return result.result.value;
+}
+
+async function waitFor(expression, timeoutMs = 15000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const value = await evaluate(expression).catch(() => false);
+    if (value) return value;
+    await sleep(250);
+  }
+  throw new Error(`Timeout waiting for: ${expression}`);
+}
+
+async function goto(url) {
+  const pathname = new URL(url).pathname;
+  await send("Page.navigate", { url });
+  await waitFor(`location.pathname === ${JSON.stringify(pathname)}`);
+  for (let i = 0; i < 80; i += 1) {
+    const ready = await evaluate("document.readyState").catch(() => null);
+    if (ready === "complete") break;
+    await sleep(200);
+  }
+  await sleep(800);
+}
+
+async function login(email, password) {
+  await goto(`${BASE}/login`);
+  await evaluate(`(() => {
+    document.querySelector('input[name="email"]').value = ${JSON.stringify(email)};
+    document.querySelector('input[name="password"]').value = ${JSON.stringify(password)};
+    document.querySelector('form').requestSubmit();
+    return true;
+  })()`);
+  await waitFor(`location.pathname !== "/login"`);
+  await waitFor(`document.readyState === "complete"`);
+  await sleep(800);
+}
+
+async function shot(name) {
+  const { data } = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
+  const file = path.join(outDir, `${name}.png`);
+  fs.writeFileSync(file, Buffer.from(data, "base64"));
+  console.log(`screenshot: ${file}`);
+}
+
+try {
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Log.enable");
+  await send("Network.enable");
+
+  await login("owner@khcenter.test", "Owner1234!");
+  const heading = await evaluate("document.querySelector('h1')?.textContent");
+  if (heading !== "오늘 할 일") {
+    console.error("debug url:", await evaluate("location.href"));
+    console.error("debug body:", (await evaluate("document.body.innerText")).slice(0, 800));
+    throw new Error(`unexpected dashboard heading: ${heading}`);
+  }
+  await shot("01-owner-dashboard-desktop");
+
+  await goto(`${BASE}/clients`);
+  const clientNames = await evaluate(
+    "[...document.querySelectorAll('table a, ul a')].map((a) => a.textContent).filter(Boolean)",
+  );
+  if (!clientNames.includes("김하늘")) {
+    console.error("debug clients body:", (await evaluate("document.body.innerText")).slice(0, 1200));
+    throw new Error(`client list missing 김하늘: ${clientNames}`);
+  }
+  await shot("02-owner-clients");
+
+  await goto(`${BASE}/schedule`);
+  await shot("03-owner-schedule");
+
+  await goto(`${BASE}/`);
+  const noteHref = await evaluate(
+    "[...document.querySelectorAll('a[href^=\"/notes/\"]')].at(-1)?.getAttribute('href')",
+  );
+  if (!noteHref) throw new Error("no note link found");
+  await goto(`${BASE}${noteHref}`);
+  const noteHeading = await evaluate("document.querySelector('h1')?.textContent");
+  await shot("04-owner-note");
+
+  await evaluate(`(() => {
+    const form = document.querySelector('form:has(textarea)');
+    form.querySelector('textarea[name="content"]').value =
+      "목표: 두 단어 조합 산출. 활동: 그림카드 분류. 반응: 스스로 3회 시도. 다음: '왜?' 질문 넣기.";
+    form.requestSubmit(form.querySelector('button[value="draft"]'));
+    return true;
+  })()`);
+  await waitFor(`location.search.includes("saved=1")`);
+  await waitFor(`document.body.innerText.includes("현재 v1")`);
+  await evaluate(`(() => {
+    const form = document.querySelector('form:has(textarea)');
+    form.querySelector('textarea[name="content"]').value +=
+      " 보호자 상담: 가정에서 같은 카드 사용 안내.";
+    form.requestSubmit(form.querySelector('button[value="approved"]'));
+    return true;
+  })()`);
+  await waitFor(`document.body.innerText.includes("현재 v2")`);
+  await waitFor(`document.body.innerText.includes("v1")`);
+  await shot("04b-owner-note-history");
+
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 1,
+    mobile: true,
+  });
+  await goto(`${BASE}/`);
+  await shot("05-owner-dashboard-mobile");
+  await send("Emulation.clearDeviceMetricsOverride");
+
+  await send("Network.clearBrowserCookies");
+  await login("guardian@khcenter.test", "Guardian1234!");
+  await waitFor(`document.body.innerText.includes("연결된 아동")`);
+  await shot("06-guardian-dashboard");
+  await goto(`${BASE}/clients`);
+  const guardianText = await evaluate("document.body.innerText");
+  if (!guardianText.includes("김하늘") || !guardianText.includes("박서준")) {
+    throw new Error("guardian does not see linked children");
+  }
+  if (guardianText.includes("이지우")) {
+    throw new Error("guardian sees an unlinked child");
+  }
+  await shot("07-guardian-clients");
+
+  const manifest = await send("Page.getAppManifest");
+  if (manifest.errors?.length) throw new Error(`manifest errors: ${JSON.stringify(manifest.errors)}`);
+  const sw = await evaluate("navigator.serviceWorker.getRegistration().then(Boolean)");
+  if (!sw) throw new Error("service worker not registered");
+
+  console.log(`browser checks passed (note page: ${noteHeading})`);
+  if (browserErrors.length > 0) {
+    console.error("browser errors:", browserErrors);
+    process.exitCode = 1;
+  }
+} finally {
+  ws.close();
+  chrome.kill();
+  await sleep(1200);
+  try {
+    fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  } catch {
+    // Chrome may still hold the profile briefly; it is a temp directory.
+  }
+}

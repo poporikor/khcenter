@@ -1,0 +1,375 @@
+import type { Session } from "./auth";
+import { withSession } from "./db";
+
+export type AppointmentStatus = "scheduled" | "done" | "no_show" | "canceled";
+export type NoteStatus = "draft" | "approved";
+
+type RawAppointment = {
+  id: string;
+  start_at: Date;
+  end_at: Date;
+  status: AppointmentStatus;
+  room: string | null;
+  client_id: string;
+  client_name: string;
+  therapist_name: string;
+  note_id: string | null;
+  note_status: NoteStatus | null;
+};
+
+export type Appointment = {
+  id: string;
+  startAt: Date;
+  endAt: Date;
+  status: AppointmentStatus;
+  room: string | null;
+  clientId: string;
+  clientName: string;
+  therapistName: string;
+  noteId: string | null;
+  noteStatus: NoteStatus | null;
+};
+
+export const APPOINTMENT_SELECT = `
+  SELECT
+    a.id, a.start_at, a.end_at, a.status, a.room,
+    c.id AS client_id, c.name AS client_name,
+    app.therapist_name_for_appointment(a.id) AS therapist_name,
+    n.id AS note_id, n.status AS note_status
+  FROM appointments a
+  JOIN clients c ON c.id = a.client_id AND c.tenant_id = a.tenant_id
+  LEFT JOIN session_notes n ON n.appointment_id = a.id AND n.tenant_id = a.tenant_id
+`;
+
+const mapAppointment = (row: RawAppointment): Appointment => ({
+  id: row.id,
+  startAt: row.start_at,
+  endAt: row.end_at,
+  status: row.status,
+  room: row.room,
+  clientId: row.client_id,
+  clientName: row.client_name,
+  therapistName: row.therapist_name,
+  noteId: row.note_id,
+  noteStatus: row.note_status,
+});
+
+export async function getTodayAppointments(session: Session) {
+  return withSession(session, async (db) => {
+    const result = await db.query<RawAppointment>(
+      `${APPOINTMENT_SELECT}
+       WHERE (a.start_at AT TIME ZONE 'Asia/Seoul')::date
+             = (now() AT TIME ZONE 'Asia/Seoul')::date
+       ORDER BY a.start_at`,
+    );
+    return result.rows.map(mapAppointment);
+  });
+}
+
+export async function getMissingNotes(session: Session) {
+  if (session.role === "guardian") return [];
+  return withSession(session, async (db) => {
+    const result = await db.query<RawAppointment>(
+      `${APPOINTMENT_SELECT}
+       WHERE a.status = 'done'
+         AND a.end_at < now()
+         AND a.end_at > now() - interval '14 days'
+         AND (n.id IS NULL OR n.status <> 'approved')
+       ORDER BY a.start_at ASC`,
+    );
+    return result.rows.map(mapAppointment);
+  });
+}
+
+export type ClientSummary = {
+  id: string;
+  name: string;
+  birthDate: string;
+  status: string;
+  ageGroup: string;
+  therapistName: string | null;
+  guardianNames: string;
+  guardianCount: number;
+};
+
+export async function listClients(session: Session) {
+  return withSession(session, async (db) => {
+    const result = await db.query<{
+      id: string;
+      name: string;
+      birth_date: string;
+      status: string;
+      age_group: string;
+      therapist_name: string | null;
+      guardian_names: string;
+      guardian_count: number;
+    }>(
+      `SELECT
+         c.id, c.name, to_char(c.birth_date, 'YYYY-MM-DD') AS birth_date, c.status, c.age_group,
+         app.therapist_name_for_client(c.id) AS therapist_name,
+         COALESCE(g.names, '') AS guardian_names,
+         COALESCE(g.count, 0)::int AS guardian_count
+       FROM clients c
+       LEFT JOIN LATERAL (
+         SELECT
+           string_agg(DISTINCT gu.name, ', ' ORDER BY gu.name) AS names,
+           count(DISTINCT cg.guardian_id) AS count
+         FROM client_guardians cg
+         JOIN guardians gu ON gu.id = cg.guardian_id AND gu.tenant_id = cg.tenant_id
+         WHERE cg.client_id = c.id AND cg.tenant_id = c.tenant_id
+       ) g ON true
+       WHERE c.status <> 'closed'
+       ORDER BY c.name`,
+    );
+    return result.rows.map(
+      (row): ClientSummary => ({
+        id: row.id,
+        name: row.name,
+        birthDate: row.birth_date,
+        status: row.status,
+        ageGroup: row.age_group,
+        therapistName: row.therapist_name,
+        guardianNames: row.guardian_names,
+        guardianCount: row.guardian_count,
+      }),
+    );
+  });
+}
+
+export type ClientDetail = {
+  id: string;
+  name: string;
+  birthDate: string;
+  gender: string | null;
+  status: string;
+  ageGroup: string;
+  referralSource: string | null;
+  memo: string | null;
+  therapistName: string | null;
+  guardians: {
+    name: string;
+    relation: string;
+    phone: string | null;
+    role: string;
+    isLegalRep: boolean;
+    isPayer: boolean;
+    isNotifier: boolean;
+    isSigner: boolean;
+    canViewReport: boolean;
+  }[];
+  appointments: Appointment[];
+  notes: {
+    id: string;
+    appointmentId: string;
+    status: NoteStatus;
+    version: number;
+    updatedAt: Date;
+    preview: string;
+    startAt: Date;
+  }[];
+};
+
+export async function getClientDetail(session: Session, clientId: string): Promise<ClientDetail | null> {
+  return withSession(session, async (db) => {
+    const client = await db.query<{
+      id: string;
+      name: string;
+      birth_date: string;
+      gender: string | null;
+      status: string;
+      age_group: string;
+      referral_source: string | null;
+      memo: string | null;
+      therapist_name: string | null;
+    }>(
+      `SELECT c.id, c.name, to_char(c.birth_date, 'YYYY-MM-DD') AS birth_date,
+              c.gender, c.status, c.age_group,
+              c.referral_source, c.memo,
+              app.therapist_name_for_client(c.id) AS therapist_name
+       FROM clients c
+       WHERE c.id = $1`,
+      [clientId],
+    );
+    const row = client.rows[0];
+    if (!row) return null;
+
+    const guardians = await db.query<{
+      name: string;
+      relation: string;
+      phone: string | null;
+      role: string;
+      is_legal_rep: boolean;
+      is_payer: boolean;
+      is_notifier: boolean;
+      is_signer: boolean;
+      can_view_report: boolean;
+    }>(
+      `SELECT g.name, g.relation, g.phone, cg.role, cg.is_legal_rep, cg.is_payer,
+              cg.is_notifier, cg.is_signer, cg.can_view_report
+       FROM client_guardians cg
+       JOIN guardians g ON g.id = cg.guardian_id AND g.tenant_id = cg.tenant_id
+       WHERE cg.client_id = $1
+       ORDER BY cg.is_payer DESC, g.name`,
+      [clientId],
+    );
+
+    const appointments = await db.query<RawAppointment>(
+      `${APPOINTMENT_SELECT}
+       WHERE a.client_id = $1
+       ORDER BY a.start_at DESC
+       LIMIT 20`,
+      [clientId],
+    );
+
+    const notes = await db.query<{
+      id: string;
+      appointment_id: string;
+      status: NoteStatus;
+      version: number;
+      updated_at: Date;
+      preview: string;
+      start_at: Date;
+    }>(
+      `SELECT n.id, n.appointment_id, n.status, n.version, n.updated_at,
+              left(n.content, 180) AS preview, a.start_at
+       FROM session_notes n
+       JOIN appointments a ON a.id = n.appointment_id AND a.tenant_id = n.tenant_id
+       WHERE a.client_id = $1
+       ORDER BY a.start_at DESC
+       LIMIT 20`,
+      [clientId],
+    );
+
+    return {
+      id: row.id,
+      name: row.name,
+      birthDate: row.birth_date,
+      gender: row.gender,
+      status: row.status,
+      ageGroup: row.age_group,
+      referralSource: row.referral_source,
+      memo: row.memo,
+      therapistName: row.therapist_name,
+      guardians: guardians.rows.map((g) => ({
+        name: g.name,
+        relation: g.relation,
+        phone: g.phone,
+        role: g.role,
+        isLegalRep: g.is_legal_rep,
+        isPayer: g.is_payer,
+        isNotifier: g.is_notifier,
+        isSigner: g.is_signer,
+        canViewReport: g.can_view_report,
+      })),
+      appointments: appointments.rows.map(mapAppointment),
+      notes: notes.rows.map((n) => ({
+        id: n.id,
+        appointmentId: n.appointment_id,
+        status: n.status,
+        version: n.version,
+        updatedAt: n.updated_at,
+        preview: n.preview,
+        startAt: n.start_at,
+      })),
+    };
+  });
+}
+
+export type NoteDetail = {
+  appointment: Appointment;
+  note: {
+    id: string;
+    content: string;
+    status: NoteStatus;
+    version: number;
+    approvedAt: Date | null;
+    updatedAt: Date;
+  } | null;
+  history: {
+    version: number;
+    content: string;
+    status: NoteStatus;
+    createdAt: Date;
+  }[];
+};
+
+export async function getNoteDetail(session: Session, appointmentId: string): Promise<NoteDetail | null> {
+  return withSession(session, async (db) => {
+    const appointment = await db.query<RawAppointment>(
+      `${APPOINTMENT_SELECT} WHERE a.id = $1`,
+      [appointmentId],
+    );
+    const appointmentRow = appointment.rows[0];
+    if (!appointmentRow) return null;
+
+    const note = await db.query<{
+      id: string;
+      content: string;
+      status: NoteStatus;
+      version: number;
+      approved_at: Date | null;
+      updated_at: Date;
+    }>(
+      `SELECT id, content, status, version, approved_at, updated_at
+       FROM session_notes WHERE appointment_id = $1`,
+      [appointmentId],
+    );
+    const noteRow = note.rows[0];
+
+    const history = noteRow
+      ? await db.query<{
+          version: number;
+          content: string;
+          status: NoteStatus;
+          created_at: Date;
+        }>(
+          `SELECT version, content, status, created_at
+           FROM session_note_revisions
+           WHERE session_note_id = $1
+           ORDER BY version DESC`,
+          [noteRow.id],
+        )
+      : { rows: [] };
+
+    return {
+      appointment: mapAppointment(appointmentRow),
+      note: noteRow
+        ? {
+            id: noteRow.id,
+            content: noteRow.content,
+            status: noteRow.status,
+            version: noteRow.version,
+            approvedAt: noteRow.approved_at,
+            updatedAt: noteRow.updated_at,
+          }
+        : null,
+      history: history.rows.map((h) => ({
+        version: h.version,
+        content: h.content,
+        status: h.status,
+        createdAt: h.created_at,
+      })),
+    };
+  });
+}
+
+export async function getScheduledRange(session: Session) {
+  return withSession(session, async (db) => {
+    const result = await db.query<RawAppointment>(
+      `${APPOINTMENT_SELECT}
+       WHERE a.start_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')
+         AND a.start_at < ((date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') + interval '7 days') AT TIME ZONE 'Asia/Seoul')
+       ORDER BY a.start_at`,
+    );
+    return result.rows.map(mapAppointment);
+  });
+}
+
+export async function countActiveClients(session: Session) {
+  return withSession(session, async (db) => {
+    const result = await db.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM clients WHERE status = 'active'",
+    );
+    return result.rows[0]?.count ?? 0;
+  });
+}
