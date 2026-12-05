@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loginAction } from "./actions";
@@ -38,8 +39,15 @@ export default async function LoginPage({
       <Card className="w-full max-w-4xl overflow-hidden rounded-2xl md:grid md:grid-cols-[1.05fr_1fr]">
         <section className="flex flex-col justify-between gap-10 bg-sage-50 p-7 sm:p-10">
           <div>
-            <p className="text-sm font-semibold tracking-wide text-sage-700">경희언어발달센터</p>
-            <h1 className="mt-3 text-3xl leading-tight font-semibold text-ink-900 sm:text-4xl">
+            <Image
+              src="/brand/khcenter-horizontal.png"
+              alt="경희언어발달센터"
+              width={1600}
+              height={480}
+              priority
+              className="h-16 w-auto sm:h-20"
+            />
+            <h1 className="mt-4 text-3xl leading-tight font-semibold text-brand-ink sm:text-4xl">
               오늘 할 일부터
               <br />
               한 화면에.

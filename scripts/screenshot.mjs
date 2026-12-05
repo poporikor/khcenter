@@ -163,6 +163,8 @@ try {
   await send("Log.enable");
   await send("Network.enable");
 
+  await goto(`${BASE}/login`);
+  await shot("00-login");
   await login("owner@khcenter.test", "Owner1234!");
   const heading = await evaluate("document.querySelector('h1')?.textContent");
   if (heading !== "오늘 할 일") {

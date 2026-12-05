@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { logoutAction } from "@/app/login/actions";
 import { AppNav } from "@/components/app-nav";
@@ -16,17 +17,15 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <header className="border-b border-ivory-300 bg-ivory/95">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span
-                aria-hidden
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-sage-600 text-lg font-semibold text-white"
-              >
-                경
-              </span>
-              <span className="leading-tight">
-                <span className="block text-sm font-semibold text-ink-900">경희언어발달센터</span>
-                <span className="block text-xs text-ink-700">운영 MVP</span>
-              </span>
+            <Link href="/" className="flex items-center">
+              <Image
+                src="/brand/khcenter-horizontal.png"
+                alt="경희언어발달센터"
+                width={1600}
+                height={480}
+                priority
+                className="h-12 w-auto sm:h-14"
+              />
             </Link>
             <div className="hidden lg:block">
               <AppNav />
