@@ -18,6 +18,10 @@
   <script>
     var p = new URLSearchParams(location.search);
     var f = document.getElementById('f');
+    var w = p.get('w');
+    if (w) { f.style.width = w + 'px'; document.querySelector('figure').style.width = w + 'px'; }
+    var h = p.get('h');
+    if (h) { f.style.height = h + 'px'; }
     var sel = p.get('sel');
     var off = parseInt(p.get('off') || '0', 10);
     if (sel) {
