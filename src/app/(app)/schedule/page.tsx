@@ -10,11 +10,13 @@ import {
   addDays,
   isDateOnly,
   kstTodayKey,
+  monthGridDates,
   nextMonthStart,
   shiftMonth,
   startOfMonth,
   startOfWeek,
   WEEKDAYS,
+  WEEKDAY_ORDER_MONDAY_FIRST,
 } from "@/lib/schedule";
 import { canManageClients } from "@/lib/validation";
 
@@ -85,10 +87,7 @@ export default async function SchedulePage({
   const monthDays = Array.from({ length: 32 }, (_, index) => addDays(rangeStart, index)).filter(
     (day) => day.slice(0, 7) === monthKey,
   );
-  const gridStart = startOfWeek(startOfMonth(anchor));
-  const gridEnd = addDays(startOfWeek(addDays(nextMonthStart(anchor), -1)), 7);
-  const gridDays: string[] = [];
-  for (let day = gridStart; day < gridEnd; day = addDays(day, 1)) gridDays.push(day);
+  const gridDays = monthGridDates(anchor);
 
   const href = (nextView: "week" | "month", date: string) =>
     `/schedule?view=${nextView}&date=${date}`;
@@ -204,12 +203,12 @@ export default async function SchedulePage({
         <>
           <div className="hidden overflow-hidden rounded-xl border border-ivory-300 bg-white md:block">
             <div className="grid grid-cols-7 border-b border-ivory-300 bg-sage-50">
-              {WEEKDAYS.map((day) => (
+              {WEEKDAY_ORDER_MONDAY_FIRST.map((weekday) => (
                 <div
-                  key={day.value}
+                  key={weekday}
                   className="px-2 py-2 text-center text-base font-semibold text-sage-700"
                 >
-                  {day.label}
+                  {WEEKDAYS[weekday].label}
                 </div>
               ))}
             </div>
@@ -266,12 +265,12 @@ export default async function SchedulePage({
 
           <div className="space-y-4 md:hidden">
             <div className="grid grid-cols-7 gap-1 rounded-xl border border-ivory-300 bg-white p-2">
-              {WEEKDAYS.map((day) => (
+              {WEEKDAY_ORDER_MONDAY_FIRST.map((weekday) => (
                 <div
-                  key={day.value}
+                  key={weekday}
                   className="py-1 text-center text-base font-semibold text-sage-700"
                 >
-                  {day.label}
+                  {WEEKDAYS[weekday].label}
                 </div>
               ))}
               {gridDays.map((day) => {

@@ -9,6 +9,9 @@ export const WEEKDAYS = [
   { value: 6, label: "토" },
 ] as const;
 
+// Months start on Monday like the week view; Sunday closes the grid.
+export const WEEKDAY_ORDER_MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0] as const;
+
 export const SCHEDULE_STATUS_OPTIONS = [
   { value: "scheduled", label: "예정" },
   { value: "done", label: "완료" },
@@ -61,6 +64,15 @@ export function nextMonthStart(value: string) {
   const [year, month] = value.split("-").map(Number);
   const next = new Date(Date.UTC(year, month, 1));
   return next.toISOString().slice(0, 10);
+}
+
+export function monthGridDates(anchor: string) {
+  const end = addDays(startOfWeek(addDays(nextMonthStart(anchor), -1)), 7);
+  const days: string[] = [];
+  for (let day = startOfWeek(startOfMonth(anchor)); day < end; day = addDays(day, 1)) {
+    days.push(day);
+  }
+  return days;
 }
 
 export function shiftMonth(value: string, delta: number) {

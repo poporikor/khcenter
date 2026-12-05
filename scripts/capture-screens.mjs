@@ -9,7 +9,12 @@ loadEnv();
 
 const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const SET = process.argv[2] ?? "before";
-const OUT = path.join("docs", "screenshots", SET);
+const OUT = path.join(
+  "docs",
+  "screenshots",
+  SET === "month-after" ? "after-schedule" : SET,
+);
+const MONTH_ONLY = SET === "before-month" || SET === "month-after";
 const PORT = 9223;
 const CHROME_CANDIDATES = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
@@ -227,7 +232,9 @@ function add(name, url) {
   targets.push({ name, url });
 }
 
-if (SET === "before") {
+if (MONTH_ONLY) {
+  add("02-schedule-month", `${BASE}/schedule?view=month`);
+} else if (SET === "before") {
   add("01-login", `${BASE}/login`);
   add("02-owner-dashboard", `${BASE}/`);
   add("04-owner-clients", `${BASE}/clients`);

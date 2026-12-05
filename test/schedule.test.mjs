@@ -18,10 +18,14 @@ const {
   buildOccurrences,
   isDateOnly,
   isTimeOnly,
+  monthGridDates,
   startOfWeek,
   nextMonthStart,
   weeklyOccurrenceDates,
   validateScheduleInput,
+  WEEKDAYS,
+  WEEKDAY_ORDER_MONDAY_FIRST,
+  weekdayLabel,
 } = await import(pathToFileURL(compiled).href);
 
 const valid = {
@@ -70,6 +74,25 @@ test("date, time and week boundaries are ISO date keys", () => {
   assert.equal(isTimeOnly("24:00"), false);
   assert.equal(startOfWeek("2026-12-05"), "2026-11-30");
   assert.equal(nextMonthStart("2026-12-05"), "2027-01-01");
+});
+
+test("month grid is Monday-first and every cell matches its weekday header", () => {
+  const headers = WEEKDAY_ORDER_MONDAY_FIRST.map((weekday) => WEEKDAYS[weekday].label);
+  assert.equal(headers.join(""), "월화수목금토일");
+
+  const grid = monthGridDates("2026-12-05");
+  assert.equal(grid[0], "2026-11-30");
+  assert.equal(grid[0] && weekdayLabel(grid[0]), "월");
+  assert.equal(grid.at(-1), "2027-01-03");
+  assert.equal(grid.at(-1) && weekdayLabel(grid.at(-1)), "일");
+
+  assert.equal(grid[5], "2026-12-05");
+  assert.equal(weekdayLabel("2026-12-05"), "토");
+  assert.equal(WEEKDAY_ORDER_MONDAY_FIRST[5], 6);
+
+  grid.forEach((date, index) => {
+    assert.equal(weekdayLabel(date), headers[index % 7], `${date} sits under ${headers[index % 7]}`);
+  });
 });
 
 test("validation rejects missing fields and bad recurrence", () => {
