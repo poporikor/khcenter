@@ -374,7 +374,8 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 400px) {
   .brand-symbol { width: 24px; height: 24px; }
-  .wordmark { gap: 8px; }
+  .wordmark { gap: 6px; }
+  .wordmark-text { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
