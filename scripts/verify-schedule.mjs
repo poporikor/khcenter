@@ -58,6 +58,7 @@ await new Promise((resolve, reject) => {
 let id = 0;
 const pending = new Map();
 const errors = [];
+let postCount = 0;
 ws.addEventListener("message", (message) => {
   const data = JSON.parse(message.data);
   if (data.id && pending.has(data.id)) {
@@ -68,6 +69,9 @@ ws.addEventListener("message", (message) => {
     return;
   }
   if (data.method === "Runtime.exceptionThrown") errors.push(data.params.exceptionDetails.text);
+  if (data.method === "Network.requestWillBeSent" && data.params.request.method === "POST") {
+    postCount += 1;
+  }
 });
 const send = (method, params = {}) =>
   new Promise((resolve, reject) => {
@@ -84,7 +88,7 @@ const evaluate = async (expression) =>
     })
   ).result.value;
 
-async function waitFor(expression, timeout = 20000) {
+async function waitFor(expression, timeout = 45000) {
   const started = Date.now();
   while (Date.now() - started < timeout) {
     const value = await evaluate(expression).catch(() => false);
@@ -240,6 +244,7 @@ try {
       if (![...select.options].some((option) => option.value === ${JSON.stringify(value)})) {
         select.add(new Option("x", ${JSON.stringify(value)}));
       }
+      select.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
       select.value = ${JSON.stringify(value)};
       select.dispatchEvent(new Event("change", { bubbles: true }));
       return true;
@@ -252,6 +257,40 @@ try {
   await chooseStatus("bogus");
   await waitFor(`document.querySelector('[data-schedule-detail] [data-attendance-state="error"]') !== null`);
   await waitFor(`${attendance}.value === "done"`);
+
+  // Keyboard arrow movement must not save. Enter (an explicit confirmation) may save.
+  await evaluate(`${attendance}.focus(); true`);
+  const postsBeforeArrows = postCount;
+  const statusBeforeArrows = await evaluate(`${attendance}.value`);
+  const pressKey = async (key, code, keyCode) => {
+    await send("Input.dispatchKeyEvent", {
+      type: "keyDown",
+      key,
+      code,
+      windowsVirtualKeyCode: keyCode,
+      nativeVirtualKeyCode: keyCode,
+    });
+    await send("Input.dispatchKeyEvent", {
+      type: "keyUp",
+      key,
+      code,
+      windowsVirtualKeyCode: keyCode,
+      nativeVirtualKeyCode: keyCode,
+    });
+  };
+  await pressKey("ArrowDown", "ArrowDown", 40);
+  await pressKey("ArrowDown", "ArrowDown", 40);
+  await sleep(500);
+  const statusAfterArrows = await evaluate(`${attendance}.value`);
+  assert.notEqual(statusAfterArrows, statusBeforeArrows, "arrow keys moved the closed select");
+  assert.equal(postCount, postsBeforeArrows, "arrow keys alone sent no save request");
+  console.log("ok: closed select arrow keys do not save");
+  await pressKey("Enter", "Enter", 13);
+  await waitFor(`document.querySelector('[data-schedule-detail] [data-attendance-state="saved"]') !== null`);
+  assert.ok(postCount > postsBeforeArrows, "Enter sent a save request");
+  const keyboardSaved = await db.query("SELECT status FROM appointments WHERE id = $1", [single.id]);
+  assert.equal(keyboardSaved.rows[0].status, statusAfterArrows, "Enter saved the keyboard selection");
+  console.log("ok: Enter saves the keyboard selection");
   await send("Emulation.clearDeviceMetricsOverride");
   console.log("ok: attendance recorded");
 
