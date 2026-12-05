@@ -45,6 +45,7 @@ export default async function LoginPage({
               width={1600}
               height={480}
               priority
+              unoptimized
               className="h-auto w-full max-w-xs sm:max-w-sm"
             />
             <h1 className="mt-6 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">

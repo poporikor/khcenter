@@ -30,6 +30,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                 width={1600}
                 height={480}
                 priority
+                unoptimized
                 className="h-12 w-auto sm:h-14"
               />
             </Link>
