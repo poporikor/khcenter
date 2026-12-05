@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { SCHEDULE_STATUS_OPTIONS, WEEKDAYS } from "@/lib/schedule";
+import { WEEKDAYS } from "@/lib/schedule";
 import type { FormState } from "@/lib/validation";
 
 type StaffOption = { id: string; name: string };
@@ -267,43 +267,6 @@ export function AppointmentForm({
           {pending ? "저장 중…" : mode === "makeup" ? "보강 일정 저장" : "일정 저장"}
         </Button>
       </div>
-    </form>
-  );
-}
-
-export function AttendanceForm({
-  action,
-  appointmentId,
-  status,
-  disabled,
-}: {
-  action: (formData: FormData) => void | Promise<void>;
-  appointmentId: string;
-  status: string;
-  disabled?: boolean;
-}) {
-  const selectId = `status-${appointmentId}`;
-  return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
-      <label className="text-base text-ink-900" htmlFor={selectId}>
-        출결
-      </label>
-      <Select
-        id={selectId}
-        name="status"
-        defaultValue={status}
-        disabled={disabled}
-        className="h-11 w-auto min-w-28"
-      >
-        {SCHEDULE_STATUS_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-      <Button type="submit" variant="outline" size="sm" disabled={disabled}>
-        기록
-      </Button>
     </form>
   );
 }

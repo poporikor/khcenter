@@ -331,38 +331,35 @@ export async function cancelAppointment(appointmentId: string, formData: FormDat
   redirect(`/schedule?view=week&date=${date}&saved=canceled`);
 }
 
-export async function setAttendance(appointmentId: string, formData: FormData) {
+export async function recordAttendance(
+  appointmentId: string,
+  status: string,
+): Promise<{ ok: boolean; error?: string }> {
   const session = await requireSession();
-  if (session.role === "guardian") redirect("/");
+  if (session.role === "guardian") return { ok: false, error: "권한이 없습니다." };
+  if (!SCHEDULE_STATUS_VALUES.has(status)) {
+    return { ok: false, error: "출결 상태를 다시 선택해 주세요." };
+  }
+  if (!isUuid(appointmentId)) return { ok: false, error: "일정을 찾을 수 없습니다." };
 
-  const status = text(formData, "status");
-  if (!SCHEDULE_STATUS_VALUES.has(status)) redirect("/schedule?error=status");
-  if (!isUuid(appointmentId)) redirect("/schedule?error=notfound");
-
-  let date: string;
   try {
-    date = await withSession(session, async (db) => {
-      const current = await db.query<{ start_at: Date }>(
-        "SELECT start_at FROM appointments WHERE id = $1 AND tenant_id = $2",
-        [appointmentId, session.tenantId],
-      );
-      if (!current.rows[0]) throw new Error("not found");
+    const updated = await withSession(session, async (db) => {
       const result = await db.query(
         `UPDATE appointments SET status = $1::appointment_status
          WHERE id = $2 AND tenant_id = $3
          RETURNING id`,
         [status, appointmentId, session.tenantId],
       );
-      if (!result.rowCount) throw new Error("forbidden");
-      return kstDateKey(current.rows[0].start_at);
+      return Boolean(result.rowCount);
     });
-  } catch {
-    redirect("/schedule?error=attendance");
+    if (!updated) return { ok: false, error: "본인 일정인지 확인해 주세요." };
+  } catch (error) {
+    return { ok: false, error: scheduleErrorMessage(error) };
   }
 
   revalidatePath("/");
   revalidatePath("/schedule");
-  redirect(`/schedule?view=week&date=${date}&saved=attendance`);
+  return { ok: true };
 }
 
 export async function createMakeup(_prev: FormState, formData: FormData): Promise<FormState> {

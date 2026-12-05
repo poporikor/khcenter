@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WeekTimetable } from "@/app/(app)/schedule/week-timetable";
 import { ScheduleAppointment } from "@/components/schedule-appointment";
 import { StatusMessage } from "@/components/status-message";
 import { Badge } from "@/components/ui/badge";
@@ -6,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getAppointmentsBetween, type Appointment } from "@/lib/data";
-import { formatDateWithYear, kstDateKey } from "@/lib/format";
+import { APPOINTMENT_STATUS_STYLE, formatDateWithYear, kstDateKey } from "@/lib/format";
 import {
   addDays,
   isDateOnly,
+  kstTimeKey,
   kstTodayKey,
   monthGridDates,
   nextMonthStart,
@@ -29,15 +31,12 @@ const SAVED_MESSAGE: Record<string, string> = {
   series: "반복 일정을 등록했습니다.",
   updated: "일정을 저장했습니다.",
   canceled: "일정을 취소했습니다.",
-  attendance: "출결을 기록했습니다.",
   makeup: "보강 일정을 등록했습니다.",
 };
 
 const ERROR_MESSAGE: Record<string, string> = {
   notfound: "일정을 찾을 수 없습니다.",
   cancel: "일정을 취소하지 못했습니다. 다시 시도해 주세요.",
-  attendance: "출결을 기록하지 못했습니다. 본인 일정인지 확인해 주세요.",
-  status: "출결 상태를 다시 선택해 주세요.",
 };
 
 function kstStart(date: string) {
@@ -163,7 +162,7 @@ export default async function SchedulePage({
 
       {view === "week" ? (
         <div className="space-y-5">
-          <Card>
+          <Card className="lg:hidden">
             <CardContent className="p-3 sm:p-4">
               <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="list" aria-label="이번 주 요약">
                 {weekDays.map((day) => {
@@ -228,39 +227,67 @@ export default async function SchedulePage({
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4">
-              {weekDays
-                .filter((day) => (grouped.get(day)?.length ?? 0) > 0)
-                .map((day) => {
-                  const dayItems = grouped.get(day) ?? [];
-                  return (
-                    <section
-                      key={day}
-                      className="overflow-hidden rounded-xl border border-ivory-300 bg-card shadow-soft"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-200 bg-sage-25 px-4 py-3 sm:px-5">
-                        <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink-900">
-                          {formatDateWithYear(kstStart(day))}
-                          {day === today ? <Badge>오늘</Badge> : null}
-                        </h2>
-                        <Badge variant="neutral" className="tabular-nums">
-                          {dayItems.length}회기
-                        </Badge>
-                      </div>
-                      <ul className="space-y-3 p-4 sm:p-5">
-                        {dayItems.map((appointment) => (
-                          <ScheduleAppointment
-                            key={appointment.id}
-                            appointment={appointment}
-                            canManage={canManage}
-                            canRecord={canRecord}
-                          />
-                        ))}
-                      </ul>
-                    </section>
-                  );
-                })}
-            </div>
+            <>
+              <div className="hidden lg:block">
+                <WeekTimetable
+                  days={weekDays.map((day) => ({
+                    key: day,
+                    label: weekdayLabel(day),
+                    isToday: day === today,
+                  }))}
+                  entries={items.map((appointment) => ({
+                    id: appointment.id,
+                    day: kstDateKey(appointment.startAt),
+                    dateLabel: formatDateWithYear(appointment.startAt),
+                    time: kstTimeKey(appointment.startAt),
+                    clientName: appointment.clientName,
+                    therapistName: appointment.therapistName,
+                    status: appointment.status,
+                    statusLabel: APPOINTMENT_STATUS_STYLE[appointment.status].label,
+                    detail: (
+                      <ScheduleAppointment
+                        appointment={appointment}
+                        canManage={canManage}
+                        canRecord={canRecord}
+                      />
+                    ),
+                  }))}
+                />
+              </div>
+              <div className="space-y-4 lg:hidden">
+                {weekDays
+                  .filter((day) => (grouped.get(day)?.length ?? 0) > 0)
+                  .map((day) => {
+                    const dayItems = grouped.get(day) ?? [];
+                    return (
+                      <section
+                        key={day}
+                        className="overflow-hidden rounded-xl border border-ivory-300 bg-card shadow-soft"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-200 bg-sage-25 px-4 py-3 sm:px-5">
+                          <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink-900">
+                            {formatDateWithYear(kstStart(day))}
+                            {day === today ? <Badge>오늘</Badge> : null}
+                          </h2>
+                          <Badge variant="neutral" className="tabular-nums">
+                            {dayItems.length}회기
+                          </Badge>
+                        </div>
+                        <ul className="space-y-3 p-4 sm:p-5">
+                          {dayItems.map((appointment) => (
+                            <ScheduleAppointment
+                              key={appointment.id}
+                              appointment={appointment}
+                              canManage={canManage}
+                              canRecord={canRecord}
+                            />
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
+              </div>
+            </>
           )}
         </div>
       ) : (
@@ -349,7 +376,13 @@ export default async function SchedulePage({
                     } ${day === today ? "bg-sage-600 text-white" : "hover:bg-sage-50"}`}
                   >
                     {Number(day.slice(8, 10))}
-                    <span className="text-xs font-semibold">{count > 0 ? count : " "}</span>
+                    <span
+                      aria-hidden
+                      className={`mt-0.5 size-2 rounded-full ${
+                        count === 0 ? "" : day === today ? "bg-white" : "bg-sage-600"
+                      }`}
+                    />
+                    {count > 0 ? <span className="sr-only">일, {count}건</span> : null}
                   </Link>
                 );
               })}

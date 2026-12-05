@@ -86,6 +86,13 @@
     color-scheme: light;
   }
 
+  /* Keeps focused and scrolled-to content above the fixed mobile tab bar. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+  }
+
   body {
     background-color: var(--color-ivory);
     color: var(--color-ink-900);

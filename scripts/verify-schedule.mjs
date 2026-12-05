@@ -140,11 +140,18 @@ async function submitForm() {
   await waitFor(`document.readyState === "complete"`);
   await sleep(900);
 }
-async function statusText() {
-  return evaluate(`document.querySelector('[role="status"]')?.innerText ?? ""`);
-}
+
+// Removes only the rows this script creates, so it can be rerun against the seeded dev DB.
+const cleanup = () =>
+  db.query(
+    `DELETE FROM appointments WHERE tenant_id = $1 AND (room = $2 OR makeup_for_id IN
+       (SELECT id FROM appointments WHERE tenant_id = $1 AND room = $2))`,
+    [TENANT, ROOM],
+  );
+let reviewNoteId;
 
 try {
+  await cleanup();
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Network.enable");
@@ -160,7 +167,7 @@ try {
   await evaluate(setValue('input[name="duration"]', "40"));
   await submitForm();
   await waitFor(`location.search.includes("saved=created")`);
-  assert.match(await statusText(), /일정을 등록/);
+  await waitFor(`document.querySelector('[role="status"]')?.innerText.includes("일정을 등록")`);
   console.log("ok: single appointment created");
 
   const single = (
@@ -184,7 +191,7 @@ try {
   await evaluate(setValue('input[name="until"]', "2026-12-25"));
   await submitForm();
   await waitFor(`location.search.includes("saved=series")`);
-  assert.match(await statusText(), /반복 일정을 등록/);
+  await waitFor(`document.querySelector('[role="status"]')?.innerText.includes("반복 일정을 등록")`);
   const seriesRows = (
     await db.query(
       `SELECT id, start_at FROM appointments
@@ -213,17 +220,39 @@ try {
   await waitFor(`location.search.includes("saved=1")`);
   console.log("ok: appointment edit saved");
 
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
   await goto(`${BASE}/schedule?view=week&date=2026-12-09`);
-  await evaluate(`(() => {
-    const card = [...document.querySelectorAll("li")].find((item) => item.innerText.includes(${JSON.stringify(ROOM)}));
-    if (!card) throw new Error("attendance card missing");
-    const select = card.querySelector('select[name="status"]');
-    select.value = "done";
-    card.querySelector("form").requestSubmit();
-    return true;
-  })()`);
-  await waitFor(`location.search.includes("saved=attendance")`);
-  assert.match(await statusText(), /출결을 기록/);
+  assert.equal(
+    await evaluate(`document.querySelectorAll("table thead th[scope=col]").length`),
+    8,
+    "timetable has a time column and seven days",
+  );
+  await evaluate(`document.querySelector('[data-appointment-id="${single.id}"]').click()`);
+  const attendance = `document.querySelector('[data-schedule-detail] select[name="status"]')`;
+  const chooseStatus = (value) =>
+    evaluate(`(() => {
+      const select = ${attendance};
+      if (![...select.options].some((option) => option.value === ${JSON.stringify(value)})) {
+        select.add(new Option("x", ${JSON.stringify(value)}));
+      }
+      select.value = ${JSON.stringify(value)};
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    })()`);
+  await waitFor(`document.querySelector('[data-schedule-detail]').innerText.includes(${JSON.stringify(ROOM)})`);
+  await chooseStatus("done");
+  await waitFor(`document.querySelector('[data-schedule-detail] [data-attendance-state="saved"]') !== null`);
+  const recorded = await db.query("SELECT status FROM appointments WHERE id = $1", [single.id]);
+  assert.equal(recorded.rows[0].status, "done");
+  await chooseStatus("bogus");
+  await waitFor(`document.querySelector('[data-schedule-detail] [data-attendance-state="error"]') !== null`);
+  await waitFor(`${attendance}.value === "done"`);
+  await send("Emulation.clearDeviceMetricsOverride");
   console.log("ok: attendance recorded");
 
   await goto(`${BASE}/schedule/${single.id}/edit`);
@@ -316,15 +345,17 @@ try {
       TENANT,
     ])
   ).rows[0];
-  await db.query(
+  const reviewNote = await db.query(
     `INSERT INTO session_notes
        (tenant_id, appointment_id, content, status, created_by, updated_by)
-     VALUES ($1, $2, $3::jsonb, 'review', $4, $4)`,
+     VALUES ($1, $2, $3::jsonb, 'review', $4, $4)
+     RETURNING id`,
     [
       TENANT,
       reviewSource.id,
       JSON.stringify({
-        domain: "표현언어",
+        domain: "speech",
+        domain_memo: "",
         goal: "보호자에게 비공개인 검토 일지",
         activity: "",
         child_response: "",
@@ -334,6 +365,8 @@ try {
       owner.id,
     ],
   );
+
+  reviewNoteId = reviewNote.rows[0].id;
 
   await login("guardian@khcenter.test", "Guardian1234!");
   await gotoRedirect(`${BASE}/notes/${reviewSource.id}`, "/");
@@ -357,6 +390,8 @@ try {
 } finally {
   ws.close();
   chrome.kill();
+  if (reviewNoteId) await db.query("DELETE FROM session_notes WHERE id = $1", [reviewNoteId]);
+  await cleanup();
   await db.end();
   await sleep(1000);
   try {

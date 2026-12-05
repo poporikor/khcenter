@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { AttendanceForm } from "@/app/(app)/schedule/appointment-form";
-import { setAttendance } from "@/app/(app)/schedule/actions";
+import { AttendanceSelect } from "@/app/(app)/schedule/attendance-select";
 import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,10 +90,10 @@ export function ScheduleAppointment({
       {hasActions ? (
         <div className="mt-3 flex flex-col gap-3 border-t border-ivory-200 pt-3 sm:flex-row sm:items-center sm:justify-between lg:mt-0 lg:shrink-0 lg:border-t-0 lg:pt-0">
           {canRecord ? (
-            <AttendanceForm
-              action={setAttendance.bind(null, appointment.id)}
+            <AttendanceSelect
               appointmentId={appointment.id}
               status={appointment.status}
+              subject={`${formatTime(appointment.startAt)} ${appointment.clientName}`}
             />
           ) : (
             <span />

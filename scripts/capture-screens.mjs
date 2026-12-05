@@ -273,6 +273,11 @@ if (MONTH_ONLY) {
   add("06-owner-schedule", `${BASE}/schedule`);
   add("07-owner-note-write", `${BASE}/notes/${noteToWrite}`);
   add("08-owner-note-confirm", `${BASE}/notes/${noteToConfirm}`);
+} else if (SET === "pickle") {
+  add("01-schedule-week", `${BASE}/schedule?view=week`);
+  add("02-schedule-month", `${BASE}/schedule?view=month`);
+  add("03-note-write", `${BASE}/notes/${noteToWrite}`);
+  add("04-note-confirm", `${BASE}/notes/${noteToConfirm}`);
 } else if (SET === "redesign") {
   add("01-login", `${BASE}/login`);
   add("02-owner-dashboard", `${BASE}/`);
