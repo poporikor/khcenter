@@ -12,7 +12,7 @@
     "db:seed": "node scripts/seed.mjs",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "pretest": "npm run db:migrate",
-    "test": "node --test test/rls.test.mjs test/validation.test.mjs",
+    "test": "node --test test/rls.test.mjs test/validation.test.mjs test/schedule.test.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "worker": "node worker/index.mjs",
     "screenshot": "node scripts/screenshot.mjs"

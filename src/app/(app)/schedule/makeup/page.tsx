@@ -1,0 +1,104 @@
+﻿import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AppointmentForm } from "../appointment-form";
+import { createMakeup } from "../actions";
+import { AppointmentStatusBadge } from "@/components/status-badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireManager } from "@/lib/auth";
+import { getAppointmentById, listRoomOptions, listStaff } from "@/lib/data";
+import { addDays, kstTimeKey, kstTodayKey } from "@/lib/schedule";
+import { kstDateKey } from "@/lib/format";
+import { isUuid } from "@/lib/validation";
+
+export const metadata = { title: "보강 일정" };
+
+export default async function MakeupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const session = await requireManager();
+  const params = await searchParams;
+  if (!params.from || !isUuid(params.from)) notFound();
+
+  const source = await getAppointmentById(session, params.from);
+  if (!source) notFound();
+
+  if (source.status !== "no_show" && source.status !== "canceled") {
+    return (
+      <div className="space-y-6">
+        <div>
+          <Link
+            href={`/schedule?view=week&date=${kstDateKey(source.startAt)}`}
+            className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline"
+          >
+            일정으로 돌아가기
+          </Link>
+          <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">보강 일정</h1>
+        </div>
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-base text-ink-900">
+              결석하거나 취소된 회기만 보강 일정을 만들 수 있습니다.
+            </p>
+            <p className="mt-2 flex items-center gap-2 text-base text-ink-700">
+              {source.clientName} · {kstDateKey(source.startAt)} {kstTimeKey(source.startAt)}
+              <AppointmentStatusBadge status={source.status} />
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const [staff, rooms] = await Promise.all([listStaff(session), listRoomOptions(session)]);
+  const durationMinutes = Math.max(
+    10,
+    Math.round((source.endAt.getTime() - source.startAt.getTime()) / 60000),
+  );
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link
+          href={`/schedule?view=week&date=${kstDateKey(source.startAt)}`}
+          className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline"
+        >
+          일정으로 돌아가기
+        </Link>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">보강 일정</h1>
+        <p className="mt-1 text-base text-ink-700">
+          {source.clientName} · 원래 회기 {kstDateKey(source.startAt)} {kstTimeKey(source.startAt)}
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">보강 정보</CardTitle>
+          <CardDescription className="text-base">
+            결석·취소 회기 한 건에는 보강 일정 한 건을 만들 수 있습니다.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AppointmentForm
+            action={createMakeup}
+            mode="makeup"
+            staff={staff}
+            rooms={rooms}
+            initial={{
+              clientId: source.clientId,
+              clientName: source.clientName,
+              staffId: source.staffId,
+              room: source.room ?? "",
+              date: addDays(kstTodayKey(), 1),
+              startTime: kstTimeKey(source.startAt),
+              durationMinutes,
+              seriesId: null,
+              makeupForId: source.id,
+            }}
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -17,7 +17,7 @@ const ids = {
   guardianOther: randomUUID(),
 };
 const entity = Object.fromEntries(
-  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA2", "apptB", "apptExtra", "noteA1", "noteA1Draft", "noteA2", "noteB"].map(
+  ["staffA1", "staffA2", "staffB", "clientA1", "clientA2", "clientB", "guardianA", "guardianOther", "apptA1", "apptA1Draft", "apptA1Review", "apptA2", "apptB", "apptExtra", "noteA1", "noteA1Draft", "noteA1Review", "noteA2", "noteB"].map(
     (key) => [key, randomUUID()],
   ),
 );
@@ -106,14 +106,16 @@ try {
     `INSERT INTO appointments (id, tenant_id, client_id, staff_id, start_at, end_at, status) VALUES
      ($1,$5,$7,$10,now()-interval '2 hours',now()-interval '1 hour','done'),
      ($2,$5,$7,$10,now()-interval '1 day',now()-interval '23 hours','done'),
+     ($14,$5,$7,$10,now()-interval '3 hours',now()-interval '2 hours 30 minutes','done'),
      ($3,$5,$8,$11,now()-interval '2 hours',now()-interval '1 hour','done'),
      ($4,$6,$9,$12,now()-interval '2 hours',now()-interval '1 hour','done'),
      ($13,$5,$7,$10,now()+interval '1 day',now()+interval '1 day 40 minutes','scheduled')`,
-    [entity.apptA1, entity.apptA1Draft, entity.apptA2, entity.apptB, ids.tenantA, ids.tenantB, entity.clientA1, entity.clientA2, entity.clientB, entity.staffA1, entity.staffA2, entity.staffB, entity.apptExtra],
+    [entity.apptA1, entity.apptA1Draft, entity.apptA2, entity.apptB, ids.tenantA, ids.tenantB, entity.clientA1, entity.clientA2, entity.clientB, entity.staffA1, entity.staffA2, entity.staffB, entity.apptExtra, entity.apptA1Review],
   );
   for (const [key, apptKey, status] of [
     ["noteA1", "apptA1", "approved"],
     ["noteA1Draft", "apptA1Draft", "draft"],
+    ["noteA1Review", "apptA1Review", "review"],
     ["noteA2", "apptA2", "approved"],
     ["noteB", "apptB", "approved"],
   ]) {
@@ -157,7 +159,7 @@ try {
     assert.equal(other.rowCount, 0, "tenant A token cannot read tenant B client");
 
     const appts = await db.query("SELECT id FROM appointments");
-    assert.equal(appts.rowCount, 4, "owner A sees only tenant A appointments");
+    assert.equal(appts.rowCount, 5, "owner A sees only tenant A appointments");
 
     assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 6, "owner A sees tenant A members");
     assert.equal((await db.query("SELECT id FROM notification_outbox")).rowCount, 0);
@@ -180,25 +182,125 @@ try {
 
   await as(identities.therapistA1, async (db) => {
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientA1], "therapist sees own client");
-    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft, entity.apptExtra].sort(), "therapist sees own appointments");
-    assert.equal((await db.query("SELECT id FROM session_notes")).rowCount, 2, "therapist sees own notes");
+    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft, entity.apptA1Review, entity.apptExtra].sort(), "therapist sees own appointments");
+    assert.equal((await db.query("SELECT id FROM session_notes")).rowCount, 3, "therapist sees own notes");
     assert.equal((await db.query("SELECT id FROM clients WHERE id = $1", [entity.clientA2])).rowCount, 0, "therapist cannot read another therapist's client");
+
+    const status = await db.query(
+      "UPDATE appointments SET status = 'done' WHERE id = $1",
+      [entity.apptExtra],
+    );
+    assert.equal(status.rowCount, 1, "therapist can record attendance on own appointment");
+    assert.equal(
+      (
+        await db.query("UPDATE appointments SET status = 'done' WHERE id = $1", [
+          entity.apptA2,
+        ])
+      ).rowCount,
+      0,
+      "therapist cannot record attendance on another therapist's appointment",
+    );
   });
+
+  await assert.rejects(
+    as(identities.therapistA1, (db) =>
+      db.query("UPDATE appointments SET start_at = start_at + interval '1 hour' WHERE id = $1", [
+        entity.apptExtra,
+      ]),
+    ),
+    (error) => error.code === "42501",
+    "therapist cannot move an appointment",
+  );
 
   await as(identities.guardianA, async (db) => {
     // A forged session claim must not change the role; RLS reads tenant_members.
     await db.query("SELECT set_config('app.role', 'owner', true)");
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientA1], "guardian sees only linked, report-visible client");
-    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft, entity.apptExtra].sort(), "guardian sees linked client's appointments");
+    assert.deepEqual(selectIds(await db.query("SELECT id FROM appointments")), [entity.apptA1, entity.apptA1Draft, entity.apptA1Review, entity.apptExtra].sort(), "guardian sees linked client's appointments");
     assert.deepEqual(selectIds(await db.query("SELECT id FROM session_notes")), [entity.noteA1], "guardian sees approved notes only");
+    assert.equal((await db.query("SELECT id FROM session_notes WHERE id = $1", [entity.noteA1Review])).rowCount, 0, "guardian cannot read review note");
+    assert.equal((await db.query("SELECT id FROM session_notes WHERE id = $1", [entity.noteA1Draft])).rowCount, 0, "guardian cannot read draft note");
+    assert.equal(
+      (
+        await db.query("UPDATE session_notes SET status = 'approved' WHERE id = $1", [
+          entity.noteA1Draft,
+        ])
+      ).rowCount,
+      0,
+      "guardian cannot approve a draft note",
+    );
     assert.equal((await db.query("SELECT id FROM clients WHERE id = $1", [entity.clientB])).rowCount, 0, "guardian cannot read tenant B client");
     assert.equal((await db.query("SELECT id FROM users")).rowCount, 1, "guardian sees only own user row");
     assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 1, "guardian sees only own membership");
+    assert.equal(
+      (
+        await db.query("UPDATE appointments SET status = 'done' WHERE id = $1", [
+          entity.apptA1,
+        ])
+      ).rowCount,
+      0,
+      "guardian cannot change attendance",
+    );
   });
 
   await as(identities.ownerB, async (db) => {
     assert.deepEqual(selectIds(await db.query("SELECT id FROM clients WHERE name LIKE 'RLS Child%'")), [entity.clientB], "tenant B sees only tenant B");
     assert.equal((await db.query("SELECT id FROM tenant_members")).rowCount, 1, "tenant B sees only tenant B members");
+  });
+
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      db.query(
+        `INSERT INTO appointments (tenant_id, client_id, staff_id, start_at, end_at, status)
+         VALUES ($1, $2, $3, now() + interval '1 day', now() + interval '1 day 20 minutes', 'scheduled')`,
+        [ids.tenantA, entity.clientA1, entity.staffA1],
+      ),
+    ),
+    (error) => error.code === "23P01",
+    "server/DB rejects overlapping therapist slots",
+  );
+
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      db.query(
+        `INSERT INTO appointments (tenant_id, client_id, staff_id, start_at, end_at, status)
+         VALUES ($1, $2, $3, now(), now() + interval '30 minutes', 'scheduled')`,
+        [ids.tenantB, entity.clientB, entity.staffB],
+      ),
+    ),
+    (error) => error.code === "42501",
+    "cross-tenant appointment insert is rejected",
+  );
+
+  await as(identities.ownerA, async (db) => {
+    const inserted = await db.query(
+      `INSERT INTO appointments (tenant_id, client_id, staff_id, room, start_at, end_at, status)
+       VALUES ($1, $2, $3, 'RLS Room X', now() + interval '3 days', now() + interval '3 days 40 minutes', 'scheduled')
+       RETURNING id`,
+      [ids.tenantA, entity.clientA2, entity.staffA2],
+    );
+    assert.equal(inserted.rowCount, 1, "owner can book a free room slot");
+  });
+
+  await assert.rejects(
+    as(identities.ownerA, (db) =>
+      db.query(
+        `INSERT INTO appointments (tenant_id, client_id, staff_id, room, start_at, end_at, status)
+         VALUES ($1, $2, $3, 'RLS Room X', now() + interval '3 days 20 minutes', now() + interval '3 days 50 minutes', 'scheduled')`,
+        [ids.tenantA, entity.clientA1, entity.staffA1],
+      ),
+    ),
+    (error) => error.code === "23P01",
+    "server/DB rejects overlapping room slots",
+  );
+
+  await as(identities.ownerA, async (db) => {
+    const canceled = await db.query(
+      `INSERT INTO appointments (tenant_id, client_id, staff_id, room, start_at, end_at, status)
+       VALUES ($1, $2, $3, 'RLS Room X', now() + interval '3 days 20 minutes', now() + interval '3 days 50 minutes', 'canceled')`,
+      [ids.tenantA, entity.clientA1, entity.staffA1],
+    );
+    assert.equal(canceled.rowCount, 1, "cancelled sessions do not hold a slot");
   });
 
   await as(identities.managerA, async (db) => {

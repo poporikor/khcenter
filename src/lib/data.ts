@@ -1,9 +1,15 @@
 import type { Session } from "./auth";
 import { withSession } from "./db";
 import { normalizeNoteContent, type NoteContent } from "./notes";
+import type { AppointmentKind } from "./schedule";
 
 export type AppointmentStatus = "scheduled" | "done" | "no_show" | "canceled";
 export type NoteStatus = "draft" | "review" | "approved";
+export type RecurrenceRule = {
+  frequency: "weekly";
+  weekdays: number[];
+  until: string;
+};
 
 type RawAppointment = {
   id: string;
@@ -11,6 +17,11 @@ type RawAppointment = {
   end_at: Date;
   status: AppointmentStatus;
   room: string | null;
+  kind: AppointmentKind;
+  staff_id: string;
+  series_id: string | null;
+  recurrence_rule: RecurrenceRule | null;
+  makeup_for_id: string | null;
   client_id: string;
   client_name: string;
   therapist_name: string;
@@ -24,6 +35,11 @@ export type Appointment = {
   endAt: Date;
   status: AppointmentStatus;
   room: string | null;
+  kind: AppointmentKind;
+  staffId: string;
+  seriesId: string | null;
+  recurrenceRule: RecurrenceRule | null;
+  makeupForId: string | null;
   clientId: string;
   clientName: string;
   therapistName: string;
@@ -33,7 +49,8 @@ export type Appointment = {
 
 export const APPOINTMENT_SELECT = `
   SELECT
-    a.id, a.start_at, a.end_at, a.status, a.room,
+    a.id, a.start_at, a.end_at, a.status, a.room, a.kind, a.staff_id, a.series_id,
+    a.recurrence_rule, a.makeup_for_id,
     c.id AS client_id, c.name AS client_name,
     app.therapist_name_for_appointment(a.id) AS therapist_name,
     n.id AS note_id, n.status AS note_status
@@ -48,6 +65,11 @@ const mapAppointment = (row: RawAppointment): Appointment => ({
   endAt: row.end_at,
   status: row.status,
   room: row.room,
+  kind: row.kind,
+  staffId: row.staff_id,
+  seriesId: row.series_id,
+  recurrenceRule: row.recurrence_rule,
+  makeupForId: row.makeup_for_id,
   clientId: row.client_id,
   clientName: row.client_name,
   therapistName: row.therapist_name,
@@ -410,15 +432,57 @@ export async function getNoteDetail(session: Session, appointmentId: string): Pr
   });
 }
 
-export async function getScheduledRange(session: Session) {
+export async function getAppointmentsBetween(session: Session, startAt: string, endAt: string) {
   return withSession(session, async (db) => {
     const result = await db.query<RawAppointment>(
       `${APPOINTMENT_SELECT}
-       WHERE a.start_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')
-         AND a.start_at < ((date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') + interval '7 days') AT TIME ZONE 'Asia/Seoul')
+       WHERE a.start_at >= $1::timestamptz AND a.start_at < $2::timestamptz
        ORDER BY a.start_at`,
+      [startAt, endAt],
     );
     return result.rows.map(mapAppointment);
+  });
+}
+
+export async function getAppointmentById(session: Session, appointmentId: string) {
+  return withSession(session, async (db) => {
+    const result = await db.query<RawAppointment>(
+      `${APPOINTMENT_SELECT} WHERE a.id = $1`,
+      [appointmentId],
+    );
+    return result.rows[0] ? mapAppointment(result.rows[0]) : null;
+  });
+}
+
+export type ClientOption = {
+  id: string;
+  name: string;
+};
+
+export async function listClientOptions(session: Session): Promise<ClientOption[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query<{ id: string; name: string }>(
+      `SELECT c.id, c.name
+       FROM clients c
+       WHERE c.status <> 'closed'
+       ORDER BY c.name
+       LIMIT 300`,
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+    }));
+  });
+}
+
+export async function listRoomOptions(session: Session): Promise<string[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query<{ room: string }>(
+      `SELECT DISTINCT room FROM appointments
+       WHERE room IS NOT NULL AND room <> ''
+       ORDER BY room`,
+    );
+    return result.rows.map((row) => row.room);
   });
 }
 

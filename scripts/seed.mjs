@@ -22,6 +22,8 @@ const today = (hour, minute) =>
   `(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') + interval '${hour} hours ${minute} minutes') AT TIME ZONE 'Asia/Seoul'`;
 const daysAgo = (days, hour, minute) =>
   `(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') - interval '${days} days' + interval '${hour} hours ${minute} minutes') AT TIME ZONE 'Asia/Seoul'`;
+const daysFromNow = (days, hour, minute) =>
+  `(date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') + interval '${days} days' + interval '${hour} hours ${minute} minutes') AT TIME ZONE 'Asia/Seoul'`;
 
 try {
   await db.query("BEGIN");
@@ -179,6 +181,32 @@ try {
       [apptId, key === "b1" ? TENANT_B : TENANT_A, clientId, staffId, room, status],
     );
   }
+
+  // 반복 일정·보강 화면 확인용 가짜 회기. 실제 아동 데이터가 아니다.
+  const seriesId = id();
+  const seriesUntil = new Date(Date.now() + 35 * 86400000).toISOString().slice(0, 10);
+  const recurrence = JSON.stringify({ frequency: "weekly", weekdays: [], until: seriesUntil });
+  for (const offset of [1, 3, 5]) {
+    await db.query(
+      `INSERT INTO appointments
+         (id, tenant_id, client_id, staff_id, room, start_at, end_at, kind, status,
+          series_id, recurrence_rule)
+       VALUES ($1, $2, $3, $4, '1층 언어실', ${daysFromNow(offset, 9, 0)}, ${daysFromNow(
+         offset,
+         9,
+         40,
+       )}, 'regular', 'scheduled', $5, $6::jsonb)`,
+      [id(), TENANT_A, clients.seojun, staff.therapist1, seriesId, recurrence],
+    );
+  }
+
+  const missedId = id();
+  appointments.missed = missedId;
+  await db.query(
+    `INSERT INTO appointments (id, tenant_id, client_id, staff_id, room, start_at, end_at, status)
+     VALUES ($1, $2, $3, $4, '1층 언어실', ${daysAgo(3, 16, 0)}, ${daysAgo(3, 16, 40)}, 'no_show')`,
+    [missedId, TENANT_A, clients.seojun, staff.therapist1],
+  );
 
   const noteDraft = {
     domain: "표현언어",
