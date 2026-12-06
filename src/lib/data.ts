@@ -454,6 +454,21 @@ export async function getAppointmentById(session: Session, appointmentId: string
   });
 }
 
+export async function getSeriesScopeCounts(session: Session, appointmentId: string) {
+  return withSession(session, async (db) => {
+    const result = await db.query<{ changing: number; kept: number }>(
+      `SELECT count(*) FILTER (WHERE s.status = 'scheduled')::int AS changing,
+              count(*) FILTER (WHERE s.status <> 'scheduled')::int AS kept
+       FROM appointments a
+       JOIN appointments s ON s.series_id = a.series_id AND s.tenant_id = a.tenant_id
+         AND s.start_at >= a.start_at
+       WHERE a.id = $1 AND a.series_id IS NOT NULL`,
+      [appointmentId],
+    );
+    return result.rows[0] ?? { changing: 0, kept: 0 };
+  });
+}
+
 export type ClientOption = {
   id: string;
   name: string;

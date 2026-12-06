@@ -27,7 +27,11 @@ function scheduleErrorMessage(error: unknown) {
   if (code === "23505") return "이미 같은 보강 일정이 있거나 중복된 일정입니다.";
   if (code === "23503") return "선택한 아동이나 치료사를 찾을 수 없습니다.";
   if (code === "42501") return "권한이 없습니다.";
-  if (code === "23514") return "일정 값을 다시 확인해 주세요.";
+  if (code === "23514") {
+    const message = (error as Error).message ?? "";
+    if (message.includes("makeup duration")) return "보강 회기 길이는 원래 회기와 같아야 합니다.";
+    return "일정 값을 다시 확인해 주세요.";
+  }
   return "저장하지 못했습니다. 다시 시도해 주세요.";
 }
 
@@ -153,13 +157,21 @@ export async function createAppointment(
       });
       if (conflict) throw new ScheduleConflictError(conflict);
 
+      const registration = await db.query<{ id: string }>(
+        `SELECT id FROM client_service_registrations
+         WHERE tenant_id = $1 AND client_id = $2 AND status = 'active'`,
+        [session.tenantId, input.clientId],
+      );
+      // shortcut: several active services leave the link empty, a picker comes with billing.
+      const registrationId = registration.rows.length === 1 ? registration.rows[0].id : null;
+
       for (const occurrence of occurrences) {
         await db.query(
           `INSERT INTO appointments
              (tenant_id, client_id, staff_id, room, start_at, end_at, kind, status,
-              series_id, recurrence_rule)
+              series_id, recurrence_rule, service_registration_id)
            VALUES ($1, $2, $3, $4, $5::timestamptz, $6::timestamptz, $7, 'scheduled',
-                   $8, $9::jsonb)`,
+                   $8, $9::jsonb, $10)`,
           [
             session.tenantId,
             input.clientId,
@@ -170,6 +182,7 @@ export async function createAppointment(
             kind,
             seriesId,
             recurrenceRule,
+            registrationId,
           ],
         );
       }
@@ -211,6 +224,7 @@ export async function updateAppointment(
           `SELECT id, start_at
            FROM appointments
            WHERE tenant_id = $1 AND series_id = $2 AND start_at >= $3::timestamptz
+             AND status = 'scheduled'
            ORDER BY start_at`,
           [session.tenantId, current.series_id, current.start_at.toISOString()],
         );
@@ -311,7 +325,8 @@ export async function cancelAppointment(appointmentId: string, formData: FormDat
       if (scope === "future" && current.series_id) {
         await db.query(
           `UPDATE appointments SET status = 'canceled'
-           WHERE tenant_id = $1 AND series_id = $2 AND start_at >= $3::timestamptz`,
+           WHERE tenant_id = $1 AND series_id = $2 AND start_at >= $3::timestamptz
+             AND status = 'scheduled'`,
           [session.tenantId, current.series_id, current.start_at.toISOString()],
         );
       } else {
@@ -369,9 +384,7 @@ export async function createMakeup(_prev: FormState, formData: FormData): Promis
   if (Object.keys(errors).length > 0) return { errors };
   if (!input.makeupForId) return { errors: { form: "보강할 원래 회기를 찾을 수 없습니다." } };
 
-  const occurrence = buildOccurrences({ ...input, repeat: "single" })[0];
-  if (!occurrence) return { errors: { form: "날짜와 시각을 확인해 주세요." } };
-
+  let occurrence: Occurrence | undefined;
   try {
     await withSession(session, async (db) => {
       const source = await loadAppointment(db, session.tenantId, input.makeupForId!);
@@ -379,6 +392,10 @@ export async function createMakeup(_prev: FormState, formData: FormData): Promis
       if (source.status !== "no_show" && source.status !== "canceled") {
         throw new ScheduleConflictError("결석하거나 취소된 회기만 보강할 수 있습니다.");
       }
+      // The makeup keeps the missed session's length; the DB trigger enforces it and the service link.
+      const minutes = Math.round((source.end_at.getTime() - source.start_at.getTime()) / 60000);
+      occurrence = buildOccurrences({ ...input, durationMinutes: minutes, repeat: "single" })[0];
+      if (!occurrence) throw new ScheduleConflictError("날짜와 시각을 확인해 주세요.");
       const conflict = await findConflict(db, {
         tenantId: session.tenantId,
         staffId: input.staffId,
@@ -410,5 +427,5 @@ export async function createMakeup(_prev: FormState, formData: FormData): Promis
 
   revalidatePath("/");
   revalidatePath("/schedule");
-  redirect(`/schedule?view=week&date=${occurrence.date}&saved=makeup`);
+  redirect(`/schedule?view=week&date=${occurrence!.date}&saved=makeup`);
 }

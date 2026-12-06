@@ -22,6 +22,8 @@ export type AppointmentFormInitial = {
   durationMinutes: number;
   seriesId: string | null;
   makeupForId?: string | null;
+  // 이 회기부터 반복: 바뀌는 예정 회기 수 / 그대로 남는 완료·결석·취소 회기 수
+  scopeCounts?: { changing: number; kept: number };
 };
 
 export function AppointmentForm({
@@ -153,8 +155,12 @@ export function AppointmentForm({
             max={240}
             step={10}
             defaultValue={initial.durationMinutes}
+            readOnly={mode === "makeup"}
             required
           />
+          {mode === "makeup" ? (
+            <p className="text-base text-ink-700">보강은 원래 회기와 같은 길이로 잡힙니다.</p>
+          ) : null}
           <FieldError message={errors.durationMinutes} />
         </div>
       </div>
@@ -256,9 +262,14 @@ export function AppointmentForm({
           </label>
           {scope === "future" ? (
             <p className="text-base text-ink-700">
-              반복 전체를 수정하면 날짜는 그대로 두고 시작 시각·길이·치료사·치료실만 바뀝니다.
+              날짜는 그대로 두고 시작 시각·길이·치료사·치료실만 바뀝니다.
+              {initial.scopeCounts
+                ? ` 예정 ${initial.scopeCounts.changing}회가 바뀌고, 이미 완료·결석·취소된 ${initial.scopeCounts.kept}회와 지난 회기는 그대로 둡니다.`
+                : ""}
             </p>
-          ) : null}
+          ) : (
+            <p className="text-base text-ink-700">이 회기만 바꾸면 반복에서 분리됩니다.</p>
+          )}
         </fieldset>
       ) : null}
 

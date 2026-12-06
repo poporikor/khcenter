@@ -8,7 +8,7 @@ import { ConfirmSubmit } from "@/components/confirm-submit";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
-import { getAppointmentById, listRoomOptions, listStaff } from "@/lib/data";
+import { getAppointmentById, getSeriesScopeCounts, listRoomOptions, listStaff } from "@/lib/data";
 import { formatTime, kstDateKey } from "@/lib/format";
 import { kstTimeKey } from "@/lib/schedule";
 import { isUuid } from "@/lib/validation";
@@ -30,7 +30,11 @@ export default async function EditSchedulePage({
   const appointment = await getAppointmentById(session, id);
   if (!appointment) notFound();
 
-  const [staff, rooms] = await Promise.all([listStaff(session), listRoomOptions(session)]);
+  const [staff, rooms, scopeCounts] = await Promise.all([
+    listStaff(session),
+    listRoomOptions(session),
+    appointment.seriesId ? getSeriesScopeCounts(session, id) : undefined,
+  ]);
   const durationMinutes = Math.max(
     10,
     Math.round((appointment.endAt.getTime() - appointment.startAt.getTime()) / 60000),
@@ -85,6 +89,7 @@ export default async function EditSchedulePage({
               startTime: kstTimeKey(appointment.startAt),
               durationMinutes,
               seriesId: appointment.seriesId,
+              scopeCounts,
             }}
           />
         </CardContent>
@@ -112,7 +117,7 @@ export default async function EditSchedulePage({
               <input type="hidden" name="scope" value="future" />
               <ConfirmSubmit
                 variant="outline"
-                message="이 회기부터 반복되는 회기를 모두 취소할까요?"
+                message="이 회기부터 예정된 반복 회기를 모두 취소할까요? 이미 완료·결석 처리된 회기는 그대로 남습니다."
               >
                 이 회기부터 전체 취소
               </ConfirmSubmit>

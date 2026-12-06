@@ -335,6 +335,16 @@ try {
     )
   ).rows[0];
   assert.ok(makeup?.id, "makeup appointment row exists");
+  const link = (
+    await db.query(
+      `SELECT m.service_registration_id AS m_reg, s.service_registration_id AS s_reg,
+              m.end_at - m.start_at AS m_len, s.end_at - s.start_at AS s_len
+       FROM appointments m JOIN appointments s ON s.id = m.makeup_for_id WHERE m.id = $1`,
+      [makeup.id],
+    )
+  ).rows[0];
+  assert.equal(link.m_reg, link.s_reg, "makeup inherits the missed session service link");
+  assert.deepEqual(link.m_len, link.s_len, "makeup keeps the missed session length");
   console.log("ok: makeup appointment created");
 
   await goto(`${BASE}/schedule/makeup?from=${single.id}`);
@@ -346,9 +356,12 @@ try {
   console.log("ok: duplicate makeup blocked");
 
   const seriesFirst = seriesRows[0];
+  // 이미 완료 처리된 회기는 "이 회기부터 전체"에서 바뀌지 않아야 한다.
+  await db.query("UPDATE appointments SET status = 'done' WHERE id = $1", [seriesRows[1].id]);
   await goto(`${BASE}/schedule/${seriesFirst.id}/edit`);
   await evaluate(setValue('input[name="start_time"]', "17:00"));
   await evaluate(`document.querySelector('input[name="scope"][value="future"]').click()`);
+  await waitFor(`document.body.innerText.includes("예정 2회가 바뀌고")`);
   await submitForm();
   await waitFor(`location.search.includes("saved=1")`);
   const shifted = await db.query(
@@ -359,8 +372,8 @@ try {
   );
   assert.deepEqual(
     shifted.rows.map((row) => row.kst),
-    ["17:00", "17:00", "17:00"],
-    "series future edit changed every future occurrence",
+    ["17:00", "16:00", "17:00"],
+    "series future edit changed scheduled occurrences and left the done one",
   );
   console.log("ok: series future edit saved");
 
@@ -376,9 +389,10 @@ try {
     `SELECT status FROM appointments WHERE series_id = (SELECT series_id FROM appointments WHERE id = $1)`,
     [seriesFirst.id],
   );
-  assert.ok(
-    canceledSeries.rows.every((row) => row.status === "canceled"),
-    "series future cancel cancelled every occurrence",
+  assert.deepEqual(
+    canceledSeries.rows.map((row) => row.status).sort(),
+    ["canceled", "canceled", "done"],
+    "series future cancel cancelled scheduled occurrences and kept the done one",
   );
   console.log("ok: series future cancel saved");
 
