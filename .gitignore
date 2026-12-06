@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local logs
 *.log
+
+# local voice-memo audio (child voice is sensitive, never commit)
+/storage/

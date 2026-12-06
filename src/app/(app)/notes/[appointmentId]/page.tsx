@@ -2,12 +2,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { saveNote } from "./actions";
 import { NoteForm } from "./note-form";
+import { VoiceMemo } from "./voice-memo";
 import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-badge";
 import { StatusMessage } from "@/components/status-message";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
-import { getNoteDetail } from "@/lib/data";
+import { getNoteDetail, listVoiceDrafts } from "@/lib/data";
 import { formatDateWithYear, formatTime } from "@/lib/format";
 import { EMPTY_NOTE_CONTENT, NOTE_TEXT_FIELDS } from "@/lib/notes";
 import { listServiceAreas } from "@/lib/services";
@@ -26,9 +27,10 @@ export default async function NotePage({
 
   const { appointmentId } = await params;
   const { saved } = await searchParams;
-  const [detail, areas] = await Promise.all([
+  const [detail, areas, drafts] = await Promise.all([
     getNoteDetail(session, appointmentId),
     listServiceAreas(session),
+    listVoiceDrafts(session, appointmentId),
   ]);
   if (!detail) notFound();
 
@@ -60,6 +62,8 @@ export default async function NotePage({
       </div>
 
       {saved === "1" ? <StatusMessage tone="success">일지를 저장했습니다.</StatusMessage> : null}
+
+      <VoiceMemo appointmentId={detail.appointment.id} drafts={drafts} />
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Card>

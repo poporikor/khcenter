@@ -469,6 +469,38 @@ export async function getSeriesScopeCounts(session: Session, appointmentId: stri
   });
 }
 
+export type VoiceDraft = {
+  id: string;
+  transcript: string;
+  model: "browser" | "mock" | "manual";
+  hasAudio: boolean;
+  createdAt: string;
+};
+
+export async function listVoiceDrafts(session: Session, appointmentId: string): Promise<VoiceDraft[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query<{
+      id: string;
+      transcript: string;
+      model: VoiceDraft["model"];
+      has_audio: boolean;
+      created_at: Date;
+    }>(
+      `SELECT id, transcript, model, audio_asset_id IS NOT NULL AS has_audio, created_at
+       FROM ai_drafts WHERE appointment_id = $1
+       ORDER BY created_at DESC LIMIT 5`,
+      [appointmentId],
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      transcript: row.transcript,
+      model: row.model,
+      hasAudio: row.has_audio,
+      createdAt: row.created_at.toISOString(),
+    }));
+  });
+}
+
 export type ClientOption = {
   id: string;
   name: string;
