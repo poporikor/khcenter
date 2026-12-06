@@ -67,6 +67,12 @@ function ChildrenCard({ clients }: { clients: ClientSummary[] }) {
                     {client.name}
                   </Link>
                   <p className="text-sm text-ink-700">{client.therapistName ?? "담당 미배정"}</p>
+                  <Link
+                    href={`/consent/${client.id}/privacy`}
+                    className="inline-flex min-h-11 items-center text-base font-semibold text-sage-700 underline underline-offset-4"
+                  >
+                    동의서
+                  </Link>
                 </div>
                 <Badge variant="neutral" className="tabular-nums">
                   보호자 {client.guardianCount}명

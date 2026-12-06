@@ -12,8 +12,11 @@
     "db:seed": "node scripts/seed.mjs",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "pretest": "npm run db:migrate",
-    "test": "node --test test/rls.test.mjs test/validation.test.mjs test/schedule.test.mjs",
+    "test": "node --test test/rls.test.mjs test/validation.test.mjs test/schedule.test.mjs test/consent.test.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
+    "verify:schedule": "node scripts/verify-schedule.mjs",
+    "verify:services": "node scripts/verify-services.mjs",
+    "verify:consent": "node scripts/verify-consent.mjs",
     "worker": "node worker/index.mjs",
     "screenshot": "node scripts/screenshot.mjs"
   },

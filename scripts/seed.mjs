@@ -27,12 +27,20 @@ const daysFromNow = (days, hour, minute) =>
 
 try {
   await db.query("BEGIN");
+  // Consent tables are append-only; replacing the demo tenants is the one deliberate exception.
+  const consentTables = ["consent_records", "consent_documents"];
+  for (const table of consentTables) {
+    await db.query(`ALTER TABLE ${table} DISABLE TRIGGER ${table}_append_only`);
+    await db.query(`DELETE FROM ${table} WHERE tenant_id = ANY($1)`, [[TENANT_A, TENANT_B]]);
+    await db.query(`ALTER TABLE ${table} ENABLE TRIGGER ${table}_append_only`);
+  }
   await db.query("DELETE FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
 
   await db.query(
     "INSERT INTO tenants (id, name) VALUES ($1, $2), ($3, $4)",
     [TENANT_A, "경희언어심리지원센터 (데모)", TENANT_B, "2호 테스트 센터 (격리 확인용)"],
   );
+  await db.query("SELECT app.seed_consent_documents(id) FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
 
   const users = {
     owner: { id: id(), name: "김원장", email: "owner@khcenter.test", role: "owner", pw: "Owner1234!" },

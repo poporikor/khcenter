@@ -48,6 +48,9 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <Link href={`/clients/${client.id}/edit`}>수정</Link>
             </Button>
           ) : null}
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <Link href={`/consent/${client.id}/privacy`}>동의서</Link>
+          </Button>
         </div>
       </div>
 
