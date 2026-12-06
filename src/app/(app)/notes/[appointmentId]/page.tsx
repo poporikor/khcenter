@@ -8,7 +8,7 @@ import { StatusMessage } from "@/components/status-message";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
-import { getNoteDetail, listVoiceDrafts } from "@/lib/data";
+import { getNoteDetail, listAudioAssets, listVoiceDrafts } from "@/lib/data";
 import { formatDateWithYear, formatTime } from "@/lib/format";
 import { EMPTY_NOTE_CONTENT, NOTE_TEXT_FIELDS } from "@/lib/notes";
 import { listServiceAreas } from "@/lib/services";
@@ -27,10 +27,11 @@ export default async function NotePage({
 
   const { appointmentId } = await params;
   const { saved } = await searchParams;
-  const [detail, areas, drafts] = await Promise.all([
+  const [detail, areas, drafts, audios] = await Promise.all([
     getNoteDetail(session, appointmentId),
     listServiceAreas(session),
     listVoiceDrafts(session, appointmentId),
+    listAudioAssets(session, appointmentId),
   ]);
   if (!detail) notFound();
 
@@ -64,6 +65,24 @@ export default async function NotePage({
       {saved === "1" ? <StatusMessage tone="success">일지를 저장했습니다.</StatusMessage> : null}
 
       <VoiceMemo appointmentId={detail.appointment.id} drafts={drafts} />
+
+      {audios.length > 0 ? (
+        <section aria-labelledby="audio-title" className="space-y-3 rounded-2xl border border-ivory-300 bg-white p-4 sm:p-6">
+          <h2 id="audio-title" className="font-display text-xl font-bold text-ink-900">보관한 음성 파일</h2>
+          <p className="text-base text-ink-700">담당 치료사·원장·실장만 들을 수 있어요. 보관 기간이 지나면 지워집니다.</p>
+          <ul className="space-y-3">
+            {audios.map((audio) => (
+              <li key={audio.id} className="rounded-lg border border-ivory-300 bg-ivory-100 p-3">
+                <p className="text-base text-ink-700">
+                  {formatDateWithYear(audio.createdAt)} {formatTime(audio.createdAt)} · {audio.source === "upload" ? "올린 파일" : "녹음"}
+                  {audio.durationSec != null ? ` · ${audio.durationSec}초` : ""} · {formatDateWithYear(audio.expiresAt)}까지 보관
+                </p>
+                <audio controls preload="none" className="mt-2 w-full" src={`/api/notes/${detail.appointment.id}/audio/${audio.id}`} aria-label="보관한 음성 파일 재생" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Card>

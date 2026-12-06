@@ -501,6 +501,25 @@ export async function listVoiceDrafts(session: Session, appointmentId: string): 
   });
 }
 
+export type AudioAsset = { id: string; source: "recording" | "upload"; durationSec: number | null; createdAt: Date; expiresAt: Date };
+
+export async function listAudioAssets(session: Session, appointmentId: string): Promise<AudioAsset[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query(
+      `SELECT id, source, duration_sec, created_at, expires_at FROM audio_assets
+       WHERE appointment_id = $1 AND purged_at IS NULL ORDER BY created_at DESC`,
+      [appointmentId],
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      source: row.source,
+      durationSec: row.duration_sec,
+      createdAt: row.created_at,
+      expiresAt: row.expires_at,
+    }));
+  });
+}
+
 export type ClientOption = {
   id: string;
   name: string;
