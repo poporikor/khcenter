@@ -18,7 +18,7 @@ export async function ScheduleAppointment({
   canRecord: boolean;
   compact?: boolean;
 }) {
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const missingNote =
     canRecord && appointment.status === "done" && appointment.noteId === null;
   const canMakeup =
@@ -31,7 +31,7 @@ export async function ScheduleAppointment({
         href={canManage ? `/schedule/${appointment.id}/edit` : `/clients/${appointment.clientId}`}
         className="block min-h-10 rounded-lg border border-ivory-200 bg-white px-2.5 py-2 text-base leading-snug text-ink-900 hover:border-sage-300 hover:bg-sage-25"
       >
-        <span className="tabular-nums text-ink-700">{formatTime(appointment.startAt)}</span>{" "}
+        <span className="tabular-nums text-ink-700">{formatTime(appointment.startAt, locale)}</span>{" "}
         <span className="font-medium">{appointment.clientName}</span>
         {appointment.status !== "scheduled" ? (
           <span
@@ -57,7 +57,7 @@ export async function ScheduleAppointment({
     <li className="rounded-xl border border-ivory-200 bg-white p-4 lg:flex lg:items-center lg:gap-5 lg:px-5 lg:py-3">
       <div className="flex flex-wrap items-start justify-between gap-3 lg:min-w-0 lg:flex-1 lg:flex-nowrap lg:items-center lg:gap-4">
         <p className="text-base font-semibold tabular-nums text-ink-900 lg:w-32 lg:shrink-0">
-          {formatTime(appointment.startAt)}–{formatTime(appointment.endAt)}
+          {formatTime(appointment.startAt, locale)}–{formatTime(appointment.endAt, locale)}
         </p>
         <div className="min-w-0 lg:w-44">
           <Link
@@ -97,7 +97,7 @@ export async function ScheduleAppointment({
             <AttendanceSelect
               appointmentId={appointment.id}
               status={appointment.status}
-              subject={`${formatTime(appointment.startAt)} ${appointment.clientName}`}
+              subject={`${formatTime(appointment.startAt, locale)} ${appointment.clientName}`}
             />
           ) : (
             <span />

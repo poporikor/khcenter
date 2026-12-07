@@ -17,7 +17,7 @@ export async function AppointmentList({
   showDate?: boolean;
   emptyMessage?: string;
 }) {
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   if (items.length === 0) {
     return <p className="py-10 text-center text-base text-ink-700">{emptyMessage ?? m.common.noItems}</p>;
   }
@@ -29,8 +29,8 @@ export async function AppointmentList({
         return (
           <li key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
             <div className="shrink-0 text-base font-semibold leading-snug tabular-nums text-ink-900 sm:w-28">
-              {showDate ? formatDate(item.startAt) : formatTime(item.startAt)}
-              {showDate ? <span className="block text-xs font-normal text-ink-700">{formatTime(item.startAt)}</span> : null}
+              {showDate ? formatDate(item.startAt, locale) : formatTime(item.startAt, locale)}
+              {showDate ? <span className="block text-xs font-normal text-ink-700">{formatTime(item.startAt, locale)}</span> : null}
             </div>
 
             <div className="min-w-0 flex-1">

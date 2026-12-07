@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { recordAudit } from "@/lib/audit";
 import { requireManager, requireSession } from "@/lib/auth";
 import { withSession } from "@/lib/db";
+import { formatMessage, type Messages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { isUuid, todayIso, type FormState } from "@/lib/validation";
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
@@ -18,16 +20,18 @@ function isDateOnly(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function serviceErrorMessage(error: unknown) {
-  if (error instanceof ServiceAreaError) return error.message;
-  if (error instanceof ServiceOverlapError) return error.message;
+function serviceErrorMessage(m: Messages, error: unknown) {
+  const forms = m.validation.forms;
+  if (error instanceof ServiceOverlapError) {
+    return formatMessage(forms.serviceOverlap, { name: error.message });
+  }
+  if (error instanceof ServiceAreaError) return forms[error.message] ?? forms.serviceSaveFailed;
   const code = (error as { code?: string }).code;
-  if (code === "23514")
-    return "중복 지원 조합입니다. 예외 사유와 증빙 설명을 입력하면 원장 승인 후 등록할 수 있습니다.";
-  if (code === "23505") return "이미 등록했거나 승인 대기 중인 사업입니다.";
-  if (code === "42501") return "권한이 없습니다. 원장만 중복 예외를 승인할 수 있습니다.";
-  if (code === "23503") return "아동·사업·영역 설정을 찾을 수 없습니다.";
-  return "사업을 등록하지 못했습니다. 다시 시도해 주세요.";
+  if (code === "23514") return forms.serviceOverlapBlocked;
+  if (code === "23505") return forms.serviceDuplicate;
+  if (code === "42501") return forms.servicePermission;
+  if (code === "23503") return forms.serviceMissingRefs;
+  return forms.serviceSaveFailed;
 }
 
 export async function addServiceRegistration(
@@ -36,7 +40,9 @@ export async function addServiceRegistration(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
-  if (!isUuid(clientId)) return { errors: { form: "아동을 찾을 수 없습니다." } };
+  const { messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
+  if (!isUuid(clientId)) return { errors: { form: m.actions.clientNotFound } };
 
   const serviceTypeId = text(formData, "service_type_id");
   const area = text(formData, "area");
@@ -46,15 +52,15 @@ export async function addServiceRegistration(
   const evidence = text(formData, "exception_evidence");
 
   const errors: Record<string, string> = {};
-  if (!isUuid(serviceTypeId)) errors.serviceTypeId = "사업을 선택해 주세요.";
-  if (area.length > 40) errors.area = "영역을 목록에서 선택해 주세요.";
-  if (areaMemo.length > 120) errors.areaMemo = "기타 영역 메모는 120자 이내로 입력해 주세요.";
-  if (area === "other" && !areaMemo) errors.areaMemo = "기타 영역은 메모를 입력해 주세요.";
-  if (!isDateOnly(startedOn)) errors.startedOn = "시작일을 YYYY-MM-DD 형식으로 입력해 주세요.";
-  if (reason.length > 1000) errors.exceptionReason = "예외 사유는 1000자 이내로 입력해 주세요.";
-  if (evidence.length > 1000) errors.exceptionEvidence = "증빙 설명은 1000자 이내로 입력해 주세요.";
+  if (!isUuid(serviceTypeId)) errors.serviceTypeId = forms.serviceTypeRequired;
+  if (area.length > 40) errors.area = forms.serviceAreaRequired;
+  if (areaMemo.length > 120) errors.areaMemo = forms.serviceAreaMemoTooLong;
+  if (area === "other" && !areaMemo) errors.areaMemo = forms.serviceAreaMemoRequired;
+  if (!isDateOnly(startedOn)) errors.startedOn = forms.serviceStartDateInvalid;
+  if (reason.length > 1000) errors.exceptionReason = forms.serviceReasonTooLong;
+  if (evidence.length > 1000) errors.exceptionEvidence = forms.serviceEvidenceTooLong;
   if ((reason && !evidence) || (!reason && evidence)) {
-    errors.exceptionReason = "예외 사유와 증빙 설명을 모두 입력해 주세요.";
+    errors.exceptionReason = forms.serviceExceptionPair;
   }
   if (Object.keys(errors).length > 0) return { errors };
 
@@ -76,11 +82,11 @@ export async function addServiceRegistration(
           [area],
         );
         if (!areaConfig.rowCount) {
-          throw new ServiceAreaError("영역을 목록에서 선택해 주세요.");
+          throw new ServiceAreaError("serviceAreaRequired");
         }
       }
       if (area === "other" && !areaMemo) {
-        throw new ServiceAreaError("기타 영역은 메모를 입력해 주세요.");
+        throw new ServiceAreaError("serviceAreaMemoRequired");
       }
 
       const conflict = await db.query<{
@@ -95,9 +101,7 @@ export async function addServiceRegistration(
 
       if (conflict.rows.length > 0) {
         if (!reason || !evidence) {
-          throw new ServiceOverlapError(
-            `${conflict.rows[0].other_name} 사업과 함께 등록할 수 없습니다. 예외 사유와 증빙 설명을 입력하면 원장 승인 후 등록할 수 있습니다.`,
-          );
+          throw new ServiceOverlapError(conflict.rows[0].other_name);
         }
         await db.query(
           `INSERT INTO client_service_registrations
@@ -143,11 +147,11 @@ export async function addServiceRegistration(
         action: "service.overlap_blocked",
         entity: "client",
         entityId: clientId,
-        summary: serviceErrorMessage(error),
+        summary: serviceErrorMessage(m, error),
         detail: { serviceTypeId, area },
       }).catch(() => undefined);
     }
-    return { errors: { form: serviceErrorMessage(error) } };
+    return { errors: { form: serviceErrorMessage(m, error) } };
   }
 
   revalidatePath(`/clients/${clientId}`);

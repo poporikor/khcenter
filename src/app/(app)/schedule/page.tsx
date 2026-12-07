@@ -8,13 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getAppointmentsBetween, type Appointment } from "@/lib/data";
-import { formatDateWithYear, kstDateKey } from "@/lib/format";
+import { formatDateWithYear, formatTime, kstDateKey } from "@/lib/format";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import {
   addDays,
   isDateOnly,
-  kstTimeKey,
   kstTodayKey,
   monthGridDates,
   nextMonthStart,
@@ -36,15 +35,15 @@ function kstStart(date: string) {
   return new Date(`${date}T00:00:00+09:00`);
 }
 
-function rangeLabel(view: "week" | "month", start: string, end: string) {
+function rangeLabel(view: "week" | "month", start: string, end: string, locale: string) {
   if (view === "month") {
-    return new Intl.DateTimeFormat("ko-KR", {
+    return new Intl.DateTimeFormat(locale, {
       timeZone: "Asia/Seoul",
       year: "numeric",
       month: "long",
     }).format(kstStart(start));
   }
-  return `${formatDateWithYear(kstStart(start))} – ${formatDateWithYear(kstStart(addDays(end, -1)))}`;
+  return `${formatDateWithYear(kstStart(start), locale)} – ${formatDateWithYear(kstStart(addDays(end, -1)), locale)}`;
 }
 
 export default async function SchedulePage({
@@ -53,7 +52,7 @@ export default async function SchedulePage({
   searchParams: Promise<{ view?: string; date?: string; saved?: string; error?: string }>;
 }) {
   const session = await requireSession();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const params = await searchParams;
   const view = params.view === "month" ? "month" : "week";
   const today = kstTodayKey();
@@ -158,7 +157,7 @@ export default async function SchedulePage({
             </div>
           </div>
           <p className="text-center text-base font-semibold text-ink-900">
-            {rangeLabel(view, rangeStart, rangeEnd)}
+            {rangeLabel(view, rangeStart, rangeEnd, locale)}
           </p>
         </CardContent>
       </Card>
@@ -245,8 +244,8 @@ export default async function SchedulePage({
                   entries={items.map((appointment) => ({
                     id: appointment.id,
                     day: kstDateKey(appointment.startAt),
-                    dateLabel: formatDateWithYear(appointment.startAt),
-                    time: kstTimeKey(appointment.startAt),
+                    dateLabel: formatDateWithYear(appointment.startAt, locale),
+                    time: formatTime(appointment.startAt, locale),
                     clientName: appointment.clientName,
                     therapistName: appointment.therapistName,
                     status: appointment.status,
@@ -273,7 +272,7 @@ export default async function SchedulePage({
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-200 bg-sage-25 px-4 py-3 sm:px-5">
                           <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink-900">
-                            {formatDateWithYear(kstStart(day))}
+                            {formatDateWithYear(kstStart(day), locale)}
                             {day === today ? <Badge>{m.schedule.todayBadge}</Badge> : null}
                           </h2>
                           <Badge variant="neutral" className="tabular-nums">
@@ -411,7 +410,7 @@ export default async function SchedulePage({
                 .map((day) => (
                   <Card key={day}>
                     <CardHeader className="flex-row items-center justify-between gap-3">
-                      <CardTitle className="text-lg">{formatDateWithYear(kstStart(day))}</CardTitle>
+                      <CardTitle className="text-lg">{formatDateWithYear(kstStart(day), locale)}</CardTitle>
                       <Badge variant="neutral">
                         {formatMessage(m.schedule.sessionCount, { count: grouped.get(day)?.length ?? 0 })}
                       </Badge>

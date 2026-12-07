@@ -66,8 +66,8 @@ export function VoucherAccountForm({
           {grade ? (
             <p className="text-sm text-ink-700">
               {formatMessage(f.supportPreview, {
-                government: formatWon(grade.governmentSupport),
-                selfPay: formatWon(grade.selfPay),
+                government: formatWon(grade.governmentSupport, locale),
+                selfPay: formatWon(grade.selfPay, locale),
               })}
             </p>
           ) : null}

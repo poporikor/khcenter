@@ -31,7 +31,7 @@ export default async function NotePage({
   const session = await requireSession();
   if (session.role === "guardian") redirect("/");
 
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const { appointmentId } = await params;
   const { saved } = await searchParams;
   const [detail, areas, drafts, audios] = await Promise.all([
@@ -70,7 +70,7 @@ export default async function NotePage({
           )}
         </div>
         <p className="mt-1 text-base text-ink-700">
-          {formatDateWithYear(detail.appointment.startAt)} {formatTime(detail.appointment.startAt)} ·{" "}
+          {formatDateWithYear(detail.appointment.startAt, locale)} {formatTime(detail.appointment.startAt, locale)} ·{" "}
           {detail.appointment.therapistName}
           {detail.appointment.room ? ` · ${detail.appointment.room}` : ""}
         </p>
@@ -97,13 +97,13 @@ export default async function NotePage({
             {audios.map((audio) => (
               <li key={audio.id} className="rounded-lg border border-ivory-300 bg-ivory-100 p-3">
                 <p className="text-base text-ink-700">
-                  {formatDateWithYear(audio.createdAt)} {formatTime(audio.createdAt)} ·{" "}
+                  {formatDateWithYear(audio.createdAt, locale)} {formatTime(audio.createdAt, locale)} ·{" "}
                   {audio.source === "upload" ? m.noteDetail.audioUploaded : m.noteDetail.audioRecorded}
                   {audio.durationSec != null
                     ? formatMessage(m.noteDetail.audioSeconds, { seconds: audio.durationSec })
                     : ""}
                   {formatMessage(m.noteDetail.audioKeepUntil, {
-                    date: formatDateWithYear(audio.expiresAt),
+                    date: formatDateWithYear(audio.expiresAt, locale),
                   })}
                 </p>
                 <audio controls preload="none" className="mt-2 w-full" src={`/api/notes/${detail.appointment.id}/audio/${audio.id}`} aria-label={m.noteDetail.audioPlay} />
@@ -151,7 +151,7 @@ export default async function NotePage({
                         <span className="text-sm font-semibold text-ink-900">v{revision.version}</span>
                         <span className="flex items-center gap-2">
                           <span className="text-xs text-ink-700">
-                            {formatDateWithYear(revision.createdAt)}
+                            {formatDateWithYear(revision.createdAt, locale)}
                           </span>
                           <NoteStatusBadge status={revision.status} />
                         </span>

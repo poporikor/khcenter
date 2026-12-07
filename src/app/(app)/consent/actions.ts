@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { getConsentPageData, isConsentType, latestRecord } from "@/lib/consent";
 import { withSession } from "@/lib/db";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { isUuid, type FormState } from "@/lib/validation";
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
@@ -19,27 +20,25 @@ export async function signConsent(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireSession();
+  const { messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
   if (!isUuid(clientId) || !isConsentType(type) || (intent !== "sign" && intent !== "revoke")) {
-    return fail("동의 항목을 찾을 수 없습니다.");
+    return fail(forms.consentItemNotFound);
   }
-  if (session.role === "therapist") return fail("치료사는 동의서를 서명할 수 없습니다.");
-  if (formData.get("confirm") !== "on") return fail("확인 항목에 체크해 주세요.");
+  if (session.role === "therapist") return fail(forms.consentTherapistCannotSign);
+  if (formData.get("confirm") !== "on") return fail(forms.consentConfirmRequired);
 
   try {
     const page = await getConsentPageData(session, clientId);
-    if (!page) return fail("아동을 찾을 수 없습니다.");
+    if (!page) return fail(m.actions.clientNotFound);
 
     const guardianId = text(formData, "guardian_id");
     const signer = page.signers.find((entry) => session.role === "guardian" || entry.id === guardianId);
     if (!signer) {
-      return fail(
-        page.client.under14
-          ? "만 14세 미만은 법정대리인으로 표시된 서명 보호자만 서명할 수 있습니다."
-          : "서명 권한이 있는 보호자를 선택해 주세요.",
-      );
+      return fail(page.client.under14 ? forms.consentUnder14 : forms.consentSignerRequired);
     }
     const signedName = text(formData, "signed_name");
-    if (signedName !== signer.name.trim()) return fail("서명자 성명이 연결된 보호자 이름과 같아야 합니다.");
+    if (signedName !== signer.name.trim()) return fail(forms.consentNameMismatch);
 
     const latest = latestRecord(page.records, type);
     const current = page.documents.find((entry) => entry.type === type);
@@ -52,7 +51,7 @@ export async function signConsent(
         : current?.id === text(formData, "document_id")
           ? current
           : undefined;
-    if (!source) return fail("동의 문구나 이력이 바뀌었습니다. 화면을 새로 고쳐 다시 확인해 주세요.");
+    if (!source) return fail(forms.consentDocumentChanged);
 
     const inPerson = session.role !== "guardian";
     await withSession(session, (db) =>
@@ -80,9 +79,9 @@ export async function signConsent(
     );
   } catch (error) {
     const code = (error as { code?: string }).code;
-    if (code === "42501") return fail("서명 권한이 없습니다. 보호자 연결과 법정대리인 지정을 확인해 주세요.");
-    if (code === "23514") return fail("동의 문구와 서명 내용이 맞지 않습니다. 화면을 새로 고쳐 주세요.");
-    return fail("저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    if (code === "42501") return fail(forms.consentPermission);
+    if (code === "23514") return fail(forms.consentInvalid);
+    return fail(forms.consentSaveFailed);
   }
 
   revalidatePath(`/consent/${clientId}`, "layout");

@@ -44,7 +44,7 @@ test("valid client and guardian input passes", () => {
 });
 
 test("client rejects missing name and bad dates", () => {
-  assert.equal(validateClientInput(client({ name: " " })).name, "이름을 입력해 주세요.");
+  assert.equal(validateClientInput(client({ name: " " })).name, "clientNameRequired");
   assert.ok(validateClientInput(client({ birthDate: "" })).birthDate);
   assert.ok(validateClientInput(client({ birthDate: "2021-02-30" })).birthDate);
   assert.ok(validateClientInput(client({ birthDate: "2999-01-01" })).birthDate);

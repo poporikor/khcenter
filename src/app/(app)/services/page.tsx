@@ -4,6 +4,7 @@ import { ServiceBadge } from "@/components/service-badge";
 import { StatusMessage } from "@/components/status-message";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatWon } from "@/lib/billing-rules";
+import { formatDateOnly } from "@/lib/format";
 import { formatMessage, type Messages } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { listServiceProfiles } from "@/lib/service-profiles";
@@ -27,7 +28,7 @@ export default async function ServicesPage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireManager();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const params = await searchParams;
   const profiles = await listServiceProfiles(session);
   const today = todayIso();
@@ -75,7 +76,7 @@ export default async function ServicesPage({
                     <span className="text-sm tabular-nums text-ink-700">
                       {formatMessage(m.services.currentVersion, {
                         version: current.version,
-                        date: current.effectiveFrom,
+                        date: formatDateOnly(current.effectiveFrom, locale),
                       })}
                     </span>
                   ) : (
@@ -99,7 +100,7 @@ export default async function ServicesPage({
                   <div>
                     <dt className="text-sm text-ink-700">{m.services.unitPrice}</dt>
                     <dd className="font-semibold tabular-nums text-ink-900">
-                      {current ? formatWon(current.unitPrice) : m.common.notSet}
+                      {current ? formatWon(current.unitPrice, locale) : m.common.notSet}
                     </dd>
                   </div>
                   <div>
@@ -138,10 +139,10 @@ export default async function ServicesPage({
                             <td className="px-3 py-2 font-medium text-ink-900">{grade.label}</td>
                             <td className="px-3 py-2 text-ink-700">{grade.incomeBasis}</td>
                             <td className="px-3 py-2 text-right tabular-nums text-ink-900">
-                              {formatWon(grade.governmentSupport)}
+                              {formatWon(grade.governmentSupport, locale)}
                             </td>
                             <td className="px-3 py-2 text-right tabular-nums text-ink-900">
-                              {formatWon(grade.selfPay)}
+                              {formatWon(grade.selfPay, locale)}
                             </td>
                           </tr>
                         ))}
@@ -204,8 +205,8 @@ export default async function ServicesPage({
                         <span className="text-ink-700">
                           {" "}
                           {formatMessage(m.services.versionLine, {
-                            date: version.effectiveFrom,
-                            price: formatWon(version.unitPrice),
+                            date: formatDateOnly(version.effectiveFrom, locale),
+                            price: formatWon(version.unitPrice, locale),
                             limit: limitLabel(m, version.monthlySessionLimit),
                           })}
                         </span>

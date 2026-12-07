@@ -58,6 +58,7 @@ function OwnerMobileHome({
   unpaid,
   lowBalance,
   messages: m,
+  locale,
 }: {
   today: string;
   todayItems: Appointment[];
@@ -66,6 +67,7 @@ function OwnerMobileHome({
   unpaid: number;
   lowBalance: LowBalanceVoucher[];
   messages: Messages;
+  locale: string;
 }) {
   const done = todayItems.filter((item) => item.status === "done").length;
   const progress = todayItems.length === 0 ? 0 : Math.round((done / todayItems.length) * 100);
@@ -111,12 +113,12 @@ function OwnerMobileHome({
         </Link>
         <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
           <p className="text-sm font-medium text-ink-700">{h.unpaid}</p>
-          <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">{formatWon(unpaid)}</p>
+          <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">{formatWon(unpaid, locale)}</p>
         </Link>
         <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
           <p className="text-sm font-medium text-ink-700">{h.expected}</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">
-            {formatWon(expected)}
+            {formatWon(expected, locale)}
           </p>
         </Link>
         <Link href="/clients" className="rounded-xl border border-ivory-300 bg-white p-3">
@@ -219,7 +221,7 @@ function ChildrenCard({ clients, messages: m }: { clients: ClientSummary[]; mess
 
 export default async function DashboardPage() {
   const session = await requireSession();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const isGuardian = session.role === "guardian";
   const isOwner = session.role === "owner";
   const month = currentMonthKey();
@@ -241,18 +243,19 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       {isOwner ? (
         <OwnerMobileHome
-          today={formatDate(new Date())}
+          today={formatDate(new Date(), locale)}
           todayItems={today}
           missing={missing}
           expected={ownerPayment?.summary.totalExpected ?? 0}
           unpaid={ownerPayment?.summary.totalUnpaid ?? 0}
           lowBalance={lowBalance}
           messages={m}
+          locale={locale}
         />
       ) : null}
       <div className={isOwner ? "hidden space-y-8 lg:block" : "space-y-8"}>
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-ink-700">{formatDateWithYear(new Date())}</p>
+        <p className="text-sm font-medium text-ink-700">{formatDateWithYear(new Date(), locale)}</p>
         <h1 className="font-display text-3xl font-bold text-ink-900">{m.dashboard.title}</h1>
         <p className="text-sm text-ink-700">
           {formatMessage(m.dashboard.loggedInAs, { name: session.name, role: m.roles[session.role] })}
@@ -343,7 +346,7 @@ export default async function DashboardPage() {
                           )}
                         </div>
                         <p className="mt-0.5 text-sm text-ink-700">
-                          {item.therapistName} · {formatDateWithYear(item.startAt)} {formatTime(item.startAt)}
+                          {item.therapistName} · {formatDateWithYear(item.startAt, locale)} {formatTime(item.startAt, locale)}
                         </p>
                       </li>
                     ))}

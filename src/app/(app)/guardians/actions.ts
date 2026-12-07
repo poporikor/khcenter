@@ -4,14 +4,22 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { withSession } from "@/lib/db";
+import type { Messages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { isUuid, validateGuardianInput, type FormState } from "@/lib/validation";
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
-function dbErrorMessage(error: unknown) {
+function localizedErrors(errors: Record<string, string>, dictionary: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(errors).map(([field, key]) => [field, dictionary[key] ?? key]),
+  );
+}
+
+function dbErrorMessage(error: unknown, m: Messages) {
   const code = (error as { code?: string }).code;
-  if (code === "42501") return "권한이 없습니다.";
-  return "저장하지 못했습니다. 입력값을 확인해 주세요.";
+  if (code === "42501") return m.actions.permission;
+  return m.validation.forms.dbSaveFailed;
 }
 
 function parseGuardian(formData: FormData) {
@@ -25,9 +33,10 @@ function parseGuardian(formData: FormData) {
 
 export async function createGuardian(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const input = parseGuardian(formData);
   const errors = validateGuardianInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, m.validation.forms) };
 
   let id: string;
   try {
@@ -41,7 +50,7 @@ export async function createGuardian(_prev: FormState, formData: FormData): Prom
       return result.rows[0].id;
     });
   } catch (error) {
-    return { errors: { form: dbErrorMessage(error) } };
+    return { errors: { form: dbErrorMessage(error, m) } };
   }
 
   const clientId = text(formData, "clientId");
@@ -56,11 +65,12 @@ export async function updateGuardian(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
-  if (!isUuid(guardianId)) return { errors: { form: "보호자를 찾을 수 없습니다." } };
+  const { messages: m } = await getRequestMessages();
+  if (!isUuid(guardianId)) return { errors: { form: m.validation.forms.guardianNotFound } };
 
   const input = parseGuardian(formData);
   const errors = validateGuardianInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, m.validation.forms) };
 
   try {
     const rowCount = await withSession(session, async (db) => {
@@ -79,9 +89,9 @@ export async function updateGuardian(
       );
       return result.rowCount ?? 0;
     });
-    if (rowCount === 0) return { errors: { form: "보호자를 찾을 수 없습니다." } };
+    if (rowCount === 0) return { errors: { form: m.validation.forms.guardianNotFound } };
   } catch (error) {
-    return { errors: { form: dbErrorMessage(error) } };
+    return { errors: { form: dbErrorMessage(error, m) } };
   }
 
   revalidatePath("/clients");

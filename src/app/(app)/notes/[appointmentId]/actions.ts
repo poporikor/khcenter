@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { withSession } from "@/lib/db";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { NOTE_CONTENT_KEYS, type NoteContent } from "@/lib/notes";
 import type { FormState } from "@/lib/validation";
 
@@ -16,6 +17,8 @@ export async function saveNote(
 ): Promise<FormState> {
   const session = await requireSession();
   if (session.role === "guardian") redirect("/");
+  const { messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
 
   const statusValue = String(formData.get("status") ?? "draft");
   const status = STATUSES.has(statusValue) ? statusValue : "draft";
@@ -32,11 +35,11 @@ export async function saveNote(
       return Boolean(result.rowCount);
     });
     if (!knownArea) {
-      return { errors: { domain: "영역을 목록에서 선택해 주세요." } };
+      return { errors: { domain: forms.serviceAreaRequired } };
     }
   }
   if (content.domain === "other" && !content.domain_memo) {
-    return { errors: { domainMemo: "기타 영역은 메모를 입력해 주세요." } };
+    return { errors: { domainMemo: forms.serviceAreaMemoRequired } };
   }
 
   try {
@@ -65,9 +68,9 @@ export async function saveNote(
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === "23514") {
-      return { errors: { form: "영역과 메모를 확인해 주세요." } };
+      return { errors: { form: forms.noteInvalid } };
     }
-    return { errors: { form: "일지를 저장하지 못했습니다. 다시 시도해 주세요." } };
+    return { errors: { form: forms.noteSaveFailed } };
   }
 
   revalidatePath("/");

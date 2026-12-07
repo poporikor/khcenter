@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { formatWon } from "@/lib/billing-rules";
-import { formatDateWithYear } from "@/lib/format";
+import { formatDateOnly, formatDateWithYear } from "@/lib/format";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getClientVoucherData } from "@/lib/voucher";
@@ -29,7 +29,7 @@ export default async function ClientVoucherPage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireSession();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const { id } = await params;
   const { saved } = await searchParams;
   const data = await getClientVoucherData(session, id);
@@ -95,8 +95,8 @@ export default async function ClientVoucherPage({
               <CardDescription>
                 {formatMessage(m.voucher.support, {
                   incomeBasis: account.incomeBasis,
-                  government: formatWon(account.governmentSupport),
-                  selfPay: formatWon(account.selfPay),
+                  government: formatWon(account.governmentSupport, locale),
+                  selfPay: formatWon(account.selfPay, locale),
                 })}
               </CardDescription>
             </CardHeader>
@@ -105,12 +105,12 @@ export default async function ClientVoucherPage({
                 <div>
                   <dt className="text-sm text-ink-700">{m.voucher.period}</dt>
                   <dd className="font-medium tabular-nums text-ink-900">
-                    {account.periodStart} ~ {account.periodEnd}
+                    {formatDateOnly(account.periodStart, locale)} ~ {formatDateOnly(account.periodEnd, locale)}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-sm text-ink-700">{m.voucher.expiresOn}</dt>
-                  <dd className="font-medium tabular-nums text-ink-900">{account.expiresOn}</dd>
+                  <dd className="font-medium tabular-nums text-ink-900">{formatDateOnly(account.expiresOn, locale)}</dd>
                 </div>
                 <div>
                   <dt className="text-sm text-ink-700">{m.voucher.termLimit}</dt>
@@ -140,7 +140,7 @@ export default async function ClientVoucherPage({
                         <span className="font-medium text-ink-900">{entry.summary}</span>
                         <span className="text-sm">
                           {" "}
-                          · {entry.actorName} · {formatDateWithYear(entry.createdAt)}
+                          · {entry.actorName} · {formatDateWithYear(entry.createdAt, locale)}
                         </span>
                       </li>
                     ))}

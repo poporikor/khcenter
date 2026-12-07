@@ -113,8 +113,8 @@ export function kstTimestamp(date: string, time: string) {
   return new Date(`${date}T${time}:00${KST_TIMESTAMP_SUFFIX}`);
 }
 
-export function formatKstDateTime(date: Date) {
-  return new Intl.DateTimeFormat("ko-KR", {
+export function formatKstDateTime(date: Date, locale = "ko") {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "Asia/Seoul",
     month: "long",
     day: "numeric",
@@ -180,41 +180,41 @@ export function validateScheduleInput(input: ScheduleInput): Record<string, stri
   const errors: Record<string, string> = {};
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  if (!uuid.test(input.clientId)) errors.clientId = "아동을 선택해 주세요.";
-  if (!uuid.test(input.staffId)) errors.staffId = "담당 치료사를 선택해 주세요.";
-  if (input.room.length > 40) errors.room = "치료실 이름은 40자 이내로 입력해 주세요.";
+  if (!uuid.test(input.clientId)) errors.clientId = "scheduleClient";
+  if (!uuid.test(input.staffId)) errors.staffId = "scheduleStaff";
+  if (input.room.length > 40) errors.room = "scheduleRoom";
 
-  if (!isDateOnly(input.date)) errors.date = "날짜를 YYYY-MM-DD 형식으로 입력해 주세요.";
-  if (!isTimeOnly(input.startTime)) errors.startTime = "시작 시각을 HH:MM 형식으로 입력해 주세요.";
+  if (!isDateOnly(input.date)) errors.date = "scheduleDate";
+  if (!isTimeOnly(input.startTime)) errors.startTime = "scheduleStartTime";
   if (
     !Number.isInteger(input.durationMinutes) ||
     input.durationMinutes < 10 ||
     input.durationMinutes > 240
   ) {
-    errors.durationMinutes = "회기 길이는 10분에서 240분 사이로 입력해 주세요.";
+    errors.durationMinutes = "scheduleDuration";
   }
 
   if (input.repeat !== "single" && input.repeat !== "weekly") {
-    errors.repeat = "반복 방식을 선택해 주세요.";
+    errors.repeat = "scheduleRepeat";
   } else if (input.repeat === "weekly") {
     if (input.weekdays.length === 0) {
-      errors.weekdays = "반복할 요일을 하나 이상 선택해 주세요.";
+      errors.weekdays = "scheduleWeekdaysRequired";
     } else if (input.weekdays.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) {
-      errors.weekdays = "요일 값을 다시 선택해 주세요.";
+      errors.weekdays = "scheduleWeekdaysInvalid";
     }
     if (!isDateOnly(input.until)) {
-      errors.until = "반복 종료일을 입력해 주세요.";
+      errors.until = "scheduleUntilRequired";
     } else if (isDateOnly(input.date) && input.until < input.date) {
-      errors.until = "반복 종료일은 시작일보다 빠를 수 없습니다.";
+      errors.until = "scheduleUntilBeforeStart";
     } else if (
       weeklyOccurrenceDates(input.date, input.weekdays, input.until).length === 0
     ) {
-      errors.weekdays = "선택한 요일에 해당하는 회기가 없습니다.";
+      errors.weekdays = "scheduleNoOccurrences";
     }
   }
 
   if (input.makeupForId !== undefined && !uuid.test(input.makeupForId)) {
-    errors.form = "보강할 원래 회기를 찾을 수 없습니다.";
+    errors.form = "scheduleMakeupSource";
   }
 
   return errors;

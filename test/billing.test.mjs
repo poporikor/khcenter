@@ -56,5 +56,6 @@ test("month keys and bounds", () => {
   assert.equal(isMonthKey("2026-13"), false);
   assert.equal(shiftMonthKey("2026-12", 1), "2027-01");
   assert.deepEqual(monthBounds("2026-12"), { start: "2026-12-01", next: "2027-01-01" });
-  assert.equal(formatWon(15000), "15,000원");
+  assert.equal(formatWon(15000), "₩15,000");
+  assert.match(formatWon(15000, "vi"), /15\.000\s₩/);
 });

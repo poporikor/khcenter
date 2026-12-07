@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { requireManager, requireSession } from "@/lib/auth";
 import { withSession, type Db } from "@/lib/db";
 import { kstDateKey } from "@/lib/format";
+import { formatMessage, type Messages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import {
   buildOccurrences,
   formatKstDateTime,
@@ -20,19 +22,20 @@ const text = (formData: FormData, key: string) => String(formData.get(key) ?? ""
 
 class ScheduleConflictError extends Error {}
 
-function scheduleErrorMessage(error: unknown) {
+function scheduleErrorMessage(m: Messages, error: unknown) {
+  const forms = m.validation.forms;
   if (error instanceof ScheduleConflictError) return error.message;
   const code = (error as { code?: string }).code;
-  if (code === "23P01") return "치료사 또는 치료실 시간이 겹쳐 저장하지 못했습니다.";
-  if (code === "23505") return "이미 같은 보강 일정이 있거나 중복된 일정입니다.";
-  if (code === "23503") return "선택한 아동이나 치료사를 찾을 수 없습니다.";
-  if (code === "42501") return "권한이 없습니다.";
+  if (code === "23P01") return forms.scheduleConflictSaved;
+  if (code === "23505") return forms.scheduleDuplicate;
+  if (code === "23503") return forms.scheduleMissingRefs;
+  if (code === "42501") return m.actions.permission;
   if (code === "23514") {
     const message = (error as Error).message ?? "";
-    if (message.includes("makeup duration")) return "보강 회기 길이는 원래 회기와 같아야 합니다.";
-    return "일정 값을 다시 확인해 주세요.";
+    if (message.includes("makeup duration")) return forms.scheduleMakeupDuration;
+    return forms.scheduleInvalidValues;
   }
-  return "저장하지 못했습니다. 다시 시도해 주세요.";
+  return forms.scheduleSaveFailed;
 }
 
 function parseScheduleInput(formData: FormData) {
@@ -57,6 +60,8 @@ function parseScheduleInput(formData: FormData) {
 
 async function findConflict(
   db: Db,
+  m: Messages,
+  locale: string,
   params: {
     tenantId: string;
     staffId: string;
@@ -65,6 +70,7 @@ async function findConflict(
     excludeIds: string[];
   },
 ) {
+  const forms = m.validation.forms;
   for (const occurrence of params.occurrences) {
     const result = await db.query<{
       staff_clash: boolean;
@@ -96,11 +102,11 @@ async function findConflict(
     );
     const row = result.rows[0];
     if (!row) continue;
-    const when = formatKstDateTime(occurrence.startAt);
+    const when = formatKstDateTime(occurrence.startAt, locale);
     if (row.staff_clash) {
-      return `선택한 치료사는 ${when}에 이미 다른 회기가 있습니다.`;
+      return formatMessage(forms.scheduleConflictStaff, { when });
     }
-    return `선택한 치료실(${params.room})은 ${when}에 이미 사용 중입니다.`;
+    return formatMessage(forms.scheduleConflictRoom, { room: params.room, when });
   }
   return null;
 }
@@ -130,13 +136,21 @@ export async function createAppointment(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  const { locale, messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
   const input = parseScheduleInput(formData);
   const errors = validateScheduleInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
+  if (Object.keys(errors).length > 0) {
+    return {
+      errors: Object.fromEntries(
+        Object.entries(errors).map(([field, key]) => [field, forms[key] ?? key]),
+      ),
+    };
+  }
 
   const occurrences = buildOccurrences(input);
   if (occurrences.length === 0) {
-    return { errors: { weekdays: "선택한 요일에 해당하는 회기가 없습니다." } };
+    return { errors: { weekdays: forms.scheduleNoOccurrences } };
   }
 
   const seriesId = input.repeat === "weekly" ? randomUUID() : null;
@@ -148,7 +162,7 @@ export async function createAppointment(
 
   try {
     await withSession(session, async (db) => {
-      const conflict = await findConflict(db, {
+      const conflict = await findConflict(db, m, locale, {
         tenantId: session.tenantId,
         staffId: input.staffId,
         room: input.room,
@@ -188,7 +202,7 @@ export async function createAppointment(
       }
     });
   } catch (error) {
-    return { errors: { form: scheduleErrorMessage(error) } };
+    return { errors: { form: scheduleErrorMessage(m, error) } };
   }
 
   revalidatePath("/");
@@ -206,18 +220,26 @@ export async function updateAppointment(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
-  if (!isUuid(appointmentId)) return { errors: { form: "일정을 찾을 수 없습니다." } };
+  const { locale, messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
+  if (!isUuid(appointmentId)) return { errors: { form: forms.scheduleNotFound } };
 
   const input = parseScheduleInput(formData);
   const errors = validateScheduleInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
+  if (Object.keys(errors).length > 0) {
+    return {
+      errors: Object.fromEntries(
+        Object.entries(errors).map(([field, key]) => [field, forms[key] ?? key]),
+      ),
+    };
+  }
   const scope = text(formData, "scope") === "future" ? "future" : "one";
   const occurrences = buildOccurrences(input);
 
   try {
     await withSession(session, async (db) => {
       const current = await loadAppointment(db, session.tenantId, appointmentId);
-      if (!current) throw new ScheduleConflictError("일정을 찾을 수 없습니다.");
+      if (!current) throw new ScheduleConflictError(forms.scheduleNotFound);
 
       if (scope === "future" && current.series_id) {
         const future = await db.query<{ id: string; start_at: Date }>(
@@ -238,9 +260,9 @@ export async function updateAppointment(
           };
         });
         if (seriesOccurrences.length === 0) {
-          throw new ScheduleConflictError("수정할 반복 회기를 찾을 수 없습니다.");
+          throw new ScheduleConflictError(forms.scheduleSeriesMissing);
         }
-        const conflict = await findConflict(db, {
+        const conflict = await findConflict(db, m, locale, {
           tenantId: session.tenantId,
           staffId: input.staffId,
           room: input.room,
@@ -267,8 +289,8 @@ export async function updateAppointment(
         }
       } else {
         const occurrence = occurrences[0];
-        if (!occurrence) throw new ScheduleConflictError("날짜와 시각을 확인해 주세요.");
-        const conflict = await findConflict(db, {
+        if (!occurrence) throw new ScheduleConflictError(forms.scheduleDateTimeInvalid);
+        const conflict = await findConflict(db, m, locale, {
           tenantId: session.tenantId,
           staffId: input.staffId,
           room: input.room,
@@ -304,7 +326,7 @@ export async function updateAppointment(
       }
     });
   } catch (error) {
-    return { errors: { form: scheduleErrorMessage(error) } };
+    return { errors: { form: scheduleErrorMessage(m, error) } };
   }
 
   revalidatePath("/");
@@ -351,11 +373,13 @@ export async function recordAttendance(
   status: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const session = await requireSession();
-  if (session.role === "guardian") return { ok: false, error: "권한이 없습니다." };
+  const { messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
+  if (session.role === "guardian") return { ok: false, error: m.actions.permission };
   if (!SCHEDULE_STATUS_VALUES.has(status)) {
-    return { ok: false, error: "출결 상태를 다시 선택해 주세요." };
+    return { ok: false, error: forms.attendanceInvalid };
   }
-  if (!isUuid(appointmentId)) return { ok: false, error: "일정을 찾을 수 없습니다." };
+  if (!isUuid(appointmentId)) return { ok: false, error: forms.scheduleNotFound };
 
   try {
     const updated = await withSession(session, async (db) => {
@@ -367,9 +391,9 @@ export async function recordAttendance(
       );
       return Boolean(result.rowCount);
     });
-    if (!updated) return { ok: false, error: "본인 일정인지 확인해 주세요." };
+    if (!updated) return { ok: false, error: forms.attendanceNotYours };
   } catch (error) {
-    return { ok: false, error: scheduleErrorMessage(error) };
+    return { ok: false, error: scheduleErrorMessage(m, error) };
   }
 
   revalidatePath("/");
@@ -379,24 +403,32 @@ export async function recordAttendance(
 
 export async function createMakeup(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireManager();
+  const { locale, messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
   const input = parseScheduleInput(formData);
   const errors = validateScheduleInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
-  if (!input.makeupForId) return { errors: { form: "보강할 원래 회기를 찾을 수 없습니다." } };
+  if (Object.keys(errors).length > 0) {
+    return {
+      errors: Object.fromEntries(
+        Object.entries(errors).map(([field, key]) => [field, forms[key] ?? key]),
+      ),
+    };
+  }
+  if (!input.makeupForId) return { errors: { form: forms.scheduleMakeupSource } };
 
   let occurrence: Occurrence | undefined;
   try {
     await withSession(session, async (db) => {
       const source = await loadAppointment(db, session.tenantId, input.makeupForId!);
-      if (!source) throw new ScheduleConflictError("보강할 원래 회기를 찾을 수 없습니다.");
+      if (!source) throw new ScheduleConflictError(forms.scheduleMakeupSource);
       if (source.status !== "no_show" && source.status !== "canceled") {
-        throw new ScheduleConflictError("결석하거나 취소된 회기만 보강할 수 있습니다.");
+        throw new ScheduleConflictError(forms.scheduleMakeupOnlyMissed);
       }
       // The makeup keeps the missed session's length; the DB trigger enforces it and the service link.
       const minutes = Math.round((source.end_at.getTime() - source.start_at.getTime()) / 60000);
       occurrence = buildOccurrences({ ...input, durationMinutes: minutes, repeat: "single" })[0];
-      if (!occurrence) throw new ScheduleConflictError("날짜와 시각을 확인해 주세요.");
-      const conflict = await findConflict(db, {
+      if (!occurrence) throw new ScheduleConflictError(forms.scheduleDateTimeInvalid);
+      const conflict = await findConflict(db, m, locale, {
         tenantId: session.tenantId,
         staffId: input.staffId,
         room: input.room,
@@ -422,7 +454,7 @@ export async function createMakeup(_prev: FormState, formData: FormData): Promis
       );
     });
   } catch (error) {
-    return { errors: { form: scheduleErrorMessage(error) } };
+    return { errors: { form: scheduleErrorMessage(m, error) } };
   }
 
   revalidatePath("/");

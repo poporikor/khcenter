@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSession } from "@/lib/auth";
 import { AUDIO_MAX_BYTES, audioKind, validateAudio } from "@/lib/audio";
 import { withSession } from "@/lib/db";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { isUuid } from "@/lib/validation";
 
 // Audio stays on local disk, outside git and outside the DB (the DB keeps a pointer).
@@ -13,35 +14,43 @@ const MODELS = new Set(["browser", "mock", "manual"]);
 const fail = (message: string, status: number) => NextResponse.json({ ok: false, error: message }, { status });
 
 export async function POST(request: NextRequest, ctx: { params: Promise<{ appointmentId: string }> }) {
+  const { messages: m } = await getRequestMessages();
+  const forms = m.validation.forms;
+  const audioProblems: Record<string, string> = {
+    audioEmpty: m.voice.audioEmpty,
+    audioTooLarge: m.voice.audioTooLarge,
+    audioUnsupported: m.voice.audioUnsupported,
+    audioMismatch: m.voice.audioMismatch,
+  };
   const session = await getSession();
-  if (!session) return fail("로그인이 필요합니다.", 401);
-  if (session.role === "guardian") return fail("권한이 없습니다.", 403);
+  if (!session) return fail(forms.loginRequired, 401);
+  if (session.role === "guardian") return fail(m.actions.permission, 403);
   const { appointmentId } = await ctx.params;
-  if (!isUuid(appointmentId)) return fail("회기를 찾을 수 없습니다.", 404);
+  if (!isUuid(appointmentId)) return fail(forms.sessionNotFound, 404);
 
   // Reject oversized bodies before parsing them.
   if (Number(request.headers.get("content-length") ?? 0) > AUDIO_MAX_BYTES + 65536) {
-    return fail("파일이 너무 큽니다. 10MB 이하만 올릴 수 있어요.", 413);
+    return fail(m.voice.audioTooLarge, 413);
   }
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return fail("요청을 읽지 못했습니다.", 400);
+    return fail(forms.requestUnreadable, 400);
   }
 
   const transcript = String(form.get("transcript") ?? "").trim().slice(0, 20000);
   const model = String(form.get("model") ?? "manual");
-  if (!MODELS.has(model)) return fail("변환 방식을 확인해 주세요.", 400);
+  if (!MODELS.has(model)) return fail(forms.audioModelInvalid, 400);
   const file = form.get("audio");
   const audio = file instanceof File && file.size > 0 ? file : null;
-  if (!audio && !transcript) return fail("저장할 메모나 파일이 없습니다.", 400);
+  if (!audio && !transcript) return fail(forms.memoEmpty, 400);
 
   let bytes: Buffer | null = null;
   if (audio) {
     const head = new Uint8Array(await audio.slice(0, 16).arrayBuffer());
     const problem = validateAudio({ size: audio.size, type: audio.type, head });
-    if (problem) return fail(problem, 400);
+    if (problem) return fail(audioProblems[problem] ?? problem, 400);
     bytes = Buffer.from(await audio.arrayBuffer());
   }
 
@@ -93,12 +102,12 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ appoin
       }
       return { audioId, draftId };
     });
-    if (!result) return fail("회기를 찾을 수 없습니다.", 404);
+    if (!result) return fail(forms.sessionNotFound, 404);
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     if (written && storageKey) await fs.rm(path.join(AUDIO_DIR, storageKey), { force: true });
     const code = (error as { code?: string }).code;
-    if (code === "42501") return fail("권한이 없습니다.", 403);
-    return fail("저장하지 못했습니다. 다시 시도해 주세요.", 500);
+    if (code === "42501") return fail(m.actions.permission, 403);
+    return fail(forms.noteSaveFailed, 500);
   }
 }

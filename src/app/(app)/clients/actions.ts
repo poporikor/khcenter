@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { withSession } from "@/lib/db";
+import type { Messages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import {
   isUuid,
   RELATION_OPTIONS,
@@ -14,12 +16,18 @@ import {
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 const checked = (formData: FormData, key: string) => formData.get(key) === "on";
 
-function dbErrorMessage(error: unknown) {
+function localizedErrors(errors: Record<string, string>, dictionary: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(errors).map(([field, key]) => [field, dictionary[key] ?? key]),
+  );
+}
+
+function dbErrorMessage(error: unknown, m: Messages) {
   const code = (error as { code?: string }).code;
-  if (code === "23503") return "선택한 담당 치료사나 보호자가 이 센터에 없습니다.";
-  if (code === "23505") return "이미 같은 보호자 연결이 있습니다. 관계를 확인해 주세요.";
-  if (code === "42501") return "권한이 없습니다.";
-  return "저장하지 못했습니다. 입력값을 확인해 주세요.";
+  if (code === "23503") return m.validation.forms.dbTherapistOrGuardianMissing;
+  if (code === "23505") return m.validation.forms.dbGuardianLinkDuplicate;
+  if (code === "42501") return m.actions.permission;
+  return m.validation.forms.dbSaveFailed;
 }
 
 function parseClient(formData: FormData) {
@@ -37,9 +45,10 @@ function parseClient(formData: FormData) {
 
 export async function createClient(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const input = parseClient(formData);
   const errors = validateClientInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, m.validation.forms) };
 
   let id: string;
   try {
@@ -66,7 +75,7 @@ export async function createClient(_prev: FormState, formData: FormData): Promis
       return result.rows[0].id;
     });
   } catch (error) {
-    return { errors: { form: dbErrorMessage(error) } };
+    return { errors: { form: dbErrorMessage(error, m) } };
   }
 
   revalidatePath("/clients");
@@ -79,11 +88,12 @@ export async function updateClient(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
-  if (!isUuid(clientId)) return { errors: { form: "아동을 찾을 수 없습니다." } };
+  const { messages: m } = await getRequestMessages();
+  if (!isUuid(clientId)) return { errors: { form: m.actions.clientNotFound } };
 
   const input = parseClient(formData);
   const errors = validateClientInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, m.validation.forms) };
 
   try {
     const rowCount = await withSession(session, async (db) => {
@@ -109,9 +119,9 @@ export async function updateClient(
       );
       return result.rowCount ?? 0;
     });
-    if (rowCount === 0) return { errors: { form: "아동을 찾을 수 없습니다." } };
+    if (rowCount === 0) return { errors: { form: m.actions.clientNotFound } };
   } catch (error) {
-    return { errors: { form: dbErrorMessage(error) } };
+    return { errors: { form: dbErrorMessage(error, m) } };
   }
 
   revalidatePath("/clients");
@@ -125,13 +135,14 @@ export async function linkGuardian(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
-  if (!isUuid(clientId)) return { errors: { form: "아동을 찾을 수 없습니다." } };
+  const { messages: m } = await getRequestMessages();
+  if (!isUuid(clientId)) return { errors: { form: m.actions.clientNotFound } };
 
   const guardianId = text(formData, "guardian_id");
   const role = text(formData, "role");
-  if (!isUuid(guardianId)) return { errors: { guardian_id: "보호자를 선택해 주세요." } };
+  if (!isUuid(guardianId)) return { errors: { guardian_id: m.validation.forms.guardianRequired } };
   if (!RELATION_OPTIONS.some((option) => option.value === role)) {
-    return { errors: { role: "관계를 다시 선택해 주세요." } };
+    return { errors: { role: m.validation.forms.guardianRelation } };
   }
 
   try {
@@ -161,7 +172,7 @@ export async function linkGuardian(
       );
     });
   } catch (error) {
-    return { errors: { form: dbErrorMessage(error) } };
+    return { errors: { form: dbErrorMessage(error, m) } };
   }
 
   revalidatePath("/clients");
@@ -176,13 +187,14 @@ export async function updateGuardianLink(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   if (!isUuid(clientId) || !isUuid(linkId)) {
-    return { errors: { form: "연결 정보를 찾을 수 없습니다." } };
+    return { errors: { form: m.validation.forms.linkNotFound } };
   }
 
   const role = text(formData, "role");
   if (!RELATION_OPTIONS.some((option) => option.value === role)) {
-    return { errors: { role: "관계를 다시 선택해 주세요." } };
+    return { errors: { role: m.validation.forms.guardianRelation } };
   }
 
   try {
@@ -207,9 +219,9 @@ export async function updateGuardianLink(
       );
       return result.rowCount ?? 0;
     });
-    if (rowCount === 0) return { errors: { form: "연결 정보를 찾을 수 없습니다." } };
+    if (rowCount === 0) return { errors: { form: m.validation.forms.linkNotFound } };
   } catch (error) {
-    return { errors: { form: dbErrorMessage(error) } };
+    return { errors: { form: dbErrorMessage(error, m) } };
   }
 
   revalidatePath("/clients");

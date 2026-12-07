@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
 import { getAppointmentById, getSeriesScopeCounts, listRoomOptions, listStaff } from "@/lib/data";
-import { formatTime, kstDateKey } from "@/lib/format";
+import { formatDateWithYear, formatTime, kstDateKey } from "@/lib/format";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { kstTimeKey } from "@/lib/schedule";
 import { isUuid } from "@/lib/validation";
@@ -28,7 +28,7 @@ export default async function EditSchedulePage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireManager();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const { id } = await params;
   const { saved } = await searchParams;
   if (!isUuid(id)) notFound();
@@ -59,7 +59,7 @@ export default async function EditSchedulePage({
         </Link>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{m.schedule.editTitle}</h1>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-base text-ink-700">
-          {appointment.clientName} · {kstDateKey(appointment.startAt)} {formatTime(appointment.startAt)}
+          {appointment.clientName} · {formatDateWithYear(appointment.startAt, locale)} {formatTime(appointment.startAt, locale)}
           <AppointmentStatusBadge status={appointment.status} />
           {appointment.kind === "makeup" ? (
             <Badge variant="info">

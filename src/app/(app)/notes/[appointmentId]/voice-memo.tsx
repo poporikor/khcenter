@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { StatusMessage } from "@/components/status-message";
 import { AUDIO_ACCEPT, AUDIO_MAX_BYTES, AUDIO_MAX_SECONDS, validateAudio } from "@/lib/audio";
 import type { VoiceDraft } from "@/lib/data";
+import { formatDateTime } from "@/lib/format";
 import { formatMessage, getMessages } from "@/lib/i18n";
 import { NOTE_TEXT_FIELDS } from "@/lib/notes";
 import { transcribe } from "@/lib/transcribe";
@@ -154,7 +155,7 @@ export function VoiceMemo({ appointmentId, drafts }: { appointmentId: string; dr
     if (Speech) {
       try {
         const rec = new Speech();
-        rec.lang = "ko-KR";
+        rec.lang = locale;
         rec.continuous = true;
         rec.interimResults = false;
         rec.onresult = (event) => {
@@ -190,8 +191,12 @@ export function VoiceMemo({ appointmentId, drafts }: { appointmentId: string; dr
   async function onFile(file: File | undefined) {
     if (!file) return;
     const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-    const problem = validateAudio({ size: file.size, type: file.type, head });
-    if (problem) {
+    const problemKey = validateAudio({ size: file.size, type: file.type, head });
+    if (problemKey) {
+      const problem =
+        { audioEmpty: v.audioEmpty, audioTooLarge: v.audioTooLarge, audioUnsupported: v.audioUnsupported, audioMismatch: v.audioMismatch }[
+          problemKey as "audioEmpty" | "audioTooLarge" | "audioUnsupported" | "audioMismatch"
+        ] ?? problemKey;
       toTextBox({ tone: "error", text: formatMessage(v.validationProblem, { problem, fallback: v.fallback }) });
       return;
     }
@@ -318,7 +323,7 @@ export function VoiceMemo({ appointmentId, drafts }: { appointmentId: string; dr
             {history.slice(0, 3).map((draft) => (
               <li key={draft.id} className="rounded-lg border border-ivory-300 bg-ivory-100 p-3">
                 <p className="text-base text-ink-700">
-                  {new Date(draft.createdAt).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}{" "}
+                  {formatDateTime(new Date(draft.createdAt), locale)}{" "}
                   · {modelLabel[draft.model]}
                   {draft.hasAudio ? v.fileKeptTag : ""}
                 </p>

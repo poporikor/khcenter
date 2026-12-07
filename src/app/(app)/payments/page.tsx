@@ -12,6 +12,7 @@ import {
   isMonthKey,
   shiftMonthKey,
 } from "@/lib/billing-rules";
+import { formatDateOnly } from "@/lib/format";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { todayIso } from "@/lib/validation";
@@ -54,7 +55,7 @@ export default async function PaymentsPage({
   searchParams: Promise<{ month?: string; saved?: string }>;
 }) {
   const session = await requireManager();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const params = await searchParams;
   const month = params.month && isMonthKey(params.month) ? params.month : currentMonthKey();
   const data = await getPaymentOverview(session, month);
@@ -93,14 +94,14 @@ export default async function PaymentsPage({
       <div className="grid gap-3 sm:grid-cols-3">
         <SummaryCard
           label={m.payments.expected}
-          value={formatWon(data.summary.totalExpected)}
+          value={formatWon(data.summary.totalExpected, locale)}
           hint={m.payments.expectedHint}
           tone="info"
         />
-        <SummaryCard label={m.payments.paid} value={formatWon(data.summary.totalPaid)} />
+        <SummaryCard label={m.payments.paid} value={formatWon(data.summary.totalPaid, locale)} />
         <SummaryCard
           label={m.payments.unpaid}
-          value={formatWon(data.summary.totalUnpaid)}
+          value={formatWon(data.summary.totalUnpaid, locale)}
           hint={formatMessage(m.payments.unpaidCount, { count: unpaidRows.length })}
           tone={data.summary.totalUnpaid > 0 ? "warning" : "sage"}
         />
@@ -144,13 +145,13 @@ export default async function PaymentsPage({
                       </Link>
                       <p className="text-sm tabular-nums text-ink-700">
                         {formatMessage(m.payments.expectedPaid, {
-                          expected: formatWon(row.expected),
-                          paid: formatWon(row.paid),
+                          expected: formatWon(row.expected, locale),
+                          paid: formatWon(row.paid, locale),
                         })}
                       </p>
                     </div>
                     <Badge variant="warning" className="shrink-0">
-                      {formatWon(row.unpaid)}
+                      {formatWon(row.unpaid, locale)}
                     </Badge>
                   </li>
                 ))}
@@ -176,12 +177,12 @@ export default async function PaymentsPage({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-ink-900">{payment.clientName}</span>
                       <span className="font-semibold tabular-nums text-ink-900">
-                        {formatWon(payment.amount)}
+                        {formatWon(payment.amount, locale)}
                       </span>
                     </div>
                     <p className="text-sm text-ink-700">
                       {payment.category === "private" ? m.payments.private : m.payments.copay}
-                      {payment.serviceName ? ` · ${payment.serviceName}` : ""} · {payment.paidOn}
+                      {payment.serviceName ? ` · ${payment.serviceName}` : ""} · {formatDateOnly(payment.paidOn, locale)}
                       {payment.memo ? ` · ${payment.memo}` : ""}
                     </p>
                   </li>

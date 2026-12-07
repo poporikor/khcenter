@@ -470,6 +470,10 @@ export type Messages = {
     noMic: string;
     recording: string;
     validationProblem: string;
+    audioEmpty: string;
+    audioTooLarge: string;
+    audioUnsupported: string;
+    audioMismatch: string;
     keptText: string;
     keepTextFailed: string;
     pasted: string;
@@ -725,6 +729,7 @@ export type Messages = {
       amountInvalid: string;
       amountOver: string;
     };
+    forms: Record<string, string>;
   };
   actions: {
     permission: string;
@@ -1269,6 +1274,10 @@ export const ko: Messages = {
     noMic: "마이크를 쓸 수 없어요(권한 거부 또는 마이크 없음). 오디오 파일을 올리거나 {fallback}",
     recording: "녹음 중입니다. 최대 {seconds}초, 핵심 3가지만 말해 주세요.",
     validationProblem: "{problem} {fallback}",
+    audioEmpty: "빈 파일입니다.",
+    audioTooLarge: "파일이 너무 큽니다. 10MB 이하만 올릴 수 있어요.",
+    audioUnsupported: "오디오 파일(webm, ogg, wav, mp3, m4a)만 올릴 수 있어요.",
+    audioMismatch: "파일 내용이 오디오 형식과 맞지 않습니다.",
     keptText: "원문 메모를 보관했어요.",
     keepTextFailed: "원문을 보관하지 못했어요. 내용은 이 화면에 그대로 남아 있습니다.",
     pasted: "{label} 칸 끝에 붙였어요. 필요한 만큼 나눠 옮기고 다듬은 뒤 저장해 주세요.",
@@ -1550,6 +1559,92 @@ export const ko: Messages = {
       expiresBeforeStart: "소멸일은 이용 시작일보다 빠를 수 없습니다.",
       amountInvalid: "차감 회기를 1 이상 숫자로 입력해 주세요.",
       amountOver: "잔여 회기보다 많이 차감할 수 없습니다.",
+    },
+    forms: {
+      clientNameRequired: "이름을 입력해 주세요.",
+      clientNameTooLong: "이름은 80자 이내로 입력해 주세요.",
+      clientBirthRequired: "생년월일을 입력해 주세요.",
+      clientBirthFormat: "생년월일을 YYYY-MM-DD 형식으로 입력해 주세요.",
+      clientBirthFuture: "생년월일은 오늘보다 미래일 수 없습니다.",
+      clientGender: "성별을 다시 선택해 주세요.",
+      clientAgeGroup: "아동·성인 구분을 선택해 주세요.",
+      clientStatus: "상태를 다시 선택해 주세요.",
+      clientTherapist: "담당 치료사를 다시 선택해 주세요.",
+      clientReferralTooLong: "유입 경로는 200자 이내로 입력해 주세요.",
+      clientMemoTooLong: "메모는 2000자 이내로 입력해 주세요.",
+      guardianNameRequired: "보호자 이름을 입력해 주세요.",
+      guardianRelation: "관계를 다시 선택해 주세요.",
+      guardianPhone: "연락처는 숫자 7~15자리로 입력해 주세요.",
+      guardianEmail: "이메일 형식을 확인해 주세요.",
+      scheduleClient: "아동을 선택해 주세요.",
+      scheduleStaff: "담당 치료사를 선택해 주세요.",
+      scheduleRoom: "치료실 이름은 40자 이내로 입력해 주세요.",
+      scheduleDate: "날짜를 YYYY-MM-DD 형식으로 입력해 주세요.",
+      scheduleStartTime: "시작 시각을 HH:MM 형식으로 입력해 주세요.",
+      scheduleDuration: "회기 길이는 10분에서 240분 사이로 입력해 주세요.",
+      scheduleRepeat: "반복 방식을 선택해 주세요.",
+      scheduleWeekdaysRequired: "반복할 요일을 하나 이상 선택해 주세요.",
+      scheduleWeekdaysInvalid: "요일 값을 다시 선택해 주세요.",
+      scheduleUntilRequired: "반복 종료일을 입력해 주세요.",
+      scheduleUntilBeforeStart: "반복 종료일은 시작일보다 빠를 수 없습니다.",
+      scheduleNoOccurrences: "선택한 요일에 해당하는 회기가 없습니다.",
+      scheduleMakeupSource: "보강할 원래 회기를 찾을 수 없습니다.",
+      scheduleConflictStaff: "선택한 치료사는 {when}에 이미 다른 회기가 있습니다.",
+      scheduleConflictRoom: "선택한 치료실({room})은 {when}에 이미 사용 중입니다.",
+      scheduleConflictSaved: "치료사 또는 치료실 시간이 겹쳐 저장하지 못했습니다.",
+      scheduleDuplicate: "이미 같은 보강 일정이 있거나 중복된 일정입니다.",
+      scheduleMissingRefs: "선택한 아동이나 치료사를 찾을 수 없습니다.",
+      scheduleMakeupDuration: "보강 회기 길이는 원래 회기와 같아야 합니다.",
+      scheduleInvalidValues: "일정 값을 다시 확인해 주세요.",
+      scheduleSaveFailed: "저장하지 못했습니다. 다시 시도해 주세요.",
+      scheduleSeriesMissing: "수정할 반복 회기를 찾을 수 없습니다.",
+      scheduleDateTimeInvalid: "날짜와 시각을 확인해 주세요.",
+      scheduleMakeupOnlyMissed: "결석하거나 취소된 회기만 보강할 수 있습니다.",
+      scheduleNotFound: "일정을 찾을 수 없습니다.",
+      schedulePermission: "권한이 없습니다.",
+      attendanceInvalid: "출결 상태를 다시 선택해 주세요.",
+      attendanceNotYours: "본인 일정인지 확인해 주세요.",
+      serviceTypeRequired: "사업을 선택해 주세요.",
+      serviceAreaRequired: "영역을 목록에서 선택해 주세요.",
+      serviceAreaMemoTooLong: "기타 영역 메모는 120자 이내로 입력해 주세요.",
+      serviceAreaMemoRequired: "기타 영역은 메모를 입력해 주세요.",
+      serviceStartDateInvalid: "시작일을 YYYY-MM-DD 형식으로 입력해 주세요.",
+      serviceReasonTooLong: "예외 사유는 1000자 이내로 입력해 주세요.",
+      serviceEvidenceTooLong: "증빙 설명은 1000자 이내로 입력해 주세요.",
+      serviceExceptionPair: "예외 사유와 증빙 설명을 모두 입력해 주세요.",
+      serviceOverlap:
+        "{name} 사업과 함께 등록할 수 없습니다. 예외 사유와 증빙 설명을 입력하면 원장 승인 후 등록할 수 있습니다.",
+      serviceOverlapBlocked:
+        "중복 지원 조합입니다. 예외 사유와 증빙 설명을 입력하면 원장 승인 후 등록할 수 있습니다.",
+      serviceDuplicate: "이미 등록했거나 승인 대기 중인 사업입니다.",
+      servicePermission: "권한이 없습니다. 원장만 중복 예외를 승인할 수 있습니다.",
+      serviceMissingRefs: "아동·사업·영역 설정을 찾을 수 없습니다.",
+      serviceSaveFailed: "사업을 등록하지 못했습니다. 다시 시도해 주세요.",
+      noteInvalid: "영역과 메모를 확인해 주세요.",
+      noteSaveFailed: "일지를 저장하지 못했습니다. 다시 시도해 주세요.",
+      consentItemNotFound: "동의 항목을 찾을 수 없습니다.",
+      consentTherapistCannotSign: "치료사는 동의서를 서명할 수 없습니다.",
+      consentConfirmRequired: "확인 항목에 체크해 주세요.",
+      consentSignerRequired: "서명 권한이 있는 보호자를 선택해 주세요.",
+      consentUnder14: "만 14세 미만은 법정대리인으로 표시된 보호자만 서명할 수 있습니다.",
+      consentNameMismatch: "서명자 성명이 연결된 보호자 이름과 같아야 합니다.",
+      consentDocumentChanged:
+        "동의 문구나 이력이 바뀌었습니다. 화면을 새로 고쳐 다시 확인해 주세요.",
+      consentPermission:
+        "서명 권한이 없습니다. 보호자 연결과 법정대리인 지정을 확인해 주세요.",
+      consentInvalid: "동의 문구와 서명 내용이 맞지 않습니다. 화면을 새로 고쳐 주세요.",
+      consentSaveFailed: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      dbTherapistOrGuardianMissing: "선택한 담당 치료사나 보호자가 이 센터에 없습니다.",
+      dbGuardianLinkDuplicate: "이미 같은 보호자 연결이 있습니다. 관계를 확인해 주세요.",
+      dbSaveFailed: "저장하지 못했습니다. 입력값을 확인해 주세요.",
+      guardianNotFound: "보호자를 찾을 수 없습니다.",
+      guardianRequired: "보호자를 선택해 주세요.",
+      linkNotFound: "연결 정보를 찾을 수 없습니다.",
+      loginRequired: "로그인이 필요합니다.",
+      requestUnreadable: "요청을 읽지 못했습니다.",
+      memoEmpty: "저장할 메모나 파일이 없습니다.",
+      audioModelInvalid: "변환 방식을 확인해 주세요.",
+      sessionNotFound: "회기를 찾을 수 없습니다.",
     },
   },
   actions: {

@@ -39,7 +39,7 @@ export default async function ConsentStepPage({
   const { clientId, type } = await params;
   if (!isUuid(clientId) || !isConsentType(type)) notFound();
 
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const page = await getConsentPageData(session, clientId);
   if (!page) notFound();
 
@@ -148,7 +148,7 @@ export default async function ConsentStepPage({
                 <Badge variant={signed ? "success" : "danger"}>
                   {signed ? m.consent.signed : m.consent.revoked}
                 </Badge>{" "}
-                {latest.signedName} · {formatDateWithYear(latest.signedAt)} {formatTime(latest.signedAt)} ·{" "}
+                {latest.signedName} · {formatDateWithYear(latest.signedAt, locale)} {formatTime(latest.signedAt, locale)} ·{" "}
                 {formatMessage(m.consent.docVersion, { version: latest.docVersion })}
               </p>
               <p className="text-ink-700">{signMethodText(latest, m)}</p>

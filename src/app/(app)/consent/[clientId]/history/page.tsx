@@ -38,7 +38,7 @@ export default async function ConsentHistoryPage({
   const { saved } = await searchParams;
   if (!isUuid(clientId)) notFound();
 
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const page = await getConsentPageData(session, clientId);
   if (!page) notFound();
 
@@ -106,7 +106,7 @@ export default async function ConsentHistoryPage({
                     </div>
                     <CardDescription className="text-base">
                       {formatMessage(m.consent.signedBy, { name: record.signedName })} ·{" "}
-                      {formatDateWithYear(record.signedAt)} {formatTime(record.signedAt)}
+                      {formatDateWithYear(record.signedAt, locale)} {formatTime(record.signedAt, locale)}
                       <br />
                       {signMethodText(record, m)}
                     </CardDescription>

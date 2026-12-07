@@ -64,8 +64,12 @@ export function summarizeMonth(
   };
 }
 
-export function formatWon(value: number) {
-  return `${new Intl.NumberFormat("ko-KR").format(value)}원`;
+export function formatWon(value: number, locale = "ko") {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "KRW",
+    maximumFractionDigits: 0,
+  }).format(value);
 }
 
 export function currentMonthKey(today = new Date()) {

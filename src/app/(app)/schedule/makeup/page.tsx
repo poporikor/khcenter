@@ -10,7 +10,7 @@ import { getAppointmentById, listRoomOptions, listStaff } from "@/lib/data";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { addDays, kstTimeKey, kstTodayKey } from "@/lib/schedule";
-import { kstDateKey } from "@/lib/format";
+import { kstDateKey, formatDateWithYear, formatTime } from "@/lib/format";
 import { isUuid } from "@/lib/validation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +24,7 @@ export default async function MakeupPage({
   searchParams: Promise<{ from?: string }>;
 }) {
   const session = await requireManager();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const params = await searchParams;
   if (!params.from || !isUuid(params.from)) notFound();
 
@@ -47,7 +47,7 @@ export default async function MakeupPage({
           <CardContent className="pt-6">
             <p className="text-base text-ink-900">{m.schedule.makeupEligibleIntro}</p>
             <p className="mt-2 flex items-center gap-2 text-base text-ink-700">
-              {source.clientName} · {kstDateKey(source.startAt)} {kstTimeKey(source.startAt)}
+              {source.clientName} · {formatDateWithYear(source.startAt, locale)} {formatTime(source.startAt, locale)}
               <AppointmentStatusBadge status={source.status} />
             </p>
           </CardContent>
@@ -75,8 +75,8 @@ export default async function MakeupPage({
         <p className="mt-1 text-base text-ink-700">
           {formatMessage(m.schedule.originalSession, {
             name: source.clientName,
-            date: kstDateKey(source.startAt),
-            time: kstTimeKey(source.startAt),
+            date: formatDateWithYear(source.startAt, locale),
+            time: formatTime(source.startAt, locale),
           })}
         </p>
       </div>

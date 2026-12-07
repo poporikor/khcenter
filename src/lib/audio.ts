@@ -34,11 +34,11 @@ export function sniffAudio(head: Uint8Array): AudioKind | null {
 }
 
 export function validateAudio(file: { size: number; type: string; head: Uint8Array }): string | null {
-  if (file.size <= 0) return "빈 파일입니다.";
-  if (file.size > AUDIO_MAX_BYTES) return "파일이 너무 큽니다. 10MB 이하만 올릴 수 있어요.";
+  if (file.size <= 0) return "audioEmpty";
+  if (file.size > AUDIO_MAX_BYTES) return "audioTooLarge";
   const declared = MIME_KIND[baseMime(file.type)];
-  if (!declared) return "오디오 파일(webm, ogg, wav, mp3, m4a)만 올릴 수 있어요.";
-  if (sniffAudio(file.head) !== declared) return "파일 내용이 오디오 형식과 맞지 않습니다.";
+  if (!declared) return "audioUnsupported";
+  if (sniffAudio(file.head) !== declared) return "audioMismatch";
   return null;
 }
 

@@ -19,7 +19,7 @@ export default async function NotePrintPage({ params }: { params: Promise<{ appo
   const session = await requireSession();
   if (session.role === "guardian") redirect("/");
 
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const { appointmentId } = await params;
   const [detail, areas] = await Promise.all([getNoteDetail(session, appointmentId), listServiceAreas(session)]);
   if (!detail) notFound();
@@ -68,11 +68,11 @@ export default async function NotePrintPage({ params }: { params: Promise<{ appo
           <dt className="font-semibold text-ink-700">{m.notePrint.child}</dt>
           <dd>{appointment.clientName}</dd>
           <dt className="font-semibold text-ink-700">{m.notePrint.datetime}</dt>
-          <dd>{formatDateWithYear(appointment.startAt)} {formatTime(appointment.startAt)}</dd>
+          <dd>{formatDateWithYear(appointment.startAt, locale)} {formatTime(appointment.startAt, locale)}</dd>
           <dt className="font-semibold text-ink-700">{m.notePrint.therapist}</dt>
           <dd>{appointment.therapistName}{appointment.room ? ` · ${appointment.room}` : ""}</dd>
           <dt className="font-semibold text-ink-700">{m.notePrint.approval}</dt>
-          <dd>{note.approvedAt ? formatDateWithYear(note.approvedAt) : "—"} · v{note.version}</dd>
+          <dd>{note.approvedAt ? formatDateWithYear(note.approvedAt, locale) : "—"} · v{note.version}</dd>
         </dl>
 
         <dl className="mt-6 space-y-5">

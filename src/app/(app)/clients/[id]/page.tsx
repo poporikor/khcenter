@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const { id } = await params;
   const client = await getClientDetail(session, id);
   if (!client) notFound();
@@ -43,7 +43,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
             {m.status.client[client.status as keyof typeof m.status.client] ?? client.status}
           </Badge>
           <span className="text-base text-ink-700">
-            {formatMessage(m.clients.ageLabel, { age: ageFromBirthDate(client.birthDate) })} · {formatBirthDate(client.birthDate)}
+            {formatMessage(m.clients.ageLabel, { age: ageFromBirthDate(client.birthDate) })} · {formatBirthDate(client.birthDate, locale)}
           </span>
           {canManage ? (
             <Button asChild variant="outline" className="w-full sm:ml-auto sm:w-auto">
@@ -71,7 +71,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               <dt className="text-ink-700">{m.clientDetail.therapist}</dt>
               <dd className="font-medium text-ink-900">{client.therapistName ?? m.clients.unassigned}</dd>
               <dt className="text-ink-700">{m.clientDetail.birthDate}</dt>
-              <dd className="font-medium tabular-nums text-ink-900">{formatBirthDate(client.birthDate)}</dd>
+              <dd className="font-medium tabular-nums text-ink-900">{formatBirthDate(client.birthDate, locale)}</dd>
               <dt className="text-ink-700">{m.clientDetail.gender}</dt>
               <dd className="font-medium text-ink-900">
                 {client.gender
@@ -162,7 +162,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-ink-900">
-                        {formatDateWithYear(note.startAt)}
+                        {formatDateWithYear(note.startAt, locale)}
                       </span>
                       <Badge variant="neutral">v{note.version}</Badge>
                       <NoteStatusBadge status={note.status} />

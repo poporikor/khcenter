@@ -82,23 +82,23 @@ export function validateClientInput(input: ClientInput): Record<string, string> 
   const errors: Record<string, string> = {};
   const name = input.name.trim();
 
-  if (!name) errors.name = "이름을 입력해 주세요.";
-  else if (name.length > 80) errors.name = "이름은 80자 이내로 입력해 주세요.";
+  if (!name) errors.name = "clientNameRequired";
+  else if (name.length > 80) errors.name = "clientNameTooLong";
 
-  if (!input.birthDate) errors.birthDate = "생년월일을 입력해 주세요.";
+  if (!input.birthDate) errors.birthDate = "clientBirthRequired";
   else if (!isIsoDate(input.birthDate))
-    errors.birthDate = "생년월일을 YYYY-MM-DD 형식으로 입력해 주세요.";
+    errors.birthDate = "clientBirthFormat";
   else if (input.birthDate > todayIso())
-    errors.birthDate = "생년월일은 오늘보다 미래일 수 없습니다.";
+    errors.birthDate = "clientBirthFuture";
 
-  if (input.gender && !GENDER_VALUES.has(input.gender)) errors.gender = "성별을 다시 선택해 주세요.";
-  if (!AGE_GROUP_VALUES.has(input.ageGroup)) errors.ageGroup = "아동·성인 구분을 선택해 주세요.";
-  if (!CLIENT_STATUS_VALUES.has(input.status)) errors.status = "상태를 다시 선택해 주세요.";
+  if (input.gender && !GENDER_VALUES.has(input.gender)) errors.gender = "clientGender";
+  if (!AGE_GROUP_VALUES.has(input.ageGroup)) errors.ageGroup = "clientAgeGroup";
+  if (!CLIENT_STATUS_VALUES.has(input.status)) errors.status = "clientStatus";
   if (input.primaryStaffId && !isUuid(input.primaryStaffId))
-    errors.primaryStaffId = "담당 치료사를 다시 선택해 주세요.";
+    errors.primaryStaffId = "clientTherapist";
   if (input.referralSource.length > 200)
-    errors.referralSource = "유입 경로는 200자 이내로 입력해 주세요.";
-  if (input.memo.length > 2000) errors.memo = "메모는 2000자 이내로 입력해 주세요.";
+    errors.referralSource = "clientReferralTooLong";
+  if (input.memo.length > 2000) errors.memo = "clientMemoTooLong";
 
   return errors;
 }
@@ -114,14 +114,14 @@ export function validateGuardianInput(input: GuardianInput): Record<string, stri
   const errors: Record<string, string> = {};
   const name = input.name.trim();
 
-  if (!name) errors.name = "보호자 이름을 입력해 주세요.";
-  else if (name.length > 80) errors.name = "이름은 80자 이내로 입력해 주세요.";
+  if (!name) errors.name = "guardianNameRequired";
+  else if (name.length > 80) errors.name = "clientNameTooLong";
 
-  if (!RELATION_VALUES.has(input.relation)) errors.relation = "관계를 다시 선택해 주세요.";
+  if (!RELATION_VALUES.has(input.relation)) errors.relation = "guardianRelation";
   if (input.phone && !isPhone(input.phone))
-    errors.phone = "연락처는 숫자 7~15자리로 입력해 주세요.";
+    errors.phone = "guardianPhone";
   if (input.email && (!EMAIL_RE.test(input.email) || input.email.length > 120))
-    errors.email = "이메일 형식을 확인해 주세요.";
+    errors.email = "guardianEmail";
 
   return errors;
 }

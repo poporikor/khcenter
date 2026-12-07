@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { BillableAppointment } from "@/lib/billing";
 import type { ClientOption } from "@/lib/data";
+import { formatDateTime } from "@/lib/format";
 import { useLanguage } from "@/components/language-provider";
 import { getMessages } from "@/lib/i18n";
 import type { FormState } from "@/lib/validation";
@@ -75,14 +76,7 @@ export function PaymentForm({
             <option value="">{f.monthLevel}</option>
             {visibleAppointments.map((appointment) => (
               <option key={appointment.id} value={appointment.id}>
-                {new Intl.DateTimeFormat("ko-KR", {
-                  timeZone: "Asia/Seoul",
-                  month: "numeric",
-                  day: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: false,
-                }).format(appointment.startAt)}
+                {formatDateTime(appointment.startAt, locale)}
               </option>
             ))}
           </Select>

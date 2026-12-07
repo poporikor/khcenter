@@ -22,7 +22,7 @@ export default async function ClientsPage({
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
   const session = await requireSession();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
   const params = await searchParams;
   const q = (params.q ?? "").trim().slice(0, 50);
   const requestedPage = Number.parseInt(params.page ?? "1", 10) || 1;
@@ -129,7 +129,7 @@ export default async function ClientsPage({
                           </Link>
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums text-ink-700">
-                          {formatBirthDate(client.birthDate)}
+                          {formatBirthDate(client.birthDate, locale)}
                           <span className="ml-1 text-xs">
                             {formatMessage(m.clients.ageLabel, { age: ageFromBirthDate(client.birthDate) })}
                           </span>
