@@ -64,6 +64,15 @@ export default async function NotePage({
 
       {saved === "1" ? <StatusMessage tone="success">일지를 저장했습니다.</StatusMessage> : null}
 
+      {detail.note?.status === "approved" ? (
+        <Link
+          href={`/notes/${detail.appointment.id}/print`}
+          className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
+        >
+          인쇄용 서식 보기
+        </Link>
+      ) : null}
+
       <VoiceMemo appointmentId={detail.appointment.id} drafts={drafts} />
 
       {audios.length > 0 ? (

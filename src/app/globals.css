@@ -126,3 +126,21 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Printable sheets (/notes/:id/print): drop app chrome and the on-screen toolbar. */
+@media print {
+  header,
+  [data-bottom-nav],
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

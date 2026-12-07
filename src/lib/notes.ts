@@ -57,3 +57,14 @@ export function normalizeNoteContent(value: unknown): NoteContent {
     next_plan: typeof object.next_plan === "string" ? object.next_plan : "",
   };
 }
+
+// Label/value rows for the printable sheet; blanks print as "—" so empty fields stay visible.
+export function noteSheetRows(content: NoteContent, areaLabel: (code: string) => string) {
+  const area = content.domain
+    ? `${areaLabel(content.domain)}${content.domain === "other" && content.domain_memo ? ` (${content.domain_memo})` : ""}`
+    : "";
+  return [
+    { label: "영역", value: area || "—" },
+    ...NOTE_TEXT_FIELDS.map((field) => ({ label: field.label, value: content[field.key].trim() || "—" })),
+  ];
+}
