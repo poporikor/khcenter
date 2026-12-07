@@ -154,6 +154,10 @@ try {
   await send("Runtime.enable");
   await send("Log.enable");
   await send("Network.enable");
+  // Baseline checks assert the Korean UI; pin the saved locale before app scripts run.
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `try { localStorage.setItem("kh_locale", "ko"); } catch {}`,
+  });
 
   await login("owner@khcenter.test", "Owner1234!");
 

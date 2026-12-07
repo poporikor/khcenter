@@ -1,26 +1,25 @@
 import type { Session } from "./auth";
 import { withSession } from "./db";
 import { ageFromBirthDate } from "./format";
+import { formatMessage, type Messages } from "./i18n";
 
 // PRD CO-01 "필수·선택 구분". 구분 값은 센터·법률 확인 전 초안이다.
+// 표시 문구(라벨·필수 여부·제목)는 locale 사전의 consentTypes에 있다.
 export const CONSENT_TYPES = [
-  { type: "privacy", label: "개인정보 수집·이용", requirement: "필수", title: "개인정보를 어떻게 쓰는지 확인해 주세요" },
-  { type: "sensitive", label: "상담·치료 기록 등 민감정보", requirement: "필수", title: "상담·치료 기록은 민감정보입니다" },
-  { type: "voucher", label: "바우처 안내", requirement: "안내 확인", title: "바우처 이용 안내를 확인해 주세요" },
-  { type: "legal_rep", label: "만 14세 미만 법정대리인 확인", requirement: "필수", title: "법정대리인 자격을 확인해 주세요" },
+  { type: "privacy" },
+  { type: "sensitive" },
+  { type: "voucher" },
+  { type: "legal_rep" },
 ] as const;
 
 export type ConsentType = (typeof CONSENT_TYPES)[number]["type"];
-export const DRAFT_NOTICE = "초안 · 확정 전";
-export const DRAFT_BANNER =
-  "법률 검토 전 예시 문구입니다. 센터와 법률 확인을 거치기 전에는 실제 효력이 없습니다.";
 
 export function isConsentType(value: string): value is ConsentType {
   return CONSENT_TYPES.some((item) => item.type === value);
 }
 
-export function consentTypeLabel(type: ConsentType) {
-  return CONSENT_TYPES.find((item) => item.type === type)?.label ?? type;
+export function consentTypeLabel(type: ConsentType, messages: Messages) {
+  return messages.consentTypes[type].label;
 }
 
 export type ConsentDocument = {
@@ -110,24 +109,31 @@ export function latestRecord(records: ConsentRecord[], type: ConsentType) {
   return records.find((record) => record.type === type);
 }
 
-export function recordStatus(record: ConsentRecord, records: ConsentRecord[], documents: ConsentDocument[]) {
-  if (record.action === "revoke") return { label: "철회 기록", variant: "danger" as const };
+export function recordStatus(
+  record: ConsentRecord,
+  records: ConsentRecord[],
+  documents: ConsentDocument[],
+  messages: Messages,
+) {
+  const c = messages.consent;
+  if (record.action === "revoke") return { label: c.statusRevokeRecord, variant: "danger" as const };
   if (records.some((other) => other.action === "revoke" && other.supersedesId === record.id)) {
-    return { label: "철회됨", variant: "danger" as const };
+    return { label: c.statusRevoked, variant: "danger" as const };
   }
   if (latestRecord(records, record.type)?.id !== record.id) {
-    return { label: "이전 서명", variant: "neutral" as const };
+    return { label: c.statusPrevious, variant: "neutral" as const };
   }
   return documents.some((document) => document.id === record.documentId)
-    ? { label: "유효", variant: "success" as const }
-    : { label: "재동의 필요", variant: "warning" as const };
+    ? { label: c.statusValid, variant: "success" as const }
+    : { label: c.statusReconsent, variant: "warning" as const };
 }
 
-export function signMethodText(record: ConsentRecord) {
-  const act = record.action === "revoke" ? "철회" : "서명";
+export function signMethodText(record: ConsentRecord, messages: Messages) {
+  const c = messages.consent;
+  const act = record.action === "revoke" ? c.actionRevoke : c.actionSign;
   const method =
     record.method === "in_person"
-      ? `센터 대면 ${act} · 진행 직원 ${record.conductedByName}`
-      : `보호자 로그인 ${act}`;
-  return record.signerIsLegalRep ? `법정대리인 · ${method}` : method;
+      ? formatMessage(c.methodInPerson, { action: act, name: record.conductedByName ?? "" })
+      : formatMessage(c.methodGuardianLogin, { action: act });
+  return record.signerIsLegalRep ? formatMessage(c.methodLegalRep, { method }) : method;
 }

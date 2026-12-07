@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { LanguageProvider } from "@/components/language-provider";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { APP_DESCRIPTION, APP_FULL_NAME, APP_NAME } from "@/lib/app";
+import { getRequestLocale } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -44,9 +46,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getRequestLocale();
   return (
-    <html lang="ko">
+    <html lang={locale}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -58,7 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="min-h-screen bg-ivory text-ink-900">
-        {children}
+        <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

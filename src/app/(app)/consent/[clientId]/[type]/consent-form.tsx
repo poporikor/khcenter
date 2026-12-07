@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { ConsentSigner } from "@/lib/consent";
+import { formatMessage, type Messages } from "@/lib/i18n";
 import type { FormState } from "@/lib/validation";
 
 export function ConsentForm({
@@ -14,6 +15,7 @@ export function ConsentForm({
   target,
   staffName,
   signers,
+  messages,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   intent: "sign" | "revoke";
@@ -22,6 +24,7 @@ export function ConsentForm({
   /** 대면 진행 직원 이름. 보호자 본인 로그인이면 null */
   staffName: string | null;
   signers: ConsentSigner[];
+  messages: Messages;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const id = useId();
@@ -30,6 +33,7 @@ export function ConsentForm({
   const [name, setName] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const revoke = intent === "revoke";
+  const m = messages.consentForm;
 
   return (
     <form action={formAction} className="space-y-6">
@@ -45,7 +49,7 @@ export function ConsentForm({
 
       {staffName ? (
         <div className="space-y-2">
-          <Label htmlFor={`${id}-guardian`}>{revoke ? "철회하는 보호자" : "서명할 보호자"}</Label>
+          <Label htmlFor={`${id}-guardian`}>{revoke ? m.guardianRevoke : m.guardianSign}</Label>
           <Select
             id={`${id}-guardian`}
             name="guardian_id"
@@ -54,29 +58,29 @@ export function ConsentForm({
             onChange={(event) => setGuardianId(event.target.value)}
           >
             <option value="" disabled>
-              보호자를 선택하세요
+              {m.guardianPlaceholder}
             </option>
             {signers.map((signer) => (
               <option key={signer.id} value={signer.id}>
                 {signer.name}
-                {signer.isLegalRep ? " (법정대리인)" : ""}
+                {signer.isLegalRep ? m.legalRepSuffix : ""}
               </option>
             ))}
           </Select>
           <p className="text-base text-ink-700">
-            센터 대면 {revoke ? "철회" : "서명"}입니다. 보호자가 이 화면에서 직접 입력해 주세요. 진행 직원 {staffName}의 이름과
-            시각이 함께 기록됩니다.
+            {formatMessage(revoke ? m.inPersonRevoke : m.inPersonSign, { name: staffName })}
           </p>
         </div>
       ) : (
         <p className="rounded-xl border border-ivory-300 bg-ivory-100 px-4 py-3 text-base text-ink-900">
-          서명자: <strong className="font-semibold">{signers[0]?.name}</strong>
-          {signers[0]?.isLegalRep ? " · 법정대리인" : ""}
+          {m.signerLabel}
+          <strong className="font-semibold">{signers[0]?.name}</strong>
+          {signers[0]?.isLegalRep ? m.legalRepTag : ""}
         </p>
       )}
 
       <div className="space-y-2">
-        <Label htmlFor={`${id}-name`}>서명자 성명</Label>
+        <Label htmlFor={`${id}-name`}>{m.nameLabel}</Label>
         <Input
           id={`${id}-name`}
           name="signed_name"
@@ -88,7 +92,7 @@ export function ConsentForm({
           aria-describedby={`${id}-hint`}
         />
         <p id={`${id}-hint`} className="text-base text-ink-700">
-          보호자 본인이 직접 입력합니다. 연결된 보호자 이름과 같아야 합니다.
+          {m.nameHint}
         </p>
       </div>
 
@@ -101,18 +105,14 @@ export function ConsentForm({
           onChange={(event) => setConfirmed(event.target.checked)}
           className="mt-1 size-5 shrink-0 accent-sage-600"
         />
-        <span>
-          {revoke
-            ? "서명자 본인이 이 동의를 철회합니다. 이전 서명 기록은 지워지지 않습니다."
-            : "위 동의 문구를 읽었고, 서명자 본인이 이 내용에 동의합니다."}
-        </span>
+        <span>{revoke ? m.revokeConfirm : m.signConfirm}</span>
       </label>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button type="submit" variant={revoke ? "outline" : "default"} disabled={pending} className="w-full sm:w-auto">
-          {pending ? "저장 중…" : revoke ? "철회 기록 남기기" : "서명하고 저장"}
+          {pending ? m.saving : revoke ? m.revokeSubmit : m.signSubmit}
         </Button>
-        <p className="text-base text-ink-700">시각은 저장하는 순간 서버 시각으로 기록됩니다.</p>
+        <p className="text-base text-ink-700">{m.serverTime}</p>
       </div>
     </form>
   );

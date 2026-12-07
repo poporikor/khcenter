@@ -4,7 +4,7 @@ import { ServiceBadge } from "@/components/service-badge";
 import { NoteStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireSession, ROLE_LABEL } from "@/lib/auth";
+import { requireSession } from "@/lib/auth";
 import { getPaymentOverview } from "@/lib/billing";
 import { currentMonthKey, formatWon } from "@/lib/billing-rules";
 import {
@@ -16,10 +16,9 @@ import {
   type ClientSummary,
 } from "@/lib/data";
 import { formatDate, formatDateWithYear, formatTime } from "@/lib/format";
-import { formatMessage, getMessages } from "@/lib/i18n";
+import { formatMessage, type Messages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { listLowBalanceVouchers, type LowBalanceVoucher } from "@/lib/voucher";
-
-const m = getMessages("ko");
 
 export const metadata = { title: "대시보드" };
 
@@ -58,6 +57,7 @@ function OwnerMobileHome({
   expected,
   unpaid,
   lowBalance,
+  messages: m,
 }: {
   today: string;
   todayItems: Appointment[];
@@ -65,6 +65,7 @@ function OwnerMobileHome({
   expected: number;
   unpaid: number;
   lowBalance: LowBalanceVoucher[];
+  messages: Messages;
 }) {
   const done = todayItems.filter((item) => item.status === "done").length;
   const progress = todayItems.length === 0 ? 0 : Math.round((done / todayItems.length) * 100);
@@ -173,18 +174,16 @@ function OwnerMobileHome({
   );
 }
 
-function ChildrenCard({ clients }: { clients: ClientSummary[] }) {
+function ChildrenCard({ clients, messages: m }: { clients: ClientSummary[]; messages: Messages }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>연결된 아동</CardTitle>
-        <CardDescription>내 아이로 연결된 아동만 보입니다.</CardDescription>
+        <CardTitle>{m.guardian.childrenTitle}</CardTitle>
+        <CardDescription>{m.guardian.childrenDescription}</CardDescription>
       </CardHeader>
       <CardContent>
         {clients.length === 0 ? (
-          <p className="py-10 text-center text-base text-ink-700">
-            연결된 아동이 없습니다. 센터에 연결을 요청해 주세요.
-          </p>
+          <p className="py-10 text-center text-base text-ink-700">{m.guardian.noChildren}</p>
         ) : (
           <ul className="divide-y divide-ivory-200">
             {clients.map((client) => (
@@ -196,16 +195,18 @@ function ChildrenCard({ clients }: { clients: ClientSummary[] }) {
                   >
                     {client.name}
                   </Link>
-                  <p className="text-sm text-ink-700">{client.therapistName ?? "담당 미배정"}</p>
+                  <p className="text-sm text-ink-700">
+                    {client.therapistName ?? m.guardian.therapistUnassigned}
+                  </p>
                   <Link
                     href={`/consent/${client.id}/privacy`}
                     className="inline-flex min-h-11 items-center text-base font-semibold text-sage-700 underline underline-offset-4"
                   >
-                    동의서
+                    {m.guardian.consentLink}
                   </Link>
                 </div>
                 <Badge variant="neutral" className="tabular-nums">
-                  보호자 {client.guardianCount}명
+                  {formatMessage(m.guardian.guardianCount, { count: client.guardianCount })}
                 </Badge>
               </li>
             ))}
@@ -218,6 +219,7 @@ function ChildrenCard({ clients }: { clients: ClientSummary[] }) {
 
 export default async function DashboardPage() {
   const session = await requireSession();
+  const { messages: m } = await getRequestMessages();
   const isGuardian = session.role === "guardian";
   const isOwner = session.role === "owner";
   const month = currentMonthKey();
@@ -245,23 +247,41 @@ export default async function DashboardPage() {
           expected={ownerPayment?.summary.totalExpected ?? 0}
           unpaid={ownerPayment?.summary.totalUnpaid ?? 0}
           lowBalance={lowBalance}
+          messages={m}
         />
       ) : null}
       <div className={isOwner ? "hidden space-y-8 lg:block" : "space-y-8"}>
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-ink-700">{formatDateWithYear(new Date())}</p>
-        <h1 className="font-display text-3xl font-bold text-ink-900">오늘 할 일</h1>
+        <h1 className="font-display text-3xl font-bold text-ink-900">{m.dashboard.title}</h1>
         <p className="text-sm text-ink-700">
-          {session.name} {ROLE_LABEL[session.role]}으로 로그인했습니다.
+          {formatMessage(m.dashboard.loggedInAs, { name: session.name, role: m.roles[session.role] })}
         </p>
       </div>
 
       <div className={`grid gap-4 ${isGuardian ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-2 lg:grid-cols-4"}`}>
-        <Stat label={isGuardian ? "연결 아동" : "관리 중인 아동"} value={clientCount} />
-        <Stat label="오늘 일정" value={today.length} hint={`예정 ${scheduled}건`} tone="info" />
-        <Stat label="오늘 완료" value={done} hint={`진행률 ${progress}%`} />
+        <Stat
+          label={isGuardian ? m.dashboard.statLinkedChildren : m.dashboard.statManagedChildren}
+          value={clientCount}
+        />
+        <Stat
+          label={m.dashboard.statTodaySchedule}
+          value={today.length}
+          hint={formatMessage(m.dashboard.hintScheduled, { count: scheduled })}
+          tone="info"
+        />
+        <Stat
+          label={m.dashboard.statTodayDone}
+          value={done}
+          hint={formatMessage(m.dashboard.hintProgress, { progress })}
+        />
         {isGuardian ? null : (
-          <Stat label="미작성 일지" value={missing.length} hint="최근 2주" tone="warning" />
+          <Stat
+            label={m.dashboard.statMissingNotes}
+            value={missing.length}
+            hint={m.dashboard.hintRecentTwoWeeks}
+            tone="warning"
+          />
         )}
       </div>
 
@@ -269,39 +289,39 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="flex-row items-start justify-between gap-4">
             <div>
-              <CardTitle>오늘 일정</CardTitle>
+              <CardTitle>{m.dashboard.todayCard}</CardTitle>
               <CardDescription>
-                {isGuardian ? "아이의 오늘 회기입니다." : "회기가 끝나면 일지를 바로 써 주세요."}
+                {isGuardian ? m.dashboard.todayDescGuardian : m.dashboard.todayDescStaff}
               </CardDescription>
             </div>
             <Link
               href="/schedule"
               className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold text-sage-600 underline"
             >
-              이번 주
+              {m.dashboard.thisWeek}
             </Link>
           </CardHeader>
           <CardContent>
             <AppointmentList
               items={today}
               canWriteNotes={!isGuardian}
-              emptyMessage="오늘 예정된 회기가 없습니다."
+              emptyMessage={m.dashboard.noAppointments}
             />
           </CardContent>
         </Card>
 
         <div className="space-y-5">
           {isGuardian ? (
-            <ChildrenCard clients={clients} />
+            <ChildrenCard clients={clients} messages={m} />
           ) : (
             <Card>
               <CardHeader>
-                <CardTitle>미작성 일지</CardTitle>
-                <CardDescription>최근 2주 안에 아직 저장하지 않은 일지입니다.</CardDescription>
+                <CardTitle>{m.dashboard.missingCard}</CardTitle>
+                <CardDescription>{m.dashboard.missingDesc}</CardDescription>
               </CardHeader>
               <CardContent>
                 {missing.length === 0 ? (
-                  <p className="py-10 text-center text-base text-ink-700">밀린 일지가 없습니다.</p>
+                  <p className="py-10 text-center text-base text-ink-700">{m.dashboard.noMissing}</p>
                 ) : (
                   <ul className="divide-y divide-ivory-200">
                     {missing.map((item) => (
@@ -317,7 +337,8 @@ export default async function DashboardPage() {
                             <NoteStatusBadge status={item.noteStatus} />
                           ) : (
                             <Badge variant="warning">
-                              <span aria-hidden>!</span>미작성
+                              <span aria-hidden>!</span>
+                              {m.dashboard.missingBadge}
                             </Badge>
                           )}
                         </div>
