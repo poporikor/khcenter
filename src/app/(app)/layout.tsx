@@ -7,7 +7,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireSession } from "@/lib/auth";
-import { APP_NAME, APP_NAME_EN } from "@/lib/app";
+import { APP_NAME } from "@/lib/app";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 
@@ -42,14 +42,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                 unoptimized
                 className="h-10 w-auto sm:h-12"
               />
-              <span className="hidden min-w-0 sm:block">
-                <span className="block font-display text-sm leading-tight font-bold text-ink-900 sm:text-base">
-                  {APP_NAME}
-                </span>
-                <span className="block text-[9px] font-semibold tracking-[0.12em] text-ink-700 uppercase sm:text-[10px]">
-                  {APP_NAME_EN}
-                </span>
-              </span>
+              <Image
+                src="/brand/wordmark-horizontal-light.png"
+                alt={APP_NAME}
+                width={2060}
+                height={715}
+                unoptimized
+                className="hidden h-8 w-auto sm:block"
+              />
             </Link>
             <div className="hidden lg:block">
               <AppNav role={session.role} nav={m.nav} />
