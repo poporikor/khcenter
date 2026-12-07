@@ -12,5 +12,5 @@ export const ADMIN_URL =
 export const APP_URL =
   process.env.DATABASE_URL ??
   "postgres://khcenter_app:khcenter_app@localhost:5432/khcenter_mvp";
-export const APP_ROLE = "khcenter_app";
-export const APP_DB = "khcenter_mvp";
+export const APP_ROLE = process.env.APP_ROLE ?? "khcenter_app";
+export const APP_DB = process.env.APP_DB ?? "khcenter_mvp";
