@@ -5,22 +5,22 @@ import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 import { withSession } from "@/lib/db";
-import { formatMessage, getMessages } from "@/lib/i18n";
+import { formatMessage } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
+import type { Messages } from "@/lib/i18n";
 import type { ServiceGrade } from "@/lib/service-profile-rules";
 import { validateDeduction, validateVoucherAccountInput } from "@/lib/voucher-rules";
 import { isUuid, type FormState } from "@/lib/validation";
 
-const m = getMessages("ko");
-const VOUCHER_ERRORS = m.validation.voucher as Record<string, string>;
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
-function localizedErrors(errors: Record<string, string>) {
+function localizedErrors(errors: Record<string, string>, dictionary: Record<string, string>) {
   return Object.fromEntries(
-    Object.entries(errors).map(([field, key]) => [field, VOUCHER_ERRORS[key] ?? key]),
+    Object.entries(errors).map(([field, key]) => [field, dictionary[key] ?? key]),
   );
 }
 
-function voucherErrorMessage(error: unknown) {
+function voucherErrorMessage(m: Messages, error: unknown) {
   const code = (error as { code?: string }).code;
   if (code === "23505") return m.actions.voucherDuplicate;
   if (code === "23514") return m.actions.voucherInvalid;
@@ -34,6 +34,8 @@ export async function createVoucherAccount(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
+  const voucherErrors = m.validation.voucher as Record<string, string>;
   if (!isUuid(clientId)) return { errors: { form: m.actions.clientNotFound } };
 
   const input = {
@@ -47,7 +49,7 @@ export async function createVoucherAccount(
   const registrationId = text(formData, "registration_id");
   const errors = validateVoucherAccountInput(input);
   if (!isUuid(registrationId)) errors.form = m.actions.serviceNotFound;
-  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors) };
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, voucherErrors) };
 
   try {
     await withSession(session, async (db) => {
@@ -121,7 +123,7 @@ export async function createVoucherAccount(
       });
     });
   } catch (error) {
-    return { errors: { form: voucherErrorMessage(error) } };
+    return { errors: { form: voucherErrorMessage(m, error) } };
   }
 
   revalidatePath(`/clients/${clientId}`);
@@ -137,6 +139,8 @@ export async function deductVoucher(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
+  const voucherErrors = m.validation.voucher as Record<string, string>;
   if (!isUuid(clientId) || !isUuid(accountId)) {
     return { errors: { form: m.actions.accountNotFound } };
   }
@@ -191,8 +195,8 @@ export async function deductVoucher(
     });
   } catch (error) {
     const message = (error as Error).message;
-    if (VOUCHER_ERRORS[message]) return { errors: { amount: VOUCHER_ERRORS[message] } };
-    return { errors: { form: voucherErrorMessage(error) } };
+    if (voucherErrors[message]) return { errors: { amount: voucherErrors[message] } };
+    return { errors: { form: voucherErrorMessage(m, error) } };
   }
 
   revalidatePath(`/clients/${clientId}`);

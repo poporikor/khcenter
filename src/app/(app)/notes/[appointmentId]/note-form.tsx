@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { FieldError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { getMessages } from "@/lib/i18n";
 import { NOTE_TEXT_FIELDS, type NoteContent } from "@/lib/notes";
 import type { ServiceArea } from "@/lib/services";
 import type { FormState } from "@/lib/validation";
@@ -22,6 +24,9 @@ export function NoteForm({
   content: NoteContent;
   areas: ServiceArea[];
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
+  const f = m.noteForm;
   const [state, formAction, pending] = useActionState(action, {});
   const [domain, setDomain] = useState(content.domain);
   const errors = state.errors ?? {};
@@ -39,14 +44,14 @@ export function NoteForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="domain">영역</Label>
+          <Label htmlFor="domain">{f.domain}</Label>
           <Select
             id="domain"
             name="domain"
             value={domain}
             onChange={(event) => setDomain(event.target.value)}
           >
-            <option value="">선택 안 함</option>
+            <option value="">{f.areaNone}</option>
             {areas.map((area) => (
               <option key={area.code} value={area.code}>
                 {area.label}
@@ -56,14 +61,14 @@ export function NoteForm({
           <FieldError message={errors.domain} />
           {domain === "other" ? (
             <div className="space-y-2 pt-2">
-              <Label htmlFor="domain_memo">기타 영역 메모</Label>
+              <Label htmlFor="domain_memo">{f.otherMemo}</Label>
               <Input
                 id="domain_memo"
                 name="domain_memo"
                 defaultValue={content.domain_memo}
                 maxLength={120}
                 required
-                placeholder="예: 표현언어, 학습지원"
+                placeholder={f.otherPlaceholder}
               />
               <FieldError message={errors.domainMemo} />
             </div>
@@ -74,22 +79,20 @@ export function NoteForm({
       <div className="grid gap-5 sm:grid-cols-2">
         {NOTE_TEXT_FIELDS.map((field) => (
           <div key={field.key} className="space-y-2">
-            <Label htmlFor={field.key}>{field.label}</Label>
+            <Label htmlFor={field.key}>{m.noteFields[field.key].label}</Label>
             <textarea
               id={field.key}
               name={field.key}
               rows={field.rows}
               defaultValue={content[field.key]}
-              placeholder={field.placeholder}
+              placeholder={m.noteFields[field.key].placeholder}
               className={TEXTAREA_CLASS}
             />
           </div>
         ))}
       </div>
 
-      <p className="text-sm text-ink-700">
-        저장하면 승인으로 기록되고, 미작성 목록에서 빠집니다.
-      </p>
+      <p className="text-sm text-ink-700">{f.hint}</p>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
           type="submit"
@@ -98,11 +101,11 @@ export function NoteForm({
           disabled={pending}
           className="w-full sm:w-auto"
         >
-          {pending ? "저장 중…" : "저장"}
+          {pending ? m.common.saving : f.save}
         </Button>
         <details className="w-full sm:w-auto">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-sage-700 underline underline-offset-4">
-            다른 상태로 저장
+            {f.otherStatus}
           </summary>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <Button
@@ -113,7 +116,7 @@ export function NoteForm({
               disabled={pending}
               className="w-full sm:w-auto"
             >
-              검토로 저장
+              {f.saveReview}
             </Button>
             <Button
               type="submit"
@@ -123,7 +126,7 @@ export function NoteForm({
               disabled={pending}
               className="w-full sm:w-auto"
             >
-              초안으로 저장
+              {f.saveDraft}
             </Button>
           </div>
         </details>

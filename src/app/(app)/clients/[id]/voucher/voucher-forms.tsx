@@ -7,11 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { formatWon } from "@/lib/billing-rules";
+import { useLanguage } from "@/components/language-provider";
 import { formatMessage, getMessages } from "@/lib/i18n";
 import type { VoucherCandidate } from "@/lib/voucher";
 import type { FormState } from "@/lib/validation";
 
-const m = getMessages("ko");
 
 export function VoucherAccountForm({
   action,
@@ -24,6 +24,8 @@ export function VoucherAccountForm({
   yearStart: string;
   yearEnd: string;
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
   const f = m.voucherForm;
@@ -144,6 +146,8 @@ export function DeductForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   accountId: string;
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
   const f = m.voucherForm;

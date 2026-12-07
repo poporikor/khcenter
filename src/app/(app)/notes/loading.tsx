@@ -1,4 +1,7 @@
-export default function NotesLoading() {
+import { getRequestMessages } from "@/lib/i18n/server";
+
+export default async function NotesLoading() {
+  const { messages } = await getRequestMessages();
   return (
     <div className="space-y-6" aria-busy="true" aria-live="polite">
       <div className="space-y-2">
@@ -9,7 +12,7 @@ export default function NotesLoading() {
         <div className="h-96 animate-pulse rounded-xl border border-ivory-300 bg-white" />
         <div className="h-96 animate-pulse rounded-xl border border-ivory-300 bg-white" />
       </div>
-      <span className="sr-only">회기 일지를 불러오는 중입니다.</span>
+      <span className="sr-only">{messages.loading.notes}</span>
     </div>
   );
 }

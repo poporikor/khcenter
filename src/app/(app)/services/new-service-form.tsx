@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { useLanguage } from "@/components/language-provider";
 import { getMessages } from "@/lib/i18n";
 import { SERVICE_BADGE_KEYS, SERVICE_CATEGORIES } from "@/lib/service-profile-rules";
 import type { ServiceProfile } from "@/lib/service-profiles";
 import type { FormState } from "@/lib/validation";
 
-const m = getMessages("ko");
 
 export function NewServiceForm({
   action,
@@ -21,6 +21,8 @@ export function NewServiceForm({
   profiles: ServiceProfile[];
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const errors = state.errors ?? {};
   const f = m.newService;
 

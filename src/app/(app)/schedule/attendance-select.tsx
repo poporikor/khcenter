@@ -2,7 +2,9 @@
 
 import { useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { recordAttendance } from "@/app/(app)/schedule/actions";
+import { useLanguage } from "@/components/language-provider";
 import { Select } from "@/components/ui/select";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import { SCHEDULE_STATUS_OPTIONS } from "@/lib/schedule";
 
 export function AttendanceSelect({
@@ -15,6 +17,9 @@ export function AttendanceSelect({
   subject: string;
 }) {
   const selectId = useId();
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
+  const a = m.attendance;
   // Falls back to the server value when the transition ends, so a failed save reverts by itself.
   const [shown, setShown] = useOptimistic(status);
   const [pending, startTransition] = useTransition();
@@ -34,7 +39,7 @@ export function AttendanceSelect({
       try {
         setResult(await recordAttendance(appointmentId, next));
       } catch {
-        setResult({ ok: false, error: "연결을 확인해 주세요." });
+        setResult({ ok: false, error: a.connection });
       }
     });
   }
@@ -46,7 +51,7 @@ export function AttendanceSelect({
   return (
     <div className="flex flex-wrap items-center gap-2" data-attendance-state={state}>
       <label className="text-base text-ink-900" htmlFor={selectId}>
-        출결<span className="sr-only"> ({subject})</span>
+        {a.label}<span className="sr-only"> ({subject})</span>
       </label>
       <Select
         id={selectId}
@@ -79,7 +84,7 @@ export function AttendanceSelect({
       >
         {SCHEDULE_STATUS_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>
-            {option.label}
+            {m.status.appointment[option.value]}
           </option>
         ))}
       </Select>
@@ -89,10 +94,10 @@ export function AttendanceSelect({
           unsaved ? "text-ink-900" : state === "error" ? "text-danger-ink" : "text-success-ink"
         }`}
       >
-        {unsaved ? "아직 저장 전 · Enter를 누르면 저장" : null}
-        {!unsaved && state === "saving" ? "저장 중…" : null}
-        {!unsaved && state === "saved" ? "✓ 저장됨" : null}
-        {!unsaved && state === "error" ? `저장 실패: ${result?.error} 이전 값으로 되돌렸습니다.` : null}
+        {unsaved ? a.unsaved : null}
+        {!unsaved && state === "saving" ? a.saving : null}
+        {!unsaved && state === "saved" ? a.saved : null}
+        {!unsaved && state === "error" ? formatMessage(a.error, { error: result?.error ?? "" }) : null}
       </span>
     </div>
   );

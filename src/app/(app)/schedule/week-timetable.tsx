@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { useLanguage } from "@/components/language-provider";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type TimetableDay = { key: string; label: string; isToday: boolean };
@@ -32,6 +34,8 @@ export function WeekTimetable({
   days: TimetableDay[];
   entries: TimetableEntry[];
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const panel = useRef<HTMLElement>(null);
   const today = days.find((day) => day.isToday)?.key;
@@ -47,11 +51,11 @@ export function WeekTimetable({
     <div className="space-y-4">
       <div className="overflow-hidden rounded-xl border border-ivory-300 bg-white shadow-soft">
         <table className="w-full table-fixed border-collapse">
-          <caption className="sr-only">주간 시간표. 회기를 선택하면 아래에 상세가 열립니다.</caption>
+          <caption className="sr-only">{m.schedule.timetableCaption}</caption>
           <thead>
             <tr className="border-b border-ivory-300 bg-sage-50">
               <th scope="col" className="w-16">
-                <span className="sr-only">시각</span>
+                <span className="sr-only">{m.schedule.timeColumn}</span>
               </th>
               {days.map((day) => {
                 const count = entries.filter((entry) => entry.day === day.key).length;
@@ -65,9 +69,9 @@ export function WeekTimetable({
                     )}
                   >
                     {day.label} <span className="tabular-nums">{Number(day.key.slice(8, 10))}</span>
-                    {day.isToday ? <span className="sr-only"> 오늘</span> : null}
+                    {day.isToday ? <span className="sr-only"> {m.schedule.todayAria}</span> : null}
                     <span className="block text-sm font-normal tabular-nums text-ink-700">
-                      {count > 0 ? `${count}회기` : "—"}
+                      {count > 0 ? formatMessage(m.schedule.sessionCount, { count }) : "—"}
                     </span>
                   </th>
                 );
@@ -81,7 +85,7 @@ export function WeekTimetable({
                   scope="row"
                   className="px-2 py-2 text-right align-top text-base font-medium tabular-nums text-ink-700"
                 >
-                  {hour}시
+                  {hour}:00
                 </th>
                 {days.map((day) => (
                   <td
@@ -130,11 +134,11 @@ export function WeekTimetable({
         <section
           ref={panel}
           data-schedule-detail
-          aria-label="선택한 회기"
+          aria-label={m.schedule.selectedSession}
           className="rounded-xl border border-sage-300 bg-sage-25 p-4"
         >
           <h2 aria-live="polite" className="mb-3 text-lg font-semibold text-ink-900">
-            {selected.dateLabel} · {selected.clientName} 회기
+            {formatMessage(m.schedule.sessionTitle, { date: selected.dateLabel, name: selected.clientName })}
           </h2>
           <ul key={selected.id}>{selected.detail}</ul>
         </section>

@@ -1,4 +1,7 @@
-export default function ClientsLoading() {
+import { getRequestMessages } from "@/lib/i18n/server";
+
+export default async function ClientsLoading() {
+  const { messages } = await getRequestMessages();
   return (
     <div className="space-y-8" aria-busy="true" aria-live="polite">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -16,7 +19,7 @@ export default function ClientsLoading() {
           ))}
         </div>
       </div>
-      <span className="sr-only">아동 목록을 불러오는 중입니다.</span>
+      <span className="sr-only">{messages.loading.clients}</span>
     </div>
   );
 }

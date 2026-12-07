@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppointmentForm } from "../../appointment-form";
@@ -10,10 +11,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requireManager } from "@/lib/auth";
 import { getAppointmentById, getSeriesScopeCounts, listRoomOptions, listStaff } from "@/lib/data";
 import { formatTime, kstDateKey } from "@/lib/format";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { kstTimeKey } from "@/lib/schedule";
 import { isUuid } from "@/lib/validation";
 
-export const metadata = { title: "일정 수정" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.schedule.editMeta };
+}
 
 export default async function EditSchedulePage({
   params,
@@ -23,6 +28,7 @@ export default async function EditSchedulePage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const { id } = await params;
   const { saved } = await searchParams;
   if (!isUuid(id)) notFound();
@@ -49,30 +55,29 @@ export default async function EditSchedulePage({
           href={`/schedule?view=week&date=${kstDateKey(appointment.startAt)}`}
           className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
         >
-          일정으로 돌아가기
+          {m.schedule.backToSchedule}
         </Link>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">일정 수정</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{m.schedule.editTitle}</h1>
         <p className="mt-1 flex flex-wrap items-center gap-2 text-base text-ink-700">
           {appointment.clientName} · {kstDateKey(appointment.startAt)} {formatTime(appointment.startAt)}
           <AppointmentStatusBadge status={appointment.status} />
           {appointment.kind === "makeup" ? (
             <Badge variant="info">
-              <span aria-hidden>↻</span>보강
+              <span aria-hidden>↻</span>
+              {m.schedule.makeupBadge}
             </Badge>
           ) : null}
-          {appointment.seriesId ? <Badge variant="neutral">주 반복</Badge> : null}
+          {appointment.seriesId ? <Badge variant="neutral">{m.schedule.weeklyBadge}</Badge> : null}
           {appointment.noteStatus ? <NoteStatusBadge status={appointment.noteStatus} /> : null}
         </p>
       </div>
 
-      {saved === "1" ? <StatusMessage tone="success">일정을 저장했습니다.</StatusMessage> : null}
+      {saved === "1" ? <StatusMessage tone="success">{m.schedule.savedUpdated}</StatusMessage> : null}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">회기 정보</CardTitle>
-          <CardDescription className="text-base">
-            시간·치료사·치료실을 바꾸면 저장 전에 겹침을 확인합니다.
-          </CardDescription>
+          <CardTitle className="text-lg">{m.schedule.sessionInfo}</CardTitle>
+          <CardDescription className="text-base">{m.schedule.editDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <AppointmentForm
@@ -97,29 +102,21 @@ export default async function EditSchedulePage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">일정 취소</CardTitle>
-          <CardDescription className="text-base">
-            취소한 회기는 출결 기록은 남지만 시간표 자리는 비워집니다. 보강은 취소·결석 회기에서 만들 수 있습니다.
-          </CardDescription>
+          <CardTitle className="text-lg">{m.schedule.cancelTitle}</CardTitle>
+          <CardDescription className="text-base">{m.schedule.cancelDesc}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
           <form id="cancel-one" action={cancelAppointment.bind(null, appointment.id)}>
             <input type="hidden" name="scope" value="one" />
-            <ConfirmSubmit
-              variant="destructive"
-              message="이 회기를 취소할까요? 취소한 회기는 보강 일정을 만들 수 있습니다."
-            >
-              이 회기 취소
+            <ConfirmSubmit variant="destructive" message={m.schedule.cancelOneConfirm}>
+              {m.schedule.cancelOne}
             </ConfirmSubmit>
           </form>
           {appointment.seriesId ? (
             <form id="cancel-future" action={cancelAppointment.bind(null, appointment.id)}>
               <input type="hidden" name="scope" value="future" />
-              <ConfirmSubmit
-                variant="outline"
-                message="이 회기부터 예정된 반복 회기를 모두 취소할까요? 이미 완료·결석 처리된 회기는 그대로 남습니다."
-              >
-                이 회기부터 전체 취소
+              <ConfirmSubmit variant="outline" message={m.schedule.cancelFutureConfirm}>
+                {m.schedule.cancelFuture}
               </ConfirmSubmit>
             </form>
           ) : null}
@@ -128,14 +125,14 @@ export default async function EditSchedulePage({
               href={`/schedule/makeup?from=${appointment.id}`}
               className="inline-flex min-h-12 items-center rounded-full bg-sage-100 px-6 text-base font-medium text-sage-700 hover:bg-sage-200"
             >
-              보강 일정 만들기
+              {m.schedule.makeupLink}
             </Link>
           ) : null}
           <Link
             href={`/notes/${appointment.id}`}
             className="inline-flex min-h-12 items-center rounded-full border border-line bg-white px-6 text-base font-medium text-sage-700 hover:bg-sage-50"
           >
-            {appointment.noteId ? "일지 보기" : "일지 작성"}
+            {appointment.noteId ? m.schedule.viewNote : m.schedule.writeNote}
           </Link>
         </CardContent>
       </Card>

@@ -141,6 +141,393 @@ export type Messages = {
     times: string;
     limitNone: string;
     notSet: string;
+    save: string;
+    saving: string;
+    previous: string;
+    next: string;
+    today: string;
+    name: string;
+    email: string;
+    phone: string;
+    relation: string;
+    noItems: string;
+    edit: string;
+  };
+  status: {
+    appointment: Record<"scheduled" | "done" | "no_show" | "canceled", string>;
+    note: Record<"draft" | "review" | "approved", string>;
+    client: Record<"prospect" | "active" | "closed", string>;
+    service: Record<"active" | "pending" | "rejected" | "ended", string>;
+    exception: Record<"pending" | "approved" | "rejected", string>;
+  };
+  weekdays: Record<"sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat", string>;
+  genders: Record<"none" | "female" | "male" | "other", string>;
+  ageGroups: Record<"child" | "adult", string>;
+  relations: Record<"mother" | "father" | "legal_rep" | "grandparent" | "self" | "other", string>;
+  clients: {
+    metaTitle: string;
+    title: string;
+    introStaff: string;
+    introGuardian: string;
+    total: string;
+    add: string;
+    listTitle: string;
+    listDesc: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    search: string;
+    showAll: string;
+    emptySearchTitle: string;
+    emptyNoneTitle: string;
+    emptySearchDesc: string;
+    emptyNoneDesc: string;
+    colName: string;
+    colBirth: string;
+    colTherapist: string;
+    colGuardian: string;
+    colStatus: string;
+    ageLabel: string;
+    unassigned: string;
+    unlinked: string;
+    guardianNames: string;
+    guardianCount: string;
+    pageOf: string;
+  };
+  clientDetail: {
+    metaTitle: string;
+    back: string;
+    edit: string;
+    voucher: string;
+    consent: string;
+    basicInfo: string;
+    therapist: string;
+    birthDate: string;
+    gender: string;
+    referral: string;
+    memo: string;
+    none: string;
+    notRecorded: string;
+    guardiansTitle: string;
+    guardiansDesc: string;
+    noGuardians: string;
+    linkGuardian: string;
+    guardianEdit: string;
+    payer: string;
+    signer: string;
+    notifier: string;
+    legalRep: string;
+    noContact: string;
+    reportView: string;
+    reportAllowed: string;
+    reportDenied: string;
+    appointmentsTitle: string;
+    appointmentsDesc: string;
+    notesTitle: string;
+    notesDesc: string;
+    noNotes: string;
+    viewNote: string;
+  };
+  clientForm: {
+    intro: string;
+    name: string;
+    birthDate: string;
+    therapist: string;
+    status: string;
+    extra: string;
+    gender: string;
+    ageGroup: string;
+    referral: string;
+    referralPlaceholder: string;
+    memo: string;
+    saveUpdate: string;
+    create: string;
+    newMeta: string;
+    newTitle: string;
+    newIntro: string;
+    basicInfo: string;
+    newDesc: string;
+    editMeta: string;
+    editBack: string;
+    editTitle: string;
+    editIntro: string;
+    editBasicDesc: string;
+    saved: string;
+    savedService: string;
+    savedServicePending: string;
+    savedServiceApproved: string;
+    savedServiceRejected: string;
+    guardianSectionTitle: string;
+    guardianSectionMeta: string;
+    guardianSectionDesc: string;
+    noGuardians: string;
+    noGuardiansRegistered: string;
+    newGuardian: string;
+  };
+  guardianLink: {
+    guardian: string;
+    choose: string;
+    relation: string;
+    extra: string;
+    extraHelp: string;
+    legalRep: string;
+    payer: string;
+    notifier: string;
+    signer: string;
+    reportView: string;
+    linking: string;
+    link: string;
+    editPermissions: string;
+    saveLink: string;
+    guardianRelationAria: string;
+  };
+  serviceReg: {
+    title: string;
+    intro: string;
+    none: string;
+    perSession: string;
+    reason: string;
+    evidence: string;
+    requested: string;
+    decided: string;
+    approve: string;
+    reject: string;
+    waiting: string;
+    add: string;
+    formEmpty: string;
+    service: string;
+    chooseService: string;
+    area: string;
+    areaNone: string;
+    otherMemo: string;
+    otherPlaceholder: string;
+    start: string;
+    exceptionSummary: string;
+    exceptionHelp: string;
+    reasonLabel: string;
+    reasonPlaceholder: string;
+    evidenceLabel: string;
+    evidencePlaceholder: string;
+    submit: string;
+    submitting: string;
+  };
+  guardianAdmin: {
+    metaNew: string;
+    metaEdit: string;
+    backToClientEdit: string;
+    backToList: string;
+    newTitle: string;
+    newIntro: string;
+    infoTitle: string;
+    newInfoDesc: string;
+    editInfoDesc: string;
+    editTitle: string;
+    editIntro: string;
+    saved: string;
+    create: string;
+    saveUpdate: string;
+  };
+  schedule: {
+    metaTitle: string;
+    title: string;
+    intro: string;
+    add: string;
+    week: string;
+    month: string;
+    savedCreated: string;
+    savedSeries: string;
+    savedUpdated: string;
+    savedCanceled: string;
+    savedMakeup: string;
+    errorNotFound: string;
+    errorCancel: string;
+    errorGeneric: string;
+    emptyTitle: string;
+    emptyDescManage: string;
+    emptyDescView: string;
+    todayBadge: string;
+    sessionCount: string;
+    weekSummaryAria: string;
+    dayAria: string;
+    more: string;
+    monthEmptyTitle: string;
+    dayCountAria: string;
+    timetableCaption: string;
+    timeColumn: string;
+    todayAria: string;
+    sessionTitle: string;
+    selectedSession: string;
+    backToSchedule: string;
+    newMeta: string;
+    newTitle: string;
+    newIntro: string;
+    sessionInfo: string;
+    newDesc: string;
+    editMeta: string;
+    editTitle: string;
+    editDesc: string;
+    makeupBadge: string;
+    weeklyBadge: string;
+    cancelTitle: string;
+    cancelDesc: string;
+    cancelOne: string;
+    cancelOneConfirm: string;
+    cancelFuture: string;
+    cancelFutureConfirm: string;
+    makeupLink: string;
+    viewNote: string;
+    writeNote: string;
+    makeupMeta: string;
+    makeupTitle: string;
+    makeupEligibleIntro: string;
+    originalSession: string;
+    makeupInfo: string;
+    makeupDesc: string;
+  };
+  appointmentForm: {
+    client: string;
+    chooseClient: string;
+    therapist: string;
+    chooseTherapist: string;
+    room: string;
+    roomPlaceholder: string;
+    date: string;
+    startTime: string;
+    duration: string;
+    durationHelp: string;
+    repeat: string;
+    single: string;
+    weekly: string;
+    repeatWeekday: string;
+    repeatUntil: string;
+    scope: string;
+    scopeOne: string;
+    scopeOneHelp: string;
+    scopeFuture: string;
+    scopeFutureHelp: string;
+    scopeFutureCount: string;
+    saveMakeup: string;
+    save: string;
+  };
+  attendance: {
+    label: string;
+    unsaved: string;
+    saving: string;
+    saved: string;
+    error: string;
+    connection: string;
+  };
+  noteDetail: {
+    metaTitle: string;
+    backHome: string;
+    title: string;
+    missing: string;
+    saved: string;
+    printLink: string;
+    audioTitle: string;
+    audioDesc: string;
+    audioUploaded: string;
+    audioRecorded: string;
+    audioSeconds: string;
+    audioKeepUntil: string;
+    audioPlay: string;
+    writeTitle: string;
+    writeDesc: string;
+    versionNow: string;
+    historyTitle: string;
+    historyDesc: string;
+    noHistory: string;
+    fieldArea: string;
+  };
+  noteForm: {
+    domain: string;
+    areaNone: string;
+    otherMemo: string;
+    otherPlaceholder: string;
+    hint: string;
+    save: string;
+    otherStatus: string;
+    saveReview: string;
+    saveDraft: string;
+  };
+  noteFields: Record<
+    "goal" | "activity" | "child_response" | "evaluation" | "next_plan",
+    { label: string; placeholder: string }
+  >;
+  voice: {
+    modelBrowser: string;
+    modelMock: string;
+    modelManual: string;
+    fallback: string;
+    keepFailed: string;
+    converting: string;
+    converted: string;
+    keptBoth: string;
+    keptFailed: string;
+    convertFailed: string;
+    fileKept: string;
+    fileFailed: string;
+    noRecorder: string;
+    noMic: string;
+    recording: string;
+    validationProblem: string;
+    keptText: string;
+    keepTextFailed: string;
+    pasted: string;
+    title: string;
+    draftTag: string;
+    introBefore: string;
+    introStrong: string;
+    introAfter: string;
+    privacy: string;
+    stop: string;
+    timerAria: string;
+    start: string;
+    upload: string;
+    uploadAria: string;
+    memoLabel: string;
+    memoPlaceholder: string;
+    keepText: string;
+    targetLabel: string;
+    paste: string;
+    historyTitle: string;
+    fileKeptTag: string;
+    loadText: string;
+  };
+  notePrint: {
+    metaTitle: string;
+    back: string;
+    notApproved: string;
+    title: string;
+    child: string;
+    datetime: string;
+    therapist: string;
+    approval: string;
+    signatureTherapist: string;
+    signatureOwner: string;
+    signSuffix: string;
+    printButton: string;
+  };
+  errors: {
+    problem: string;
+    appTitle: string;
+    appDesc: string;
+    retry: string;
+    goHome: string;
+    code: string;
+    scheduleTitle: string;
+    notesTitle: string;
+    notesDesc: string;
+  };
+  notFound: {
+    title: string;
+    desc: string;
+    dashboard: string;
+  };
+  loading: {
+    app: string;
+    clients: string;
+    schedule: string;
+    notes: string;
   };
   services: {
     metaTitle: string;
@@ -536,6 +923,413 @@ export const ko: Messages = {
     times: "{count}회",
     limitNone: "제한 없음",
     notSet: "미정",
+    save: "저장",
+    saving: "저장 중…",
+    previous: "이전",
+    next: "다음",
+    today: "오늘",
+    name: "이름",
+    email: "이메일",
+    phone: "연락처",
+    relation: "관계",
+    noItems: "표시할 일정이 없습니다.",
+    edit: "수정",
+  },
+  status: {
+    appointment: { scheduled: "예정", done: "완료", no_show: "결석", canceled: "취소" },
+    note: { draft: "초안", review: "검토", approved: "승인" },
+    client: { prospect: "상담 전", active: "이용 중", closed: "종결" },
+    service: { active: "이용 중", pending: "승인 대기", rejected: "거절됨", ended: "종료" },
+    exception: { pending: "예외 승인 대기", approved: "예외 승인", rejected: "예외 거절" },
+  },
+  weekdays: { sun: "일", mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토" },
+  genders: { none: "선택 안 함", female: "여", male: "남", other: "기타" },
+  ageGroups: { child: "아동", adult: "성인" },
+  relations: {
+    mother: "모",
+    father: "부",
+    legal_rep: "법정대리인",
+    grandparent: "조부모",
+    self: "본인",
+    other: "기타",
+  },
+  clients: {
+    metaTitle: "아동",
+    title: "아동",
+    introStaff: "아동 기록을 찾고, 담당 치료사와 보호자를 확인합니다.",
+    introGuardian: "내 아이로 연결된 아동만 보입니다.",
+    total: "총 {count}명",
+    add: "아동 등록",
+    listTitle: "아동 명단",
+    listDesc: "이름을 누르면 보호자와 최근 일지를 볼 수 있습니다.",
+    searchPlaceholder: "아동 이름, 보호자 이름·연락처",
+    searchAria: "아동 검색",
+    search: "검색",
+    showAll: "전체 보기",
+    emptySearchTitle: "검색 결과가 없습니다.",
+    emptyNoneTitle: "아직 등록된 아동이 없습니다.",
+    emptySearchDesc: "다른 이름이나 연락처로 찾아보세요.",
+    emptyNoneDesc: "아동을 등록하면 일정과 일지를 이어서 관리할 수 있습니다.",
+    colName: "이름",
+    colBirth: "생년월일",
+    colTherapist: "담당 치료사",
+    colGuardian: "보호자",
+    colStatus: "상태",
+    ageLabel: "만 {age}세",
+    unassigned: "미배정",
+    unlinked: "미연결",
+    guardianNames: "보호자 {names}",
+    guardianCount: "{count}명",
+    pageOf: "페이지 {page} / {total}",
+  },
+  clientDetail: {
+    metaTitle: "아동 상세",
+    back: "아동 목록",
+    edit: "수정",
+    voucher: "바우처 잔여",
+    consent: "동의서",
+    basicInfo: "기본 정보",
+    therapist: "담당 치료사",
+    birthDate: "생년월일",
+    gender: "성별",
+    referral: "유입 경로",
+    memo: "메모",
+    none: "없음",
+    notRecorded: "미기재",
+    guardiansTitle: "보호자 연결",
+    guardiansDesc: "아이와 연결된 보호자와 권한입니다.",
+    noGuardians: "연결된 보호자가 없습니다.",
+    linkGuardian: "보호자 연결하기",
+    guardianEdit: "보호자 수정",
+    payer: "결제",
+    signer: "서명",
+    notifier: "알림",
+    legalRep: "법정대리인",
+    noContact: "연락처 없음",
+    reportView: "리포트 열람",
+    reportAllowed: "가능",
+    reportDenied: "제한",
+    appointmentsTitle: "최근 일정",
+    appointmentsDesc: "최근 20건입니다.",
+    notesTitle: "회기 일지",
+    notesDesc: "저장할 때마다 이전 내용이 남습니다.",
+    noNotes: "작성된 일지가 없습니다.",
+    viewNote: "일지 보기",
+  },
+  clientForm: {
+    intro: "이름과 생년월일은 꼭 필요합니다. 나머지는 나중에 채워도 됩니다.",
+    name: "이름",
+    birthDate: "생년월일",
+    therapist: "담당 치료사",
+    status: "상태",
+    extra: "추가 정보 (선택)",
+    gender: "성별",
+    ageGroup: "아동/성인",
+    referral: "유입 경로",
+    referralPlaceholder: "예: 지역아동센터, 보호자 소개",
+    memo: "메모",
+    saveUpdate: "아동 정보 저장",
+    create: "아동 등록",
+    newMeta: "아동 등록",
+    newTitle: "아동 등록",
+    newIntro: "이름과 생년월일을 등록한 뒤 담당 치료사와 보호자를 연결할 수 있습니다.",
+    basicInfo: "기본 정보",
+    newDesc: "주민등록번호는 받지 않습니다.",
+    editMeta: "아동 수정",
+    editBack: "{name} 상세",
+    editTitle: "{name} 수정",
+    editIntro: "기본 정보와 사업·보호자 연결을 이 화면에서 관리합니다.",
+    editBasicDesc: "저장한 내용은 아동 목록과 상세에 바로 반영됩니다.",
+    saved: "저장했습니다.",
+    savedService: "사업을 등록했습니다.",
+    savedServicePending: "중복 예외 승인 요청을 등록했습니다. 원장 승인 후 이용할 수 있습니다.",
+    savedServiceApproved: "중복 예외를 승인했습니다.",
+    savedServiceRejected: "중복 예외를 거절했습니다.",
+    guardianSectionTitle: "보호자 연결",
+    guardianSectionMeta: "{count}명",
+    guardianSectionDesc:
+      "한 아이에 여러 보호자, 한 보호자에 여러 아이를 연결할 수 있습니다. 법정대리인과 수신·결제 역할을 보호자별로 지정합니다.",
+    noGuardians: "연결된 보호자가 없습니다.",
+    noGuardiansRegistered: "등록된 보호자가 없습니다. 먼저 보호자를 등록해 주세요.",
+    newGuardian: "새 보호자 등록",
+  },
+  guardianLink: {
+    guardian: "보호자",
+    choose: "보호자 선택",
+    relation: "관계",
+    extra: "추가 권한 (선택)",
+    extraHelp: "보통은 그대로 두어도 됩니다. 리포트 열람만 켜져 있습니다.",
+    legalRep: "법정대리인",
+    payer: "결제",
+    notifier: "알림",
+    signer: "서명",
+    reportView: "리포트 열람",
+    linking: "연결 중…",
+    link: "보호자 연결",
+    editPermissions: "권한 수정",
+    saveLink: "연결 저장",
+    guardianRelationAria: "보호자 관계",
+  },
+  serviceReg: {
+    title: "사업 등록",
+    intro:
+      "한 아동에 여러 사업을 등록할 수 있습니다. 정해진 중복 조합은 예외 사유·증빙을 입력하고 원장 승인을 받아야 합니다.",
+    none: "등록된 사업이 없습니다.",
+    perSession: "회당 정산 · {cycle} · 시작 {date}",
+    reason: "사유",
+    evidence: "증빙",
+    requested: "요청 {name}",
+    decided: "결정 {name}",
+    approve: "예외 승인",
+    reject: "거절",
+    waiting: "원장 승인을 기다리고 있습니다.",
+    add: "사업 추가",
+    formEmpty: "등록 가능한 사업이 없습니다. 승인 대기·이용 중인 사업은 아래 목록에서 확인해 주세요.",
+    service: "사업",
+    chooseService: "사업을 선택하세요",
+    area: "영역",
+    areaNone: "선택 안 함",
+    otherMemo: "기타 영역 메모",
+    otherPlaceholder: "예: 심리지원, 학습지원",
+    start: "시작일",
+    exceptionSummary: "중복 예외 요청 (중복 조합일 때만)",
+    exceptionHelp:
+      "사유와 증빙 설명을 모두 입력하면 원장 승인 대기로 등록됩니다. 실장은 승인할 수 없습니다.",
+    reasonLabel: "예외 사유",
+    reasonPlaceholder: "예: 보호자 요청으로 두 사업을 병행합니다.",
+    evidenceLabel: "증빙 설명",
+    evidencePlaceholder: "예: 보호자 상담 기록 2026-12-04, 기관 승인 메일",
+    submit: "사업 등록",
+    submitting: "등록 중…",
+  },
+  guardianAdmin: {
+    metaNew: "보호자 등록",
+    metaEdit: "보호자 수정",
+    backToClientEdit: "아동 수정으로 돌아가기",
+    backToList: "아동 목록",
+    newTitle: "보호자 등록",
+    newIntro: "보호자를 먼저 등록한 뒤 아동 수정 화면에서 연결과 역할을 정합니다.",
+    infoTitle: "보호자 정보",
+    newInfoDesc: "이름과 연락처만으로 등록합니다.",
+    editInfoDesc: "연결된 아동의 목록과 역할은 아동 상세에서 확인합니다.",
+    editTitle: "{name} 수정",
+    editIntro: "보호자 연락처와 관계를 수정합니다.",
+    saved: "저장했습니다.",
+    create: "보호자 등록",
+    saveUpdate: "보호자 정보 저장",
+  },
+  schedule: {
+    metaTitle: "일정",
+    title: "일정",
+    intro: "주 단위로 회기를 확인하고, 출결·보강·반복 일정을 관리합니다.",
+    add: "일정 등록",
+    week: "주",
+    month: "월",
+    savedCreated: "일정을 등록했습니다.",
+    savedSeries: "반복 일정을 등록했습니다.",
+    savedUpdated: "일정을 저장했습니다.",
+    savedCanceled: "일정을 취소했습니다.",
+    savedMakeup: "보강 일정을 등록했습니다.",
+    errorNotFound: "일정을 찾을 수 없습니다.",
+    errorCancel: "일정을 취소하지 못했습니다. 다시 시도해 주세요.",
+    errorGeneric: "요청을 처리하지 못했습니다.",
+    emptyTitle: "이번 주에는 예정된 회기가 없습니다.",
+    emptyDescManage: "다른 주로 이동하거나 새 일정을 등록해 보세요.",
+    emptyDescView: "다른 주로 이동해 보세요.",
+    todayBadge: "오늘",
+    sessionCount: "{count}회기",
+    weekSummaryAria: "이번 주 요약",
+    dayAria: "{label}요일 {day}일, {count}회기",
+    more: "+{count}개 더 보기",
+    monthEmptyTitle: "이 달에는 예정된 회기가 없습니다.",
+    dayCountAria: "회기 {count}건",
+    timetableCaption: "주간 시간표. 회기를 선택하면 아래에 상세가 열립니다.",
+    timeColumn: "시각",
+    todayAria: "오늘",
+    sessionTitle: "{date} · {name} 회기",
+    selectedSession: "선택한 회기",
+    backToSchedule: "일정으로 돌아가기",
+    newMeta: "일정 등록",
+    newTitle: "일정 등록",
+    newIntro:
+      "단발 회기 또는 매주 반복 회기를 등록합니다. 치료사·치료실 시간이 겹치면 저장되지 않습니다.",
+    sessionInfo: "회기 정보",
+    newDesc: "반복 등록은 같은 요일·시간으로 종료일까지 회기를 만듭니다.",
+    editMeta: "일정 수정",
+    editTitle: "일정 수정",
+    editDesc: "시간·치료사·치료실을 바꾸면 저장 전에 겹침을 확인합니다.",
+    makeupBadge: "보강",
+    weeklyBadge: "주 반복",
+    cancelTitle: "일정 취소",
+    cancelDesc:
+      "취소한 회기는 출결 기록은 남지만 시간표 자리는 비워집니다. 보강은 취소·결석 회기에서 만들 수 있습니다.",
+    cancelOne: "이 회기 취소",
+    cancelOneConfirm: "이 회기를 취소할까요? 취소한 회기는 보강 일정을 만들 수 있습니다.",
+    cancelFuture: "이 회기부터 전체 취소",
+    cancelFutureConfirm:
+      "이 회기부터 예정된 반복 회기를 모두 취소할까요? 이미 완료·결석 처리된 회기는 그대로 남습니다.",
+    makeupLink: "보강 일정 만들기",
+    viewNote: "일지 보기",
+    writeNote: "일지 작성",
+    makeupMeta: "보강 일정",
+    makeupTitle: "보강 일정",
+    makeupEligibleIntro: "결석하거나 취소된 회기만 보강 일정을 만들 수 있습니다.",
+    originalSession: "{name} · 원래 회기 {date} {time}",
+    makeupInfo: "보강 정보",
+    makeupDesc: "결석·취소 회기 한 건에는 보강 일정 한 건을 만들 수 있습니다.",
+  },
+  appointmentForm: {
+    client: "아동",
+    chooseClient: "아동을 선택하세요",
+    therapist: "담당 치료사",
+    chooseTherapist: "치료사를 선택하세요",
+    room: "치료실",
+    roomPlaceholder: "예: 1층 언어실 (선택)",
+    date: "날짜",
+    startTime: "시작 시각",
+    duration: "회기 길이(분)",
+    durationHelp: "보강은 원래 회기와 같은 길이로 잡힙니다.",
+    repeat: "반복",
+    single: "단발 회기",
+    weekly: "매주 반복",
+    repeatWeekday: "반복 요일",
+    repeatUntil: "반복 종료일",
+    scope: "수정 범위",
+    scopeOne: "이 회기만 (반복에서 분리)",
+    scopeOneHelp: "이 회기만 바꾸면 반복에서 분리됩니다.",
+    scopeFuture: "이 회기부터 전체",
+    scopeFutureHelp: "날짜는 그대로 두고 시작 시각·길이·치료사·치료실만 바뀝니다.",
+    scopeFutureCount:
+      " 예정 {changing}회가 바뀌고, 이미 완료·결석·취소된 {kept}회와 지난 회기는 그대로 둡니다.",
+    saveMakeup: "보강 일정 저장",
+    save: "일정 저장",
+  },
+  attendance: {
+    label: "출결",
+    unsaved: "아직 저장 전 · Enter를 누르면 저장",
+    saving: "저장 중…",
+    saved: "✓ 저장됨",
+    error: "저장 실패: {error} 이전 값으로 되돌렸습니다.",
+    connection: "연결을 확인해 주세요.",
+  },
+  noteDetail: {
+    metaTitle: "회기 일지",
+    backHome: "오늘 할 일",
+    title: "{name} 회기 일지",
+    missing: "미작성",
+    saved: "일지를 저장했습니다.",
+    printLink: "인쇄용 서식 보기",
+    audioTitle: "보관한 음성 파일",
+    audioDesc: "담당 치료사·원장·실장만 들을 수 있어요. 보관 기간이 지나면 지워집니다.",
+    audioUploaded: "올린 파일",
+    audioRecorded: "녹음",
+    audioSeconds: " · {seconds}초",
+    audioKeepUntil: " · {date}까지 보관",
+    audioPlay: "보관한 음성 파일 재생",
+    writeTitle: "일지 작성",
+    writeDesc: "영역을 고르고 내용을 채운 뒤 저장하세요. 저장할 때마다 이전 내용이 남습니다.",
+    versionNow: " 현재 v{version}",
+    historyTitle: "수정 이력",
+    historyDesc: "이전 내용은 읽기만 할 수 있습니다.",
+    noHistory: "아직 이전 버전이 없습니다.",
+    fieldArea: "영역",
+  },
+  noteForm: {
+    domain: "영역",
+    areaNone: "선택 안 함",
+    otherMemo: "기타 영역 메모",
+    otherPlaceholder: "예: 표현언어, 학습지원",
+    hint: "저장하면 승인으로 기록되고, 미작성 목록에서 빠집니다.",
+    save: "저장",
+    otherStatus: "다른 상태로 저장",
+    saveReview: "검토로 저장",
+    saveDraft: "초안으로 저장",
+  },
+  noteFields: {
+    goal: { label: "목표", placeholder: "이번 회기의 목표" },
+    activity: { label: "활동", placeholder: "진행한 활동과 자료" },
+    child_response: { label: "아동 반응", placeholder: "아동이 보인 반응과 수행" },
+    evaluation: { label: "평가", placeholder: "목표 대비 평가" },
+    next_plan: { label: "다음 계획", placeholder: "다음 회기 계획" },
+  },
+  voice: {
+    modelBrowser: "브라우저 음성 인식",
+    modelMock: "예시(더미) 변환",
+    modelManual: "직접 입력",
+    fallback: "아래 칸에 직접 입력해 주세요.",
+    keepFailed: "보관하지 못했습니다.",
+    converting: "텍스트로 옮기는 중입니다…",
+    converted: "{model}로 옮겼어요. {kept} 내용을 확인하고 고쳐 주세요.",
+    keptBoth: "원본 파일도 보관했어요.",
+    keptFailed: "파일 보관은 실패했어요.",
+    convertFailed: "텍스트로 옮기지 못했어요. {stored} {fallback}",
+    fileKept: "파일은 보관했어요.",
+    fileFailed: "파일 보관도 실패했어요.",
+    noRecorder: "이 브라우저는 녹음을 지원하지 않아요. 오디오 파일을 올리거나 {fallback}",
+    noMic: "마이크를 쓸 수 없어요(권한 거부 또는 마이크 없음). 오디오 파일을 올리거나 {fallback}",
+    recording: "녹음 중입니다. 최대 {seconds}초, 핵심 3가지만 말해 주세요.",
+    validationProblem: "{problem} {fallback}",
+    keptText: "원문 메모를 보관했어요.",
+    keepTextFailed: "원문을 보관하지 못했어요. 내용은 이 화면에 그대로 남아 있습니다.",
+    pasted: "{label} 칸 끝에 붙였어요. 필요한 만큼 나눠 옮기고 다듬은 뒤 저장해 주세요.",
+    title: "음성·메모로 시작하기",
+    draftTag: "(초안 · 확정 전)",
+    introBefore: "말하거나 적은 내용이 아래 칸에 ",
+    introStrong: "원문 그대로",
+    introAfter:
+      " 들어갑니다. AI가 쓴 글이 아니고 여섯 칸에 자동으로 나누지 않아요. 직접 옮겨 주세요.",
+    privacy:
+      "아동 음성은 민감정보입니다. 브라우저 음성 인식은 음성을 브라우저 제공업체 서버로 보낼 수 있어요. 시험 단계라 실제 아동 데이터에는 쓰지 마세요.",
+    stop: "녹음 끝내기",
+    timerAria: "녹음 시간 {time}",
+    start: "녹음 시작",
+    upload: "오디오 파일 올리기",
+    uploadAria: "오디오 파일 올리기 ({size}MB 이하)",
+    memoLabel: "원문 메모 (직접 입력도 됩니다)",
+    memoPlaceholder:
+      "예: 낱말 카드로 3어문 두 번 스스로 말함. 눈맞춤 좋아짐. 다음엔 '왜?' 질문 넣기.",
+    keepText: "원문 보관하기",
+    targetLabel: "원문을 옮길 칸",
+    paste: "선택한 칸 끝에 붙이기",
+    historyTitle: "보관한 원문",
+    fileKeptTag: " · 파일 보관",
+    loadText: "이 원문 불러오기",
+  },
+  notePrint: {
+    metaTitle: "회기 일지 서식",
+    back: "회기 일지로 돌아가기",
+    notApproved: "승인된 일지만 서식으로 출력할 수 있습니다. 먼저 일지를 승인해 주세요.",
+    title: "회기 일지",
+    child: "아동",
+    datetime: "일시",
+    therapist: "담당 치료사",
+    approval: "승인",
+    signatureTherapist: "담당 치료사",
+    signatureOwner: "원장",
+    signSuffix: "(서명)",
+    printButton: "인쇄 · PDF로 저장",
+  },
+  errors: {
+    problem: "문제가 발생했습니다",
+    appTitle: "화면을 불러오지 못했습니다",
+    appDesc: "잠시 후 다시 시도해 주세요. 같은 문제가 반복되면 센터 관리자에게 알려 주세요.",
+    retry: "다시 시도",
+    goHome: "오늘 할 일로",
+    code: "오류 코드: {digest}",
+    scheduleTitle: "일정을 불러오지 못했습니다",
+    notesTitle: "회기 일지를 불러오지 못했습니다",
+    notesDesc: "네트워크 상태를 확인한 뒤 다시 시도해 주세요. 저장하지 않은 내용은 남지 않습니다.",
+  },
+  notFound: {
+    title: "찾을 수 없는 화면입니다.",
+    desc: "주소가 바뀌었거나 열람 권한이 없을 수 있습니다.",
+    dashboard: "대시보드로",
+  },
+  loading: {
+    app: "화면을 불러오는 중입니다.",
+    clients: "아동 목록을 불러오는 중입니다.",
+    schedule: "일정을 불러오는 중입니다.",
+    notes: "회기 일지를 불러오는 중입니다.",
   },
   services: {
     metaTitle: "사업 프로필",

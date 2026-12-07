@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { FieldError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { getMessages } from "@/lib/i18n";
 import type { ServiceArea, ServiceType } from "@/lib/services";
 import type { FormState } from "@/lib/validation";
 
@@ -25,6 +27,9 @@ export function ServiceRegistrationForm({
   registeredServiceTypeIds: string[];
   today: string;
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
+  const t = m.serviceReg;
   const [state, formAction, pending] = useActionState(action, {});
   const [area, setArea] = useState("");
   const errors = state.errors ?? {};
@@ -34,7 +39,7 @@ export function ServiceRegistrationForm({
   if (available.length === 0) {
     return (
       <p className="rounded-lg border border-ivory-300 bg-ivory-100 px-4 py-3 text-base text-ink-700">
-        등록 가능한 사업이 없습니다. 승인 대기·이용 중인 사업은 아래 목록에서 확인해 주세요.
+        {t.formEmpty}
       </p>
     );
   }
@@ -53,10 +58,10 @@ export function ServiceRegistrationForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="service_type_id" className="text-base">
-            사업
+            {t.service}
           </Label>
           <Select id="service_type_id" name="service_type_id" required defaultValue="">
-            <option value="">사업을 선택하세요</option>
+            <option value="">{t.chooseService}</option>
             {available.map((type) => (
               <option key={type.id} value={type.id}>
                 {type.name}
@@ -67,7 +72,7 @@ export function ServiceRegistrationForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="area" className="text-base">
-            영역
+            {t.area}
           </Label>
           <Select
             id="area"
@@ -75,7 +80,7 @@ export function ServiceRegistrationForm({
             value={area}
             onChange={(event) => setArea(event.target.value)}
           >
-            <option value="">선택 안 함</option>
+            <option value="">{t.areaNone}</option>
             {areas.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.label}
@@ -86,14 +91,14 @@ export function ServiceRegistrationForm({
           {area === "other" ? (
             <div className="space-y-2 pt-2">
               <Label htmlFor="area_memo" className="text-base">
-                기타 영역 메모
+                {t.otherMemo}
               </Label>
               <Input
                 id="area_memo"
                 name="area_memo"
                 maxLength={120}
                 required
-                placeholder="예: 심리지원, 학습지원"
+                placeholder={t.otherPlaceholder}
               />
               <FieldError message={errors.areaMemo} />
             </div>
@@ -101,7 +106,7 @@ export function ServiceRegistrationForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="started_on" className="text-base">
-            시작일
+            {t.start}
           </Label>
           <Input id="started_on" name="started_on" type="date" defaultValue={today} required />
           <FieldError message={errors.startedOn} />
@@ -110,16 +115,15 @@ export function ServiceRegistrationForm({
 
       <details className="rounded-xl border border-ivory-300 bg-ivory-100 p-4">
         <summary className="min-h-11 cursor-pointer py-3 text-base font-semibold text-ink-900">
-          중복 예외 요청 (중복 조합일 때만)
+          {t.exceptionSummary}
         </summary>
         <p className="mt-2 text-base text-ink-700">
-          사유와 증빙 설명을 모두 입력하면 원장 승인 대기로 등록됩니다. 실장은 승인할 수
-          없습니다.
+          {t.exceptionHelp}
         </p>
         <div className="mt-4 grid gap-4">
           <div className="space-y-2">
             <Label htmlFor="exception_reason" className="text-base">
-              예외 사유
+              {t.reasonLabel}
             </Label>
             <textarea
               id="exception_reason"
@@ -127,13 +131,13 @@ export function ServiceRegistrationForm({
               rows={3}
               maxLength={1000}
               className={TEXTAREA_CLASS}
-              placeholder="예: 보호자 요청으로 두 사업을 병행합니다."
+              placeholder={t.reasonPlaceholder}
             />
             <FieldError message={errors.exceptionReason} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="exception_evidence" className="text-base">
-              증빙 설명
+              {t.evidenceLabel}
             </Label>
             <textarea
               id="exception_evidence"
@@ -141,7 +145,7 @@ export function ServiceRegistrationForm({
               rows={3}
               maxLength={1000}
               className={TEXTAREA_CLASS}
-              placeholder="예: 보호자 상담 기록 2026-12-04, 기관 승인 메일"
+              placeholder={t.evidencePlaceholder}
             />
             <FieldError message={errors.exceptionEvidence} />
           </div>
@@ -149,7 +153,7 @@ export function ServiceRegistrationForm({
       </details>
 
       <Button type="submit" disabled={pending} className="w-full sm:w-auto">
-        {pending ? "등록 중…" : "사업 등록"}
+        {pending ? t.submitting : t.submit}
       </Button>
     </form>
   );

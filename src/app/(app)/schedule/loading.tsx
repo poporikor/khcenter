@@ -1,4 +1,7 @@
-export default function ScheduleLoading() {
+import { getRequestMessages } from "@/lib/i18n/server";
+
+export default async function ScheduleLoading() {
+  const { messages } = await getRequestMessages();
   return (
     <div className="space-y-6" aria-busy="true" aria-live="polite">
       <div className="space-y-2">
@@ -12,7 +15,7 @@ export default function ScheduleLoading() {
           <div className="h-24 animate-pulse rounded-lg bg-ivory-100" />
         </div>
       ))}
-      <span className="sr-only">일정을 불러오는 중입니다.</span>
+      <span className="sr-only">{messages.loading.schedule}</span>
     </div>
   );
 }

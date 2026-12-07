@@ -1,14 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
 import { listStaff } from "@/lib/data";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { createClient } from "../actions";
 import { ClientForm } from "../client-form";
 
-export const metadata = { title: "아동 등록" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.clientForm.newMeta };
+}
 
 export default async function NewClientPage() {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const staff = await listStaff(session);
 
   return (
@@ -18,18 +24,16 @@ export default async function NewClientPage() {
           href="/clients"
           className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
-          아동 목록
+          {m.clientDetail.back}
         </Link>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">아동 등록</h1>
-        <p className="mt-1 text-base text-ink-700">
-          이름과 생년월일을 등록한 뒤 담당 치료사와 보호자를 연결할 수 있습니다.
-        </p>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{m.clientForm.newTitle}</h1>
+        <p className="mt-1 text-base text-ink-700">{m.clientForm.newIntro}</p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>기본 정보</CardTitle>
-          <CardDescription>주민등록번호는 받지 않습니다.</CardDescription>
+          <CardTitle>{m.clientForm.basicInfo}</CardTitle>
+          <CardDescription>{m.clientForm.newDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <ClientForm action={createClient} staff={staff} />

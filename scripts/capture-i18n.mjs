@@ -16,6 +16,7 @@ const CHROME = [
 const TENANT = "11111111-1111-4111-8111-111111111111";
 const OUT = path.join("docs", "screenshots", "i18n");
 const LOCALES = ["ko", "en", "ja", "vi", "tl"];
+const STAGE6_ONLY = process.argv.includes("--stage6");
 fs.mkdirSync(OUT, { recursive: true });
 
 const adminUrl = new URL(ADMIN_URL);
@@ -186,22 +187,40 @@ try {
   await send("Network.enable");
 
   // Logged-out login screen in every locale.
-  for (const locale of LOCALES) {
-    await viewport(1440, 900);
-    await goto(`${BASE}/login`);
-    await setLocale(locale);
-    await captureAt("login", `${BASE}/login`, locale);
+  if (!STAGE6_ONLY) {
+    for (const locale of LOCALES) {
+      await viewport(1440, 900);
+      await goto(`${BASE}/login`);
+      await setLocale(locale);
+      await captureAt("login", `${BASE}/login`, locale);
+    }
   }
 
   await login("owner@khcenter.test", "Owner1234!");
 
-  const consentUrl = `${BASE}/consent/${client.id}/privacy`;
-  for (const locale of LOCALES) {
-    await captureAt("consent", consentUrl, locale);
-    await captureAt("app-home", BASE, locale);
+  if (!STAGE6_ONLY) {
+    const consentUrl = `${BASE}/consent/${client.id}/privacy`;
+    for (const locale of LOCALES) {
+      await captureAt("consent", consentUrl, locale);
+      await captureAt("app-home", BASE, locale);
+    }
+  }
+
+  // Stage 6 screens translated in this pass: representative set in English and Vietnamese.
+  for (const locale of ["en", "vi"]) {
+    for (const [name, pageUrl] of [
+      ["clients", `${BASE}/clients`],
+      ["schedule", `${BASE}/schedule`],
+      ["notes", `${BASE}/notes`],
+      ["payments", `${BASE}/payments`],
+      ["services", `${BASE}/services`],
+    ]) {
+      await captureAt(name, pageUrl, locale);
+    }
   }
 
   // The switcher must repaint server-rendered text without a manual reload.
+  if (!STAGE6_ONLY) {
   await viewport(1440, 900);
   await goto(BASE);
   await setLocale("vi");
@@ -226,6 +245,7 @@ try {
     `document.documentElement.lang === "tl" && [...document.querySelectorAll("h1")].some((h) => h.innerText.includes("Mga gawain ngayon"))`,
   );
   console.log("ok: in-page language switch refreshes server text without reload");
+  }
 
   if (errors.length > 0) {
     console.error("browser errors:", errors);

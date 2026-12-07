@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth";
 import { StatusMessage } from "@/components/status-message";
@@ -11,18 +12,16 @@ import {
   isMonthKey,
   shiftMonthKey,
 } from "@/lib/billing-rules";
-import { formatMessage, getMessages } from "@/lib/i18n";
+import { formatMessage } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { todayIso } from "@/lib/validation";
 import { addPayment } from "./actions";
 import { PaymentForm } from "./payment-form";
 
-const m = getMessages("ko");
-
-export const metadata = { title: m.payments.metaTitle };
-
-const SAVED_MESSAGE: Record<string, string> = {
-  payment: m.payments.savedPayment,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.payments.metaTitle };
+}
 
 function SummaryCard({
   label,
@@ -55,10 +54,12 @@ export default async function PaymentsPage({
   searchParams: Promise<{ month?: string; saved?: string }>;
 }) {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const params = await searchParams;
   const month = params.month && isMonthKey(params.month) ? params.month : currentMonthKey();
   const data = await getPaymentOverview(session, month);
-  const message = params.saved ? SAVED_MESSAGE[params.saved] : undefined;
+  const savedMessages: Record<string, string> = { payment: m.payments.savedPayment };
+  const message = params.saved ? savedMessages[params.saved] : undefined;
   const unpaidRows = data.summary.rows.filter((row) => row.unpaid > 0);
   const [year, monthNumber] = month.split("-");
   const monthText = formatMessage(m.common.monthLabel, { year, month: monthNumber });

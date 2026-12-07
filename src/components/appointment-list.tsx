@@ -4,20 +4,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Appointment, NoteStatus } from "@/lib/data";
 import { formatDate, formatTime } from "@/lib/format";
+import { getRequestMessages } from "@/lib/i18n/server";
 
-export function AppointmentList({
+export async function AppointmentList({
   items,
   canWriteNotes,
   showDate = false,
-  emptyMessage = "표시할 일정이 없습니다.",
+  emptyMessage,
 }: {
   items: Appointment[];
   canWriteNotes: boolean;
   showDate?: boolean;
   emptyMessage?: string;
 }) {
+  const { messages: m } = await getRequestMessages();
   if (items.length === 0) {
-    return <p className="py-10 text-center text-base text-ink-700">{emptyMessage}</p>;
+    return <p className="py-10 text-center text-base text-ink-700">{emptyMessage ?? m.common.noItems}</p>;
   }
 
   return (
@@ -45,7 +47,8 @@ export function AppointmentList({
               <AppointmentStatusBadge status={item.status} />
               {missingNote ? (
                 <Badge variant="warning">
-                  <span aria-hidden>!</span>일지 미작성
+                  <span aria-hidden>!</span>
+                  {m.dashboard.missingBadge}
                 </Badge>
               ) : item.noteStatus ? (
                 <NoteStatusBadge status={item.noteStatus as NoteStatus} />
@@ -53,7 +56,7 @@ export function AppointmentList({
               {canWriteNotes ? (
                 <Button asChild size="sm" variant={item.noteId ? "outline" : "default"}>
                   <Link href={`/notes/${item.id}`}>
-                    {item.noteId ? "일지 보기" : "일지 작성"}
+                    {item.noteId ? m.schedule.viewNote : m.schedule.writeNote}
                   </Link>
                 </Button>
               ) : null}

@@ -1,13 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusMessage } from "@/components/status-message";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireManager } from "@/lib/auth";
 import { getGuardian } from "@/lib/data";
+import { formatMessage } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { updateGuardian } from "../../actions";
 import { GuardianForm } from "../../guardian-form";
 
-export const metadata = { title: "보호자 수정" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.guardianAdmin.metaEdit };
+}
 
 export default async function EditGuardianPage({
   params,
@@ -17,6 +23,7 @@ export default async function EditGuardianPage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const { id } = await params;
   const { saved } = await searchParams;
   const guardian = await getGuardian(session, id);
@@ -29,18 +36,20 @@ export default async function EditGuardianPage({
           href="/clients"
           className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
-          아동 목록
+          {m.guardianAdmin.backToList}
         </Link>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{guardian.name} 수정</h1>
-        <p className="mt-1 text-base text-ink-700">보호자 연락처와 관계를 수정합니다.</p>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">
+          {formatMessage(m.guardianAdmin.editTitle, { name: guardian.name })}
+        </h1>
+        <p className="mt-1 text-base text-ink-700">{m.guardianAdmin.editIntro}</p>
       </div>
 
-      {saved === "1" ? <StatusMessage tone="success">저장했습니다.</StatusMessage> : null}
+      {saved === "1" ? <StatusMessage tone="success">{m.guardianAdmin.saved}</StatusMessage> : null}
 
       <Card>
         <CardHeader>
-          <CardTitle>보호자 정보</CardTitle>
-          <CardDescription>연결된 아동의 목록과 역할은 아동 상세에서 확인합니다.</CardDescription>
+          <CardTitle>{m.guardianAdmin.infoTitle}</CardTitle>
+          <CardDescription>{m.guardianAdmin.editInfoDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <GuardianForm

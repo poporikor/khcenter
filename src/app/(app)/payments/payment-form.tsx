@@ -8,10 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { BillableAppointment } from "@/lib/billing";
 import type { ClientOption } from "@/lib/data";
+import { useLanguage } from "@/components/language-provider";
 import { getMessages } from "@/lib/i18n";
 import type { FormState } from "@/lib/validation";
 
-const m = getMessages("ko");
 
 export function PaymentForm({
   action,
@@ -27,6 +27,8 @@ export function PaymentForm({
   today: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const errors = state.errors ?? {};
   const f = m.paymentForm;
   const [clientId, setClientId] = useState("");

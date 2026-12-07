@@ -6,10 +6,10 @@ import { requireManager } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 import { isMonthKey, monthBounds } from "@/lib/billing-rules";
 import { withSession } from "@/lib/db";
-import { formatMessage, getMessages } from "@/lib/i18n";
+import { formatMessage } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { isUuid, type FormState } from "@/lib/validation";
 
-const m = getMessages("ko");
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
 const isDateOnly = (value: string) => {
@@ -20,6 +20,7 @@ const isDateOnly = (value: string) => {
 
 export async function addPayment(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const clientId = text(formData, "client_id");
   const appointmentId = text(formData, "appointment_id");
   const category = text(formData, "category");

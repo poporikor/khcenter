@@ -1,13 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AppointmentList } from "@/components/appointment-list";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getMissingNotes, getRecentSessions } from "@/lib/data";
-import { getMessages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 
-const m = getMessages("ko");
-
-export const metadata = { title: m.notes.metaTitle };
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.notes.metaTitle };
+}
 
 export default async function NotesPage({
   searchParams,
@@ -15,6 +17,7 @@ export default async function NotesPage({
   searchParams: Promise<{ missing?: string }>;
 }) {
   const session = await requireSession();
+  const { messages: m } = await getRequestMessages();
   const params = await searchParams;
   const missingOnly = params.missing === "1";
   const items = missingOnly ? await getMissingNotes(session) : await getRecentSessions(session);

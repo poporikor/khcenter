@@ -1,25 +1,23 @@
+import type { Metadata } from "next";
 import { requireManager } from "@/lib/auth";
 import { ServiceBadge } from "@/components/service-badge";
 import { StatusMessage } from "@/components/status-message";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatWon } from "@/lib/billing-rules";
-import { formatMessage, getMessages } from "@/lib/i18n";
+import { formatMessage, type Messages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { listServiceProfiles } from "@/lib/service-profiles";
 import { todayIso } from "@/lib/validation";
 import { createServiceType, saveServiceProfile } from "./actions";
 import { NewServiceForm } from "./new-service-form";
 import { ServiceProfileForm } from "./service-profile-form";
 
-const m = getMessages("ko");
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.services.metaTitle };
+}
 
-export const metadata = { title: m.services.metaTitle };
-
-const SAVED_MESSAGE: Record<string, string> = {
-  created: m.services.savedCreated,
-  profile: m.services.savedProfile,
-};
-
-function limitLabel(value: number | null) {
+function limitLabel(m: Messages, value: number | null) {
   return value === null ? m.common.limitNone : formatMessage(m.common.times, { count: value });
 }
 
@@ -29,10 +27,15 @@ export default async function ServicesPage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const params = await searchParams;
   const profiles = await listServiceProfiles(session);
   const today = todayIso();
-  const message = params.saved ? SAVED_MESSAGE[params.saved] : undefined;
+  const savedMessages: Record<string, string> = {
+    created: m.services.savedCreated,
+    profile: m.services.savedProfile,
+  };
+  const message = params.saved ? savedMessages[params.saved] : undefined;
 
   return (
     <div className="space-y-6">
@@ -102,13 +105,13 @@ export default async function ServicesPage({
                   <div>
                     <dt className="text-sm text-ink-700">{m.services.monthlyLimit}</dt>
                     <dd className="font-semibold tabular-nums text-ink-900">
-                      {limitLabel(current?.monthlySessionLimit ?? null)}
+                      {limitLabel(m, current?.monthlySessionLimit ?? null)}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-sm text-ink-700">{m.services.termLimit}</dt>
                     <dd className="font-semibold tabular-nums text-ink-900">
-                      {limitLabel(current?.termSessionLimit ?? null)}
+                      {limitLabel(m, current?.termSessionLimit ?? null)}
                     </dd>
                   </div>
                   <div>
@@ -203,7 +206,7 @@ export default async function ServicesPage({
                           {formatMessage(m.services.versionLine, {
                             date: version.effectiveFrom,
                             price: formatWon(version.unitPrice),
-                            limit: limitLabel(version.monthlySessionLimit),
+                            limit: limitLabel(m, version.monthlySessionLimit),
                           })}
                         </span>
                       </li>

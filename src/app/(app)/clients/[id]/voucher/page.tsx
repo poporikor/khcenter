@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ServiceBadge } from "@/components/service-badge";
@@ -8,20 +9,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requireSession } from "@/lib/auth";
 import { formatWon } from "@/lib/billing-rules";
 import { formatDateWithYear } from "@/lib/format";
-import { formatMessage, getMessages } from "@/lib/i18n";
+import { formatMessage } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import { getClientVoucherData } from "@/lib/voucher";
 import { canManageClients, todayIso } from "@/lib/validation";
 import { createVoucherAccount, deductVoucher } from "./actions";
 import { DeductForm, VoucherAccountForm } from "./voucher-forms";
 
-const m = getMessages("ko");
-
-export const metadata = { title: m.voucher.metaTitle };
-
-const SAVED_MESSAGE: Record<string, string> = {
-  opened: m.voucher.savedOpened,
-  deducted: m.voucher.savedDeducted,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.voucher.metaTitle };
+}
 
 export default async function ClientVoucherPage({
   params,
@@ -31,6 +29,7 @@ export default async function ClientVoucherPage({
   searchParams: Promise<{ saved?: string }>;
 }) {
   const session = await requireSession();
+  const { messages: m } = await getRequestMessages();
   const { id } = await params;
   const { saved } = await searchParams;
   const data = await getClientVoucherData(session, id);
@@ -40,7 +39,11 @@ export default async function ClientVoucherPage({
   const today = todayIso();
   const yearStart = `${today.slice(0, 4)}-01-01`;
   const yearEnd = `${today.slice(0, 4)}-12-31`;
-  const message = saved ? SAVED_MESSAGE[saved] : undefined;
+  const savedMessages: Record<string, string> = {
+    opened: m.voucher.savedOpened,
+    deducted: m.voucher.savedDeducted,
+  };
+  const message = saved ? savedMessages[saved] : undefined;
 
   return (
     <div className="space-y-6">

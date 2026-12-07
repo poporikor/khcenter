@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { FieldError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { getMessages } from "@/lib/i18n";
 import {
   AGE_GROUP_OPTIONS,
   CLIENT_STATUS_OPTIONS,
@@ -38,6 +40,8 @@ export function ClientForm({
   staff: StaffOption[];
   initial?: ClientFormInitial;
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
   const hasOptional = Boolean(
@@ -46,7 +50,7 @@ export function ClientForm({
 
   return (
     <form id="client-form" action={formAction} className="space-y-6">
-      <p className="text-sm text-ink-700">이름과 생년월일은 꼭 필요합니다. 나머지는 나중에 채워도 됩니다.</p>
+      <p className="text-sm text-ink-700">{m.clientForm.intro}</p>
 
       {errors.form ? (
         <p
@@ -59,12 +63,12 @@ export function ClientForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="name">이름</Label>
+          <Label htmlFor="name">{m.clientForm.name}</Label>
           <Input id="name" name="name" defaultValue={initial?.name ?? ""} required maxLength={80} />
           <FieldError message={errors.name} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="birthDate">생년월일</Label>
+          <Label htmlFor="birthDate">{m.clientForm.birthDate}</Label>
           <Input
             id="birthDate"
             name="birthDate"
@@ -75,13 +79,13 @@ export function ClientForm({
           <FieldError message={errors.birthDate} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="primary_staff_id">담당 치료사</Label>
+          <Label htmlFor="primary_staff_id">{m.clientForm.therapist}</Label>
           <Select
             id="primary_staff_id"
             name="primary_staff_id"
             defaultValue={initial?.primaryStaffId ?? ""}
           >
-            <option value="">미배정</option>
+            <option value="">{m.clients.unassigned}</option>
             {staff.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.name}
@@ -91,11 +95,11 @@ export function ClientForm({
           <FieldError message={errors.primaryStaffId} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="status">상태</Label>
+          <Label htmlFor="status">{m.clientForm.status}</Label>
           <Select id="status" name="status" defaultValue={initial?.status ?? "active"}>
             {CLIENT_STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {m.status.client[option.value]}
               </option>
             ))}
           </Select>
@@ -108,44 +112,44 @@ export function ClientForm({
         className="rounded-xl border border-ivory-300 bg-ivory-100 p-4"
       >
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-900">
-          추가 정보 (선택)
+          {m.clientForm.extra}
         </summary>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="gender">성별</Label>
+            <Label htmlFor="gender">{m.clientForm.gender}</Label>
             <Select id="gender" name="gender" defaultValue={initial?.gender ?? ""}>
               {GENDER_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {m.genders[(option.value || "none") as keyof typeof m.genders]}
                 </option>
               ))}
             </Select>
             <FieldError message={errors.gender} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="ageGroup">아동/성인</Label>
+            <Label htmlFor="ageGroup">{m.clientForm.ageGroup}</Label>
             <Select id="ageGroup" name="ageGroup" defaultValue={initial?.ageGroup ?? "child"}>
               {AGE_GROUP_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {m.ageGroups[option.value]}
                 </option>
               ))}
             </Select>
             <FieldError message={errors.ageGroup} />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="referral_source">유입 경로</Label>
+            <Label htmlFor="referral_source">{m.clientForm.referral}</Label>
             <Input
               id="referral_source"
               name="referral_source"
               defaultValue={initial?.referralSource ?? ""}
               maxLength={200}
-              placeholder="예: 지역아동센터, 보호자 소개"
+              placeholder={m.clientForm.referralPlaceholder}
             />
             <FieldError message={errors.referralSource} />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="memo">메모</Label>
+            <Label htmlFor="memo">{m.clientForm.memo}</Label>
             <textarea
               id="memo"
               name="memo"
@@ -160,7 +164,7 @@ export function ClientForm({
       </details>
 
       <Button type="submit" disabled={pending} className="w-full sm:w-auto">
-        {pending ? "저장 중…" : initial ? "아동 정보 저장" : "아동 등록"}
+        {pending ? m.common.saving : initial ? m.clientForm.saveUpdate : m.clientForm.create}
       </Button>
     </form>
   );

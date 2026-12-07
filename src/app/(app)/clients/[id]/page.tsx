@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppointmentList } from "@/components/appointment-list";
@@ -7,18 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getClientDetail } from "@/lib/data";
-import {
-  ageFromBirthDate,
-  CLIENT_STATUS_LABEL,
-  formatBirthDate,
-  formatDateWithYear,
-} from "@/lib/format";
-import { GENDER_LABEL, RELATION_LABEL, canManageClients } from "@/lib/validation";
+import { ageFromBirthDate, formatBirthDate, formatDateWithYear } from "@/lib/format";
+import { formatMessage } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
+import { canManageClients } from "@/lib/validation";
 
-export const metadata = { title: "아동 상세" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.clientDetail.metaTitle };
+}
 
 export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
+  const { messages: m } = await getRequestMessages();
   const { id } = await params;
   const client = await getClientDetail(session, id);
   if (!client) notFound();
@@ -33,28 +35,28 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
           href="/clients"
           className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
-          아동 목록
+          {m.clientDetail.back}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="font-display text-3xl font-bold text-ink-900">{client.name}</h1>
           <Badge variant={client.status === "active" ? "success" : "neutral"}>
-            {CLIENT_STATUS_LABEL[client.status] ?? client.status}
+            {m.status.client[client.status as keyof typeof m.status.client] ?? client.status}
           </Badge>
           <span className="text-base text-ink-700">
-            만 {ageFromBirthDate(client.birthDate)}세 · {formatBirthDate(client.birthDate)}
+            {formatMessage(m.clients.ageLabel, { age: ageFromBirthDate(client.birthDate) })} · {formatBirthDate(client.birthDate)}
           </span>
           {canManage ? (
             <Button asChild variant="outline" className="w-full sm:ml-auto sm:w-auto">
-              <Link href={`/clients/${client.id}/edit`}>수정</Link>
+              <Link href={`/clients/${client.id}/edit`}>{m.clientDetail.edit}</Link>
             </Button>
           ) : null}
           {session.role !== "guardian" ? (
             <Button asChild variant="outline" className="w-full sm:w-auto">
-              <Link href={`/clients/${client.id}/voucher`}>바우처 잔여</Link>
+              <Link href={`/clients/${client.id}/voucher`}>{m.clientDetail.voucher}</Link>
             </Button>
           ) : null}
           <Button asChild variant="outline" className="w-full sm:w-auto">
-            <Link href={`/consent/${client.id}/privacy`}>동의서</Link>
+            <Link href={`/consent/${client.id}/privacy`}>{m.clientDetail.consent}</Link>
           </Button>
         </div>
       </div>
@@ -62,23 +64,25 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>기본 정보</CardTitle>
+            <CardTitle>{m.clientDetail.basicInfo}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-              <dt className="text-ink-700">담당 치료사</dt>
-              <dd className="font-medium text-ink-900">{client.therapistName ?? "미배정"}</dd>
-              <dt className="text-ink-700">생년월일</dt>
+              <dt className="text-ink-700">{m.clientDetail.therapist}</dt>
+              <dd className="font-medium text-ink-900">{client.therapistName ?? m.clients.unassigned}</dd>
+              <dt className="text-ink-700">{m.clientDetail.birthDate}</dt>
               <dd className="font-medium tabular-nums text-ink-900">{formatBirthDate(client.birthDate)}</dd>
-              <dt className="text-ink-700">성별</dt>
+              <dt className="text-ink-700">{m.clientDetail.gender}</dt>
               <dd className="font-medium text-ink-900">
-                {client.gender ? GENDER_LABEL[client.gender] ?? client.gender : "미기재"}
+                {client.gender
+                  ? m.genders[client.gender as keyof typeof m.genders] ?? client.gender
+                  : m.clientDetail.notRecorded}
               </dd>
-              <dt className="text-ink-700">유입 경로</dt>
-              <dd className="font-medium text-ink-900">{client.referralSource ?? "미기재"}</dd>
-              <dt className="text-ink-700">메모</dt>
+              <dt className="text-ink-700">{m.clientDetail.referral}</dt>
+              <dd className="font-medium text-ink-900">{client.referralSource ?? m.clientDetail.notRecorded}</dd>
+              <dt className="text-ink-700">{m.clientDetail.memo}</dt>
               <dd className="col-span-2 whitespace-pre-wrap break-words font-medium text-ink-900">
-                {client.memo ?? "없음"}
+                {client.memo ?? m.clientDetail.none}
               </dd>
             </dl>
           </CardContent>
@@ -86,16 +90,16 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 
         <Card>
           <CardHeader>
-            <CardTitle>보호자 연결</CardTitle>
-            <CardDescription>아이와 연결된 보호자와 권한입니다.</CardDescription>
+            <CardTitle>{m.clientDetail.guardiansTitle}</CardTitle>
+            <CardDescription>{m.clientDetail.guardiansDesc}</CardDescription>
           </CardHeader>
           <CardContent>
             {client.guardians.length === 0 ? (
               <div className="rounded-xl border border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-8 text-center">
-                <p className="text-base text-ink-700">연결된 보호자가 없습니다.</p>
+                <p className="text-base text-ink-700">{m.clientDetail.noGuardians}</p>
                 {canManage ? (
                   <Button asChild variant="outline" size="sm" className="mt-4">
-                    <Link href={`/clients/${client.id}/edit`}>보호자 연결하기</Link>
+                    <Link href={`/clients/${client.id}/edit`}>{m.clientDetail.linkGuardian}</Link>
                   </Button>
                 ) : null}
               </div>
@@ -105,23 +109,25 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                   <li key={guardian.id} className="py-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink-900">{guardian.name}</span>
-                      <Badge variant="neutral">{RELATION_LABEL[guardian.role] ?? guardian.role}</Badge>
-                      {guardian.isPayer ? <Badge variant="default">결제</Badge> : null}
-                      {guardian.isSigner ? <Badge variant="default">서명</Badge> : null}
-                      {guardian.isNotifier ? <Badge variant="default">알림</Badge> : null}
-                      {guardian.isLegalRep ? <Badge variant="default">법정대리인</Badge> : null}
+                      <Badge variant="neutral">
+                        {m.relations[guardian.role as keyof typeof m.relations] ?? guardian.role}
+                      </Badge>
+                      {guardian.isPayer ? <Badge variant="default">{m.clientDetail.payer}</Badge> : null}
+                      {guardian.isSigner ? <Badge variant="default">{m.clientDetail.signer}</Badge> : null}
+                      {guardian.isNotifier ? <Badge variant="default">{m.clientDetail.notifier}</Badge> : null}
+                      {guardian.isLegalRep ? <Badge variant="default">{m.clientDetail.legalRep}</Badge> : null}
                       {canManage ? (
                         <Link
                           href={`/guardians/${guardian.id}/edit`}
                           className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
                         >
-                          보호자 수정
+                          {m.clientDetail.guardianEdit}
                         </Link>
                       ) : null}
                     </div>
                     <p className="mt-1 text-sm text-ink-700">
-                      {guardian.phone ?? "연락처 없음"} · 리포트 열람{" "}
-                      {guardian.canViewReport ? "가능" : "제한"}
+                      {guardian.phone ?? m.clientDetail.noContact} · {m.clientDetail.reportView}{" "}
+                      {guardian.canViewReport ? m.clientDetail.reportAllowed : m.clientDetail.reportDenied}
                     </p>
                   </li>
                 ))}
@@ -133,8 +139,8 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 
       <Card>
         <CardHeader>
-          <CardTitle>최근 일정</CardTitle>
-          <CardDescription>최근 20건입니다.</CardDescription>
+          <CardTitle>{m.clientDetail.appointmentsTitle}</CardTitle>
+          <CardDescription>{m.clientDetail.appointmentsDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <AppointmentList items={client.appointments} canWriteNotes={canWriteNotes} />
@@ -143,12 +149,12 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 
       <Card>
           <CardHeader>
-            <CardTitle>회기 일지</CardTitle>
-            <CardDescription>저장할 때마다 이전 내용이 남습니다.</CardDescription>
+            <CardTitle>{m.clientDetail.notesTitle}</CardTitle>
+            <CardDescription>{m.clientDetail.notesDesc}</CardDescription>
           </CardHeader>
         <CardContent>
           {client.notes.length === 0 ? (
-            <p className="py-10 text-center text-base text-ink-700">작성된 일지가 없습니다.</p>
+            <p className="py-10 text-center text-base text-ink-700">{m.clientDetail.noNotes}</p>
           ) : (
             <ul className="divide-y divide-ivory-200">
               {client.notes.map((note) => (
@@ -166,7 +172,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                         href={`/notes/${note.appointmentId}`}
                         className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline"
                       >
-                        일지 보기
+                        {m.clientDetail.viewNote}
                       </Link>
                     ) : null}
                   </div>

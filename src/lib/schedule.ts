@@ -1,12 +1,12 @@
 export const KST_TIMESTAMP_SUFFIX = "+09:00";
 export const WEEKDAYS = [
-  { value: 0, label: "일" },
-  { value: 1, label: "월" },
-  { value: 2, label: "화" },
-  { value: 3, label: "수" },
-  { value: 4, label: "목" },
-  { value: 5, label: "금" },
-  { value: 6, label: "토" },
+  { value: 0, label: "일", key: "sun" },
+  { value: 1, label: "월", key: "mon" },
+  { value: 2, label: "화", key: "tue" },
+  { value: 3, label: "수", key: "wed" },
+  { value: 4, label: "목", key: "thu" },
+  { value: 5, label: "금", key: "fri" },
+  { value: 6, label: "토", key: "sat" },
 ] as const;
 
 // Months start on Monday like the week view; Sunday closes the grid.
@@ -82,6 +82,10 @@ export function shiftMonth(value: string, delta: number) {
 
 export function weekdayLabel(value: string) {
   return WEEKDAYS[new Date(`${value}T00:00:00${KST_TIMESTAMP_SUFFIX}`).getDay()].label;
+}
+
+export function weekdayKey(value: string) {
+  return WEEKDAYS[new Date(`${value}T00:00:00${KST_TIMESTAMP_SUFFIX}`).getDay()].key;
 }
 
 export function kstTodayKey(now = new Date()) {

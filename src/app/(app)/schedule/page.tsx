@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { WeekTimetable } from "@/app/(app)/schedule/week-timetable";
 import { ScheduleAppointment } from "@/components/schedule-appointment";
@@ -7,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getAppointmentsBetween, type Appointment } from "@/lib/data";
-import { APPOINTMENT_STATUS_STYLE, formatDateWithYear, kstDateKey } from "@/lib/format";
+import { formatDateWithYear, kstDateKey } from "@/lib/format";
+import { formatMessage } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import {
   addDays,
   isDateOnly,
@@ -20,24 +23,14 @@ import {
   startOfWeek,
   WEEKDAYS,
   WEEKDAY_ORDER_MONDAY_FIRST,
-  weekdayLabel,
+  weekdayKey,
 } from "@/lib/schedule";
 import { canManageClients } from "@/lib/validation";
 
-export const metadata = { title: "일정" };
-
-const SAVED_MESSAGE: Record<string, string> = {
-  created: "일정을 등록했습니다.",
-  series: "반복 일정을 등록했습니다.",
-  updated: "일정을 저장했습니다.",
-  canceled: "일정을 취소했습니다.",
-  makeup: "보강 일정을 등록했습니다.",
-};
-
-const ERROR_MESSAGE: Record<string, string> = {
-  notfound: "일정을 찾을 수 없습니다.",
-  cancel: "일정을 취소하지 못했습니다. 다시 시도해 주세요.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: messages.schedule.metaTitle };
+}
 
 function kstStart(date: string) {
   return new Date(`${date}T00:00:00+09:00`);
@@ -60,6 +53,7 @@ export default async function SchedulePage({
   searchParams: Promise<{ view?: string; date?: string; saved?: string; error?: string }>;
 }) {
   const session = await requireSession();
+  const { messages: m } = await getRequestMessages();
   const params = await searchParams;
   const view = params.view === "month" ? "month" : "week";
   const today = kstTodayKey();
@@ -95,23 +89,32 @@ export default async function SchedulePage({
   const previousDate =
     view === "week" ? addDays(rangeStart, -7) : shiftMonth(anchor, -1);
   const nextDate = view === "week" ? addDays(rangeStart, 7) : shiftMonth(anchor, 1);
-  const savedMessage = params.saved ? SAVED_MESSAGE[params.saved] : undefined;
+  const savedMessages: Record<string, string> = {
+    created: m.schedule.savedCreated,
+    series: m.schedule.savedSeries,
+    updated: m.schedule.savedUpdated,
+    canceled: m.schedule.savedCanceled,
+    makeup: m.schedule.savedMakeup,
+  };
+  const errorMessages: Record<string, string> = {
+    notfound: m.schedule.errorNotFound,
+    cancel: m.schedule.errorCancel,
+  };
+  const savedMessage = params.saved ? savedMessages[params.saved] : undefined;
   const errorMessage = params.error
-    ? ERROR_MESSAGE[params.error] ?? "요청을 처리하지 못했습니다."
+    ? errorMessages[params.error] ?? m.schedule.errorGeneric
     : undefined;
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink-900">일정</h1>
-          <p className="mt-1 text-base text-ink-700">
-            주 단위로 회기를 확인하고, 출결·보강·반복 일정을 관리합니다.
-          </p>
+          <h1 className="font-display text-3xl font-bold text-ink-900">{m.schedule.title}</h1>
+          <p className="mt-1 text-base text-ink-700">{m.schedule.intro}</p>
         </div>
         {canManage ? (
           <Button asChild>
-            <Link href={`/schedule/new?date=${anchor}`}>일정 등록</Link>
+            <Link href={`/schedule/new?date=${anchor}`}>{m.schedule.add}</Link>
           </Button>
         ) : null}
       </div>
@@ -124,13 +127,13 @@ export default async function SchedulePage({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="grid grid-cols-3 gap-2 sm:flex">
               <Button asChild variant="outline" size="sm">
-                <Link href={href(view, previousDate)}>이전</Link>
+                <Link href={href(view, previousDate)}>{m.common.previous}</Link>
               </Button>
               <Button asChild variant="outline" size="sm">
-                <Link href={href(view, today)}>오늘</Link>
+                <Link href={href(view, today)}>{m.common.today}</Link>
               </Button>
               <Button asChild variant="outline" size="sm">
-                <Link href={href(view, nextDate)}>다음</Link>
+                <Link href={href(view, nextDate)}>{m.common.next}</Link>
               </Button>
             </div>
             <div className="flex self-start rounded-full border border-ivory-300 bg-ivory-100 p-1">
@@ -141,7 +144,7 @@ export default async function SchedulePage({
                   view === "week" ? "bg-white text-sage-700 shadow-soft" : "text-ink-700"
                 }`}
               >
-                주
+                {m.schedule.week}
               </Link>
               <Link
                 href={href("month", anchor)}
@@ -150,7 +153,7 @@ export default async function SchedulePage({
                   view === "month" ? "bg-white text-sage-700 shadow-soft" : "text-ink-700"
                 }`}
               >
-                월
+                {m.schedule.month}
               </Link>
             </div>
           </div>
@@ -164,16 +167,20 @@ export default async function SchedulePage({
         <div className="space-y-5">
           <Card className="lg:hidden">
             <CardContent className="p-3 sm:p-4">
-              <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="list" aria-label="이번 주 요약">
+              <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="list" aria-label={m.schedule.weekSummaryAria}>
                 {weekDays.map((day) => {
                   const count = grouped.get(day)?.length ?? 0;
                   const isToday = day === today;
-                  const label = weekdayLabel(day);
+                  const label = m.weekdays[weekdayKey(day)];
                   return (
                     <div
                       key={day}
                       role="listitem"
-                      aria-label={`${label}요일 ${Number(day.slice(8, 10))}일, ${count}회기`}
+                      aria-label={formatMessage(m.schedule.dayAria, {
+                        label,
+                        day: Number(day.slice(8, 10)),
+                        count,
+                      })}
                       className={`rounded-lg border px-1 py-2 text-center sm:rounded-xl sm:px-2 sm:py-3 ${
                         isToday ? "border-sage-600 bg-sage-100" : "border-ivory-200 bg-white"
                       }`}
@@ -197,7 +204,7 @@ export default async function SchedulePage({
                           count === 0 ? "text-ink-500" : "text-ink-700"
                         }`}
                       >
-                        {count === 0 ? "—" : `${count}회기`}
+                        {count === 0 ? "—" : formatMessage(m.schedule.sessionCount, { count })}
                       </p>
                     </div>
                   );
@@ -211,16 +218,16 @@ export default async function SchedulePage({
               <CardContent className="p-6">
                 <div className="rounded-xl border border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-12 text-center">
                   <p className="text-base font-medium text-ink-900">
-                    이번 주에는 예정된 회기가 없습니다.
+                    {m.schedule.emptyTitle}
                   </p>
                   <p className="mt-1 text-sm text-ink-700">
                     {canManage
-                      ? "다른 주로 이동하거나 새 일정을 등록해 보세요."
-                      : "다른 주로 이동해 보세요."}
+                      ? m.schedule.emptyDescManage
+                      : m.schedule.emptyDescView}
                   </p>
                   {canManage ? (
                     <Button asChild className="mt-5">
-                      <Link href={`/schedule/new?date=${anchor}`}>일정 등록</Link>
+                      <Link href={`/schedule/new?date=${anchor}`}>{m.schedule.add}</Link>
                     </Button>
                   ) : null}
                 </div>
@@ -232,7 +239,7 @@ export default async function SchedulePage({
                 <WeekTimetable
                   days={weekDays.map((day) => ({
                     key: day,
-                    label: weekdayLabel(day),
+                    label: m.weekdays[weekdayKey(day)],
                     isToday: day === today,
                   }))}
                   entries={items.map((appointment) => ({
@@ -243,7 +250,7 @@ export default async function SchedulePage({
                     clientName: appointment.clientName,
                     therapistName: appointment.therapistName,
                     status: appointment.status,
-                    statusLabel: APPOINTMENT_STATUS_STYLE[appointment.status].label,
+                    statusLabel: m.status.appointment[appointment.status],
                     detail: (
                       <ScheduleAppointment
                         appointment={appointment}
@@ -267,10 +274,10 @@ export default async function SchedulePage({
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-200 bg-sage-25 px-4 py-3 sm:px-5">
                           <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink-900">
                             {formatDateWithYear(kstStart(day))}
-                            {day === today ? <Badge>오늘</Badge> : null}
+                            {day === today ? <Badge>{m.schedule.todayBadge}</Badge> : null}
                           </h2>
                           <Badge variant="neutral" className="tabular-nums">
-                            {dayItems.length}회기
+                            {formatMessage(m.schedule.sessionCount, { count: dayItems.length })}
                           </Badge>
                         </div>
                         <ul className="space-y-3 p-4 sm:p-5">
@@ -299,7 +306,7 @@ export default async function SchedulePage({
                   key={weekday}
                   className="px-2 py-2 text-center text-base font-semibold text-sage-700"
                 >
-                  {WEEKDAYS[weekday].label}
+                  {m.weekdays[WEEKDAYS[weekday].key]}
                 </div>
               ))}
             </div>
@@ -344,7 +351,7 @@ export default async function SchedulePage({
                           href={href("week", day)}
                           className="inline-flex min-h-8 items-center px-2 text-base font-semibold text-sage-700 underline"
                         >
-                          +{dayItems.length - 3}개 더 보기
+                          {formatMessage(m.schedule.more, { count: dayItems.length - 3 })}
                         </Link>
                       ) : null}
                     </div>
@@ -361,7 +368,7 @@ export default async function SchedulePage({
                   key={weekday}
                   className="py-1 text-center text-base font-semibold text-sage-700"
                 >
-                  {WEEKDAYS[weekday].label}
+                  {m.weekdays[WEEKDAYS[weekday].key]}
                 </div>
               ))}
               {gridDays.map((day) => {
@@ -382,7 +389,9 @@ export default async function SchedulePage({
                         count === 0 ? "" : day === today ? "bg-white" : "bg-sage-600"
                       }`}
                     />
-                    {count > 0 ? <span className="sr-only">일, {count}건</span> : null}
+                    {count > 0 ? (
+                      <span className="sr-only">{formatMessage(m.schedule.dayCountAria, { count })}</span>
+                    ) : null}
                   </Link>
                 );
               })}
@@ -392,7 +401,7 @@ export default async function SchedulePage({
               <Card>
                 <CardContent>
                   <div className="rounded-xl border border-dashed border-ivory-300 bg-ivory-100/60 px-4 py-10 text-center">
-                    <p className="text-base text-ink-700">이 달에는 예정된 회기가 없습니다.</p>
+                    <p className="text-base text-ink-700">{m.schedule.monthEmptyTitle}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -403,7 +412,9 @@ export default async function SchedulePage({
                   <Card key={day}>
                     <CardHeader className="flex-row items-center justify-between gap-3">
                       <CardTitle className="text-lg">{formatDateWithYear(kstStart(day))}</CardTitle>
-                      <Badge variant="neutral">{grouped.get(day)?.length ?? 0}회기</Badge>
+                      <Badge variant="neutral">
+                        {formatMessage(m.schedule.sessionCount, { count: grouped.get(day)?.length ?? 0 })}
+                      </Badge>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-1.5">

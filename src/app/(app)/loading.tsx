@@ -1,4 +1,7 @@
-export default function AppLoading() {
+import { getRequestMessages } from "@/lib/i18n/server";
+
+export default async function AppLoading() {
+  const { messages } = await getRequestMessages();
   return (
     <div className="space-y-8" aria-busy="true" aria-live="polite">
       <div className="space-y-2">
@@ -14,7 +17,7 @@ export default function AppLoading() {
         ))}
       </div>
       <div className="h-72 animate-pulse rounded-xl border border-ivory-300 bg-white" />
-      <span className="sr-only">화면을 불러오는 중입니다.</span>
+      <span className="sr-only">{messages.loading.app}</span>
     </div>
   );
 }

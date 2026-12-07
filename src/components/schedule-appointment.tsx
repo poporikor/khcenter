@@ -4,9 +4,10 @@ import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-bad
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Appointment } from "@/lib/data";
-import { APPOINTMENT_STATUS_STYLE, formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/format";
+import { getRequestMessages } from "@/lib/i18n/server";
 
-export function ScheduleAppointment({
+export async function ScheduleAppointment({
   appointment,
   canManage,
   canRecord,
@@ -17,6 +18,7 @@ export function ScheduleAppointment({
   canRecord: boolean;
   compact?: boolean;
 }) {
+  const { messages: m } = await getRequestMessages();
   const missingNote =
     canRecord && appointment.status === "done" && appointment.noteId === null;
   const canMakeup =
@@ -41,11 +43,11 @@ export function ScheduleAppointment({
                   : "text-ink-700"
             }`}
           >
-            {APPOINTMENT_STATUS_STYLE[appointment.status].label}
+            {m.status.appointment[appointment.status]}
           </span>
         ) : null}
         {appointment.kind === "makeup" ? (
-          <span className="ml-1 text-xs font-semibold text-info-ink">보강</span>
+          <span className="ml-1 text-xs font-semibold text-info-ink">{m.schedule.makeupBadge}</span>
         ) : null}
       </Link>
     );
@@ -73,13 +75,15 @@ export function ScheduleAppointment({
           <AppointmentStatusBadge status={appointment.status} />
           {appointment.kind === "makeup" ? (
             <Badge variant="info">
-              <span aria-hidden>↻</span>보강
+              <span aria-hidden>↻</span>
+              {m.schedule.makeupBadge}
             </Badge>
           ) : null}
-          {appointment.seriesId ? <Badge variant="neutral">주 반복</Badge> : null}
+          {appointment.seriesId ? <Badge variant="neutral">{m.schedule.weeklyBadge}</Badge> : null}
           {missingNote ? (
             <Badge variant="warning">
-              <span aria-hidden>!</span>일지 미작성
+              <span aria-hidden>!</span>
+              {m.dashboard.missingBadge}
             </Badge>
           ) : appointment.noteStatus ? (
             <NoteStatusBadge status={appointment.noteStatus} />
@@ -102,18 +106,18 @@ export function ScheduleAppointment({
             {canRecord ? (
               <Button asChild size="sm" variant="outline">
                 <Link href={`/notes/${appointment.id}`}>
-                  {appointment.noteId ? "일지 보기" : "일지 작성"}
+                  {appointment.noteId ? m.schedule.viewNote : m.schedule.writeNote}
                 </Link>
               </Button>
             ) : null}
             {canMakeup ? (
               <Button asChild size="sm" variant="subtle">
-                <Link href={`/schedule/makeup?from=${appointment.id}`}>보강 잡기</Link>
+                <Link href={`/schedule/makeup?from=${appointment.id}`}>{m.schedule.makeupLink}</Link>
               </Button>
             ) : null}
             {canManage ? (
               <Button asChild size="sm" variant="ghost">
-                <Link href={`/schedule/${appointment.id}/edit`}>수정</Link>
+                <Link href={`/schedule/${appointment.id}/edit`}>{m.common.edit}</Link>
               </Button>
             ) : null}
           </div>

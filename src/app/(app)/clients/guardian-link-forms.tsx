@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { FieldError } from "@/components/form-error";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { RELATION_LABEL, RELATION_OPTIONS, type FormState } from "@/lib/validation";
+import { getMessages } from "@/lib/i18n";
+import { RELATION_OPTIONS, type FormState } from "@/lib/validation";
 
 type GuardianOption = { id: string; name: string; relation: string; phone: string | null };
 
@@ -39,6 +41,9 @@ export function GuardianLinkForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   guardians: GuardianOption[];
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
+  const g = m.guardianLink;
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
 
@@ -55,12 +60,12 @@ export function GuardianLinkForm({
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="guardian_id">보호자</Label>
+          <Label htmlFor="guardian_id">{g.guardian}</Label>
           <Select id="guardian_id" name="guardian_id" defaultValue="" required>
-            <option value="">보호자 선택</option>
+            <option value="">{g.choose}</option>
             {guardians.map((guardian) => (
               <option key={guardian.id} value={guardian.id}>
-                {guardian.name} · {RELATION_LABEL[guardian.relation] ?? guardian.relation}
+                {guardian.name} · {m.relations[guardian.relation as keyof typeof m.relations] ?? guardian.relation}
                 {guardian.phone ? ` · ${guardian.phone}` : ""}
               </option>
             ))}
@@ -68,11 +73,11 @@ export function GuardianLinkForm({
           <FieldError message={errors.guardian_id} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="link-role">관계</Label>
+          <Label htmlFor="link-role">{g.relation}</Label>
           <Select id="link-role" name="role" defaultValue="mother">
             {RELATION_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {m.relations[option.value]}
               </option>
             ))}
           </Select>
@@ -81,19 +86,19 @@ export function GuardianLinkForm({
       </div>
       <details className="rounded-lg border border-ivory-300 bg-white p-3">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-ink-900">
-          추가 권한 (선택)
+          {g.extra}
         </summary>
-        <p className="text-sm text-ink-700">보통은 그대로 두어도 됩니다. 리포트 열람만 켜져 있습니다.</p>
+        <p className="text-sm text-ink-700">{g.extraHelp}</p>
         <div className="mt-2 flex flex-wrap gap-x-5">
-          <Flag name="is_legal_rep" label="법정대리인" />
-          <Flag name="is_payer" label="결제" />
-          <Flag name="is_notifier" label="알림" />
-          <Flag name="is_signer" label="서명" />
-          <Flag name="can_view_report" label="리포트 열람" defaultChecked />
+          <Flag name="is_legal_rep" label={g.legalRep} />
+          <Flag name="is_payer" label={g.payer} />
+          <Flag name="is_notifier" label={g.notifier} />
+          <Flag name="is_signer" label={g.signer} />
+          <Flag name="can_view_report" label={g.reportView} defaultChecked />
         </div>
       </details>
       <Button type="submit" variant="outline" disabled={pending} className="w-full sm:w-auto">
-        {pending ? "연결 중…" : "보호자 연결"}
+        {pending ? g.linking : g.link}
       </Button>
     </form>
   );
@@ -114,14 +119,17 @@ export function GuardianLinkEditor({
     canViewReport: boolean;
   };
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
+  const g = m.guardianLink;
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
   const activeRoles = [
-    link.isLegalRep ? "법정대리인" : null,
-    link.isPayer ? "결제" : null,
-    link.isNotifier ? "알림" : null,
-    link.isSigner ? "서명" : null,
-    link.canViewReport ? "리포트 열람" : null,
+    link.isLegalRep ? g.legalRep : null,
+    link.isPayer ? g.payer : null,
+    link.isNotifier ? g.notifier : null,
+    link.isSigner ? g.signer : null,
+    link.canViewReport ? g.reportView : null,
   ].filter(Boolean) as string[];
 
   return (
@@ -133,10 +141,10 @@ export function GuardianLinkEditor({
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-semibold text-ink-900">{link.guardianName}</span>
-        <Select name="role" defaultValue={link.role} aria-label="보호자 관계" className="max-w-48">
+        <Select name="role" defaultValue={link.role} aria-label={g.guardianRelationAria} className="max-w-48">
           {RELATION_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {m.relations[option.value]}
             </option>
           ))}
         </Select>
@@ -153,18 +161,18 @@ export function GuardianLinkEditor({
       ) : null}
       <details className="rounded-lg border border-ivory-300 bg-white p-3">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-ink-900">
-          권한 수정
+          {g.editPermissions}
         </summary>
         <div className="mt-2 flex flex-wrap gap-x-5">
-          <Flag name="is_legal_rep" label="법정대리인" defaultChecked={link.isLegalRep} />
-          <Flag name="is_payer" label="결제" defaultChecked={link.isPayer} />
-          <Flag name="is_notifier" label="알림" defaultChecked={link.isNotifier} />
-          <Flag name="is_signer" label="서명" defaultChecked={link.isSigner} />
-          <Flag name="can_view_report" label="리포트 열람" defaultChecked={link.canViewReport} />
+          <Flag name="is_legal_rep" label={g.legalRep} defaultChecked={link.isLegalRep} />
+          <Flag name="is_payer" label={g.payer} defaultChecked={link.isPayer} />
+          <Flag name="is_notifier" label={g.notifier} defaultChecked={link.isNotifier} />
+          <Flag name="is_signer" label={g.signer} defaultChecked={link.isSigner} />
+          <Flag name="can_view_report" label={g.reportView} defaultChecked={link.canViewReport} />
         </div>
       </details>
       <Button type="submit" variant="outline" disabled={pending} className="w-full sm:w-auto">
-        {pending ? "저장 중…" : "연결 저장"}
+        {pending ? m.common.saving : g.saveLink}
       </Button>
     </form>
   );

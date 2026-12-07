@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { useLanguage } from "@/components/language-provider";
 import { getMessages } from "@/lib/i18n";
 import { PROFILE_BILLING_CYCLES, type ServiceGrade } from "@/lib/service-profile-rules";
 import type { ServiceProfileVersion } from "@/lib/service-profiles";
 import type { FormState } from "@/lib/validation";
 
-const m = getMessages("ko");
 
 const EMPTY_GRADE: ServiceGrade = {
   code: "",
@@ -33,6 +33,8 @@ export function ServiceProfileForm({
   today: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const errors = state.errors ?? {};
   const f = m.serviceForm;
   const grades = version?.grades ?? [EMPTY_GRADE];

@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { FieldError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import { WEEKDAYS } from "@/lib/schedule";
 import type { FormState } from "@/lib/validation";
 
@@ -41,6 +43,9 @@ export function AppointmentForm({
   rooms?: string[];
   initial: AppointmentFormInitial;
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
+  const f = m.appointmentForm;
   const [state, formAction, pending] = useActionState(action, {});
   const [repeat, setRepeat] = useState<"single" | "weekly">("single");
   const [scope, setScope] = useState<"one" | "future">("one");
@@ -62,12 +67,12 @@ export function AppointmentForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="client_id" className="text-base">
-            아동
+            {f.client}
           </Label>
           {mode === "create" ? (
             <>
               <Select id="client_id" name="client_id" defaultValue={initial.clientId} required>
-                <option value="">아동을 선택하세요</option>
+                <option value="">{f.chooseClient}</option>
                 {clients.map((client) => (
                   <option key={client.id} value={client.id}>
                     {client.name}
@@ -88,10 +93,10 @@ export function AppointmentForm({
 
         <div className="space-y-2">
           <Label htmlFor="staff_id" className="text-base">
-            담당 치료사
+            {f.therapist}
           </Label>
           <Select id="staff_id" name="staff_id" defaultValue={initial.staffId} required>
-            <option value="">치료사를 선택하세요</option>
+            <option value="">{f.chooseTherapist}</option>
             {staff.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.name}
@@ -103,7 +108,7 @@ export function AppointmentForm({
 
         <div className="space-y-2">
           <Label htmlFor="room" className="text-base">
-            치료실
+            {f.room}
           </Label>
           <Input
             id="room"
@@ -111,7 +116,7 @@ export function AppointmentForm({
             defaultValue={initial.room}
             list="room-options"
             maxLength={40}
-            placeholder="예: 1층 언어실 (선택)"
+            placeholder={f.roomPlaceholder}
           />
           <datalist id="room-options">
             {rooms.map((room) => (
@@ -123,7 +128,7 @@ export function AppointmentForm({
 
         <div className="space-y-2">
           <Label htmlFor="date" className="text-base">
-            날짜
+            {f.date}
           </Label>
           <Input id="date" name="date" type="date" defaultValue={initial.date} required />
           <FieldError message={errors.date} />
@@ -131,7 +136,7 @@ export function AppointmentForm({
 
         <div className="space-y-2">
           <Label htmlFor="start_time" className="text-base">
-            시작 시각
+            {f.startTime}
           </Label>
           <Input
             id="start_time"
@@ -145,7 +150,7 @@ export function AppointmentForm({
 
         <div className="space-y-2">
           <Label htmlFor="duration" className="text-base">
-            회기 길이(분)
+            {f.duration}
           </Label>
           <Input
             id="duration"
@@ -158,16 +163,14 @@ export function AppointmentForm({
             readOnly={mode === "makeup"}
             required
           />
-          {mode === "makeup" ? (
-            <p className="text-base text-ink-700">보강은 원래 회기와 같은 길이로 잡힙니다.</p>
-          ) : null}
+          {mode === "makeup" ? <p className="text-base text-ink-700">{f.durationHelp}</p> : null}
           <FieldError message={errors.durationMinutes} />
         </div>
       </div>
 
       {mode === "create" ? (
         <fieldset className="space-y-4 rounded-xl border border-ivory-300 bg-ivory-100 p-4">
-          <legend className="px-1 text-base font-semibold text-ink-900">반복</legend>
+          <legend className="px-1 text-base font-semibold text-ink-900">{f.repeat}</legend>
           <div className="flex flex-col gap-3 sm:flex-row sm:gap-6">
             <label className="flex min-h-11 items-center gap-2 text-base text-ink-900">
               <input
@@ -178,7 +181,7 @@ export function AppointmentForm({
                 onChange={() => setRepeat("single")}
                 className="size-5 accent-sage-600"
               />
-              단발 회기
+              {f.single}
             </label>
             <label className="flex min-h-11 items-center gap-2 text-base text-ink-900">
               <input
@@ -189,14 +192,14 @@ export function AppointmentForm({
                 onChange={() => setRepeat("weekly")}
                 className="size-5 accent-sage-600"
               />
-              매주 반복
+              {f.weekly}
             </label>
           </div>
 
           {repeat === "weekly" ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <p className="text-base font-semibold text-ink-900">반복 요일</p>
+                <p className="text-base font-semibold text-ink-900">{f.repeatWeekday}</p>
                 <div className="flex flex-wrap gap-2">
                   {WEEKDAYS.map((day) => (
                     <label
@@ -210,7 +213,7 @@ export function AppointmentForm({
                         defaultChecked={day.value === defaultWeekday}
                         className="size-4 accent-sage-600"
                       />
-                      {day.label}
+                      {m.weekdays[day.key]}
                     </label>
                   ))}
                 </div>
@@ -218,7 +221,7 @@ export function AppointmentForm({
               </div>
               <div className="space-y-2 sm:max-w-xs">
                 <Label htmlFor="until" className="text-base">
-                  반복 종료일
+                  {f.repeatUntil}
                 </Label>
                 <Input id="until" name="until" type="date" defaultValue={initial.date} required />
                 <FieldError message={errors.until} />
@@ -237,7 +240,7 @@ export function AppointmentForm({
 
       {isSeries ? (
         <fieldset className="space-y-3 rounded-xl border border-ivory-300 bg-ivory-100 p-4">
-          <legend className="px-1 text-base font-semibold text-ink-900">수정 범위</legend>
+          <legend className="px-1 text-base font-semibold text-ink-900">{f.scope}</legend>
           <label className="flex min-h-11 items-center gap-2 text-base text-ink-900">
             <input
               type="radio"
@@ -247,7 +250,7 @@ export function AppointmentForm({
               onChange={() => setScope("one")}
               className="size-5 accent-sage-600"
             />
-            이 회기만 (반복에서 분리)
+            {f.scopeOne}
           </label>
           <label className="flex min-h-11 items-center gap-2 text-base text-ink-900">
             <input
@@ -258,24 +261,27 @@ export function AppointmentForm({
               onChange={() => setScope("future")}
               className="size-5 accent-sage-600"
             />
-            이 회기부터 전체
+            {f.scopeFuture}
           </label>
           {scope === "future" ? (
             <p className="text-base text-ink-700">
-              날짜는 그대로 두고 시작 시각·길이·치료사·치료실만 바뀝니다.
+              {f.scopeFutureHelp}
               {initial.scopeCounts
-                ? ` 예정 ${initial.scopeCounts.changing}회가 바뀌고, 이미 완료·결석·취소된 ${initial.scopeCounts.kept}회와 지난 회기는 그대로 둡니다.`
+                ? formatMessage(f.scopeFutureCount, {
+                    changing: initial.scopeCounts.changing,
+                    kept: initial.scopeCounts.kept,
+                  })
                 : ""}
             </p>
           ) : (
-            <p className="text-base text-ink-700">이 회기만 바꾸면 반복에서 분리됩니다.</p>
+            <p className="text-base text-ink-700">{f.scopeOneHelp}</p>
           )}
         </fieldset>
       ) : null}
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={pending} className="w-full sm:w-auto">
-          {pending ? "저장 중…" : mode === "makeup" ? "보강 일정 저장" : "일정 저장"}
+          {pending ? m.common.saving : mode === "makeup" ? f.saveMakeup : f.save}
         </Button>
       </div>
     </form>

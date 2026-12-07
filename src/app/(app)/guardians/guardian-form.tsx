@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { FieldError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { getMessages } from "@/lib/i18n";
 import { RELATION_OPTIONS, type FormState } from "@/lib/validation";
 
 export type GuardianFormInitial = {
@@ -24,6 +26,8 @@ export function GuardianForm({
   initial?: GuardianFormInitial;
   clientId?: string;
 }) {
+  const { locale } = useLanguage();
+  const m = getMessages(locale);
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
 
@@ -41,7 +45,7 @@ export function GuardianForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="guardian-name">이름</Label>
+          <Label htmlFor="guardian-name">{m.common.name}</Label>
           <Input
             id="guardian-name"
             name="name"
@@ -52,7 +56,7 @@ export function GuardianForm({
           <FieldError message={errors.name} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="guardian-relation">관계</Label>
+          <Label htmlFor="guardian-relation">{m.common.relation}</Label>
           <Select
             id="guardian-relation"
             name="relation"
@@ -60,14 +64,14 @@ export function GuardianForm({
           >
             {RELATION_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {m.relations[option.value]}
               </option>
             ))}
           </Select>
           <FieldError message={errors.relation} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="guardian-phone">연락처</Label>
+          <Label htmlFor="guardian-phone">{m.common.phone}</Label>
           <Input
             id="guardian-phone"
             name="phone"
@@ -79,7 +83,7 @@ export function GuardianForm({
           <FieldError message={errors.phone} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="guardian-email">이메일</Label>
+          <Label htmlFor="guardian-email">{m.common.email}</Label>
           <Input
             id="guardian-email"
             name="email"
@@ -92,7 +96,11 @@ export function GuardianForm({
       </div>
 
       <Button type="submit" disabled={pending} className="w-full sm:w-auto">
-        {pending ? "저장 중…" : initial ? "보호자 정보 저장" : "보호자 등록"}
+        {pending
+          ? m.common.saving
+          : initial
+            ? m.guardianAdmin.saveUpdate
+            : m.guardianAdmin.create}
       </Button>
     </form>
   );

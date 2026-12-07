@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { withSession } from "@/lib/db";
-import { getMessages } from "@/lib/i18n";
+import type { Messages } from "@/lib/i18n";
+import { getRequestMessages } from "@/lib/i18n/server";
 import {
   assertBadgeKey,
   parseGrades,
@@ -16,9 +17,7 @@ import {
 } from "@/lib/service-profile-rules";
 import { isUuid, todayIso, type FormState } from "@/lib/validation";
 
-const m = getMessages("ko");
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
-const PROFILE_ERRORS = m.validation.profile as Record<string, string>;
 
 function localizedErrors(errors: Record<string, string>, dictionary: Record<string, string>) {
   return Object.fromEntries(
@@ -32,7 +31,7 @@ const isDateOnly = (value: string) => {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 };
 
-function profileErrorMessage(error: unknown) {
+function profileErrorMessage(m: Messages, error: unknown) {
   const code = (error as { code?: string }).code;
   if (code === "23505") return m.actions.profileDuplicateDate;
   if (code === "23514") return m.actions.profileInvalidValues;
@@ -61,6 +60,8 @@ export async function saveServiceProfile(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
+  const profileErrors = m.validation.profile as Record<string, string>;
   if (!isUuid(serviceTypeId)) return { errors: { form: m.actions.serviceNotFound } };
 
   const input = {
@@ -74,9 +75,9 @@ export async function saveServiceProfile(
     grades: gradeRows(formData),
   };
   const errors = validateProfileInput(input);
-  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, PROFILE_ERRORS) };
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, profileErrors) };
   if (!isDateOnly(input.effectiveFrom)) {
-    return { errors: { effectiveFrom: PROFILE_ERRORS.effectiveFrom } };
+    return { errors: { effectiveFrom: profileErrors.effectiveFrom } };
   }
 
   try {
@@ -116,7 +117,7 @@ export async function saveServiceProfile(
       ]);
     });
   } catch (error) {
-    return { errors: { form: profileErrorMessage(error) } };
+    return { errors: { form: profileErrorMessage(m, error) } };
   }
 
   revalidatePath("/services");
@@ -128,6 +129,7 @@ export async function createServiceType(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
+  const { messages: m } = await getRequestMessages();
   const name = text(formData, "name");
   const category = text(formData, "category");
   const badgeKey = text(formData, "badge_key");
@@ -204,7 +206,7 @@ export async function createServiceType(
       }
     });
   } catch (error) {
-    return { errors: { form: profileErrorMessage(error) } };
+    return { errors: { form: profileErrorMessage(m, error) } };
   }
 
   revalidatePath("/services");
