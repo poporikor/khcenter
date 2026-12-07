@@ -1,0 +1,376 @@
+/* English strings for khcenter.co.kr */
+window.KHC_I18N_PACKS = window.KHC_I18N_PACKS || {};
+window.KHC_I18N_PACKS.en = {
+  label: "English",
+  code: "EN",
+  ogLocale: "en_US",
+  fonts: "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;700&family=Noto+Serif:wght@700&display=swap",
+
+  s: {
+    /* —— head —— */
+    "meta.title": "Kyunghee Language &amp; Psychological Support Center · Where words and hearts grow",
+    "meta.desc": "In Jeju Hwabuk since 2011. Language, psychological, sandplay and art therapy, social-skills groups, dyslexia support and voucher guidance — together in one place.",
+    "meta.ogTitle": "Kyunghee Language &amp; Psychological Support Center",
+    "meta.ogDesc": "Where words and hearts grow. Language, psychological, social-skills and dyslexia therapy in Jeju Hwabuk.",
+    "meta.ogAlt": "Kyunghee Language &amp; Psychological Support Center · Where words and hearts grow",
+    "meta.twTitle": "Kyunghee Language &amp; Psychological Support Center",
+    "meta.twDesc": "Where words and hearts grow. Language, psychological, social-skills and dyslexia therapy in Jeju Hwabuk.",
+
+    /* —— header —— */
+    "skip": "Skip to content",
+    "brand.home": "Kyunghee Center — home",
+    "brand.name": "Kyunghee Center",
+    "nav.label": "Main menu",
+    "nav.services": "Services",
+    "nav.voucher": "Vouchers",
+    "nav.counsel": "Consultation",
+    "nav.first": "First visit",
+    "nav.cases": "Stories",
+    "nav.visit": "Visit us",
+    "menu.open": "Open menu",
+    "menu.close": "Close menu",
+    "lang.button": "Change language",
+    "lang.changed": "Language changed to {name}.",
+
+    /* —— hero —— */
+    "hero.eyebrow": "Jeju Hwabuk · caring since 2011",
+    "hero.t1": "Where words",
+    "hero.t2": "and hearts grow",
+    "hero.lead": "Language, psychology, sandplay, art, social-skills groups and dyslexia support.<br />We walk alongside your child, at your child's pace — together with your family.",
+    "hero.cta1": "Call 064-756-1010",
+    "hero.cta2": "About consultation",
+    "hero.chip1": "40-min 1:1 sessions",
+    "hero.chip2": "Approved by the Office of Education",
+    "hero.chip3": "Free parking",
+    "hero.chip4": "Wheelchair accessible",
+    "hero.alt": "A teacher and a child sitting face to face during a language and psychological session",
+
+    /* —— intro —— */
+    "intro.line": "Since opening in 2011, we have listened to the stories of children and families in Jeju. We don't stop at assessment — we plan the support that carries through to counselling, therapy and everyday life.",
+    "change.kicker": "How children change",
+    "change.title": "From the first session<br class=\"br-sm\" />to change at home",
+    "change.s1t": "Listening first",
+    "change.s1p": "Through a parent interview and observing the child, we map out together where things are stuck right now.",
+    "change.s2t": "Setting the right goals",
+    "change.s2p": "Guided by the assessment and the child's pace, we set concrete goals for what to practise now.",
+    "change.s3t": "Change in everyday life",
+    "change.s3p": "We work with the family so the words and conversations practised in session carry into home and school.",
+    "change.g1": "First words",
+    "change.g2": "Expression",
+    "change.g3": "Peer connection",
+    "change.g4": "Parent's peace of mind",
+
+    /* —— services —— */
+    "services.kicker": "What we offer",
+    "services.title": "All the care your child needs<br />in one place",
+    "services.desc": "From language and psychology to expression and relationships — we combine programmes to fit your child's needs and goals.",
+    "svc.langTitle": "Speech &amp; language therapy",
+    "svc.langBody": "Articulation, language development, receptive and expressive language, and social (pragmatic) language — matched to your child's developmental stage.",
+    "svc.psyTitle": "Psychological counselling",
+    "svc.psyBody": "Understanding your child's emotions and behaviour, and, when needed, extending support to couple and family counselling.",
+    "svc.sandTitle": "Sandplay therapy",
+    "svc.sandBody": "Feelings that are hard to put into words are expressed through sand and symbols, helping children sort them out for themselves.",
+    "svc.artTitle": "Art therapy",
+    "svc.artBody": "Drawing and making give children a way to express feelings, build a sense of achievement and practise self-regulation.",
+    "svc.socialTitle": "Social-skills group",
+    "svc.socialBody": "Practising conversation rules and emotional regulation with peers. Group and individual goals are set after an initial consultation.",
+    "svc.dysTitle": "Dyslexia support",
+    "svc.dysBody": "We look closely at reading and writing difficulties and build the reading strategies your child needs at school.",
+
+    /* —— vouchers —— */
+    "voucher.kicker": "Financial support",
+    "voucher.title": "Check the support<br />you may qualify for",
+    "voucher.desc": "Support amounts and co-payments as of 2026. Tap a card to see, in three questions, whether it might apply to your child.",
+    "voucher.cta": "Check eligibility",
+    "voucher.note": "Co-payments vary with income band and voucher type. The amounts above are summarised from 2026 guidance by the Ministry of Health and Welfare, Jeju Special Self-Governing Province and the Jeju Provincial Office of Education. We are a registered provider for special-education rehabilitation therapy and with the Jeju Community Service Support Agency. For counselling and assessment without a voucher, we quote a tailored price after consultation.",
+    "v.rehabName": "Developmental rehabilitation service",
+    "v.rehabOrg": "Ministry of Health &amp; Welfare",
+    "v.rehabFig": "<strong>₩180,000–260,000</strong><span>per month</span>",
+    "v.rehabSub": "Your share: ₩0 · 20,000 · 40,000 · 60,000 · 80,000 per month (by income band)",
+    "v.infantName": "Infant &amp; toddler development support",
+    "v.infantOrg": "Jeju community service",
+    "v.infantFig": "<strong>₩168,000–216,000</strong><span>per month</span>",
+    "v.infantSub": "Your share: ₩24,000 · 48,000 · 72,000 per month",
+    "v.eduName": "Office of Education rehabilitation therapy",
+    "v.eduOrg": "Jeju Office of Education",
+    "v.eduFig": "<strong>Up to ₩160,000</strong><span>per month</span>",
+    "v.eduSub": "You pay only the amount above ₩160,000 (e.g. a ₩200,000 month → ₩40,000)",
+    "v.psyName": "Child &amp; adolescent psychological support",
+    "v.psyOrg": "Jeju community service",
+    "v.psyFig": "<strong>₩126,000–162,000</strong><span>per month</span>",
+    "v.psySub": "Your share: ₩18,000–54,000 per month · no income test",
+    "v.dysName": "Dyslexia &amp; dyscalculia therapy",
+    "v.dysOrg": "Jeju Office of Education",
+    "v.dysFig": "<strong>Up to ₩1,500,000</strong><span>per year</span>",
+    "v.dysSub": "Assessment included · no co-payment within the limit",
+
+    /* —— consultation —— */
+    "counsel.kicker": "Consultation &amp; assessment",
+    "counsel.title": "We quote after<br class=\"br-sm\" /> your first consultation",
+    "counsel.desc": "Cost depends on the type of assessment and whether a voucher is used, so we work it all out together in the consultation.",
+    "counsel.fine": "Sessions are 40 minutes one-to-one plus 10 minutes with the parent — 50 minutes in all. Weekday afternoons between 2 and 6 p.m., adjusted to your child's schedule; during school holidays we can meet two to three times a week.",
+    "price.n1": "Consultation &amp; assessment",
+    "price.v1": "Quoted after consultation",
+    "price.d1": "Once we know which assessments and how many sessions your child needs, we give you the exact cost at the consultation.",
+    "price.n2": "Typical co-payment with a voucher",
+    "price.v2": "₩20,000–70,000<span> / month</span>",
+    "price.d2": "Developmental rehab ₩0–80,000 · infant development ₩24,000–72,000 · child and adolescent psychological support ₩18,000–54,000 per month. It depends on your income band.",
+    "price.n3": "With Office of Education support",
+    "price.v3": "₩0 – ₩40,000<span> / month</span>",
+    "price.d3": "Special-education rehabilitation therapy is supported up to ₩160,000 a month, and dyslexia or dyscalculia therapy up to ₩1,500,000 a year.",
+
+    /* —— first visit —— */
+    "first.kicker": "Your first visit",
+    "first.title": "How your first visit<br class=\"br-sm\" /> works",
+    "first.desc": "Four steps from your first enquiry to the first session. There isn't much to bring — just come comfortably.",
+    "fs.t1": "Call or message us",
+    "fs.p1": "Tell us briefly your child's age and what worries you right now.",
+    "fs.t2": "First consultation &amp; assessment",
+    "fs.p2": "A parent interview and observation of your child help us see where things stand.",
+    "fs.t3": "Vouchers &amp; scheduling",
+    "fs.p3": "We go through the support you can receive, the times and the costs together.",
+    "fs.t4": "Sessions begin",
+    "fs.p4": "One-to-one sessions and parent meetings begin, with goals tailored to your child.",
+    "faq.title": "Questions parents often ask",
+    "faq.q1": "Can I just come for a first consultation, without an assessment?",
+    "faq.a1": "Yes — a consultation on its own is fine. The first consultation runs about 30 minutes, with a parent interview and observation of your child. If an assessment seems useful, we explain the types, schedule and cost then. Depending on the child, the assessment results may not be ready to discuss the same day.",
+    "faq.q2": "Can we be seen before applying for a voucher?",
+    "faq.a2": "Yes. Consultation and assessment are possible before a voucher is issued, and during the consultation we look together at which voucher might fit your child. The actual application and selection are handled by the community centre (child and adolescent psychological support, infant development, developmental rehab) or by the school and Office of Education (rehabilitation therapy, dyslexia and dyscalculia).",
+    "faq.q3": "What about parking and the waiting area?",
+    "faq.a3": "There is free parking beside the building, and the waiting room has iced tea and a water purifier. There are separate men's and women's restrooms, and the centre is wheelchair accessible. By bus, get off at \"Hwabuk Nammun\" (3 min walk) or \"Jeju Dongjung Middle School\" (4 min walk).",
+    "faq.q4": "How long are sessions, and how does the parent meeting work?",
+    "faq.a4": "A session is 40 minutes one-to-one plus 10 minutes with the parent — 50 minutes in total. Weekday afternoons between 2 and 6 p.m., fitted around your child's schedule; during school holidays we can meet two to three times a week. We also share what was worked on and activities to continue at home.",
+
+    /* —— group —— */
+    "group.kicker": "Social-skills group",
+    "group.title": "Learning conversation<br />among peers",
+    "group.p": "One speech-language pathologist and up to four children. Groups are split into lower and upper primary years, and after an initial consultation we set group goals and individual goals together.",
+    "group.cta": "Ask about the group",
+    "gf.k1": "1 : 4",
+    "gf.v1": "One speech-language pathologist · up to 4 children",
+    "gf.k2": "Lower · Upper",
+    "gf.v2": "Separate groups for lower and upper primary",
+    "gf.k3": "2 steps",
+    "gf.v3": "Initial consultation → group and individual goals",
+
+    /* —— cases —— */
+    "cases.kicker": "Stories of progress",
+    "cases.title": "Change that<br class=\"br-sm\" /> time has built",
+    "cases.desc": "Notes and programme records from the centre's blog. Every child moves at their own pace.",
+    "case1.tag": "Dyslexia therapy",
+    "case1.title": "A third-grader, eleven months on",
+    "case1.body": "From phonological awareness to decoding and comprehension, twice a week for 60 minutes. Decoding standard score 108, reading comprehension 94 — close to age level.",
+    "case1.link": "Read the story →",
+    "case2.tag": "Articulation therapy",
+    "case2.title": "Six months of changing sounds",
+    "case2.body": "Consonant accuracy from 77.1% to 100% — the result of weekly sessions and practice at home together.",
+    "case2.link": "Read the story →",
+    "case3.tag": "Social-skills group",
+    "case3.title": "Eleven sessions of talking with peers",
+    "case3.body": "Reading situations, taking turns and listening with interest, practised through role-play and board games.",
+    "case3.link": "See the programme →",
+    "case4.tag": "Language therapy",
+    "case4.title": "At two, when words are few",
+    "case4.body": "By 24 months, most children understand 200–300 words and put two words together. If your child has fewer, an assessment can show where things stand.",
+    "case4.link": "See the milestones →",
+    "case5.tag": "Reading &amp; writing",
+    "case5.title": "For a child who finds reading hard",
+    "case5.body": "If your child confuses similar letters or often drops final consonants, it is worth checking for dyslexia first.",
+    "case5.link": "See the checklist →",
+    "caseCta.tag": "Talk to us",
+    "caseCta.title": "How might<br class=\"br-sm\" /> my child change?",
+    "caseCta.body": "Tell us on the phone what worries you now. We will map out the next step together.",
+
+    /* —— news —— */
+    "news.kicker": "Centre news",
+    "news.title": "More on our blog",
+    "news.i1": "Social-skills group — new members",
+    "news.tag1": "New",
+    "news.i2": "July language therapy intake",
+    "news.tag2": "Intake",
+    "news.i3": "Language delay: the 24- and 36-month milestones",
+    "news.tag3": "Guide",
+    "news.i4": "Dyslexia therapy in Jeju: when reading and writing are hard",
+    "news.tag4": "Guide",
+    "news.i5": "2026 developmental rehabilitation service — a full guide",
+    "news.tag5": "Voucher",
+    "news.i6": "2026 infant and toddler development support",
+    "news.tag6": "Voucher",
+    "news.more": "See all posts →",
+
+    /* —— visit —— */
+    "visit.kicker": "Finding us",
+    "visit.title": "Jeju Hwabuk —<br />come as you are",
+    "visit.addr": "3F, 214 Iljudong-ro, Jeju-si, Jeju-do, Korea<br /><span>(lot no.) Hwabuk 1-dong 2053-1</span>",
+    "visit.copyLabel": "Copy address",
+    "visit.naver": "Naver Map directions",
+    "visit.kakao": "KakaoMap directions",
+    "visit.bus1": "\"Hwabuk Nammun\" bus stop, 3 min walk",
+    "visit.bus2": "\"Jeju Dongjung Middle School\" bus stop, 4 min walk",
+    "visit.bus3": "Free parking beside the building",
+    "visit.hoursTitle": "Opening hours",
+    "hour.weekdays": "Mon – Fri",
+    "hour.sat": "Sat",
+    "hour.sun": "Sun",
+    "hour.sunValue": "Closed",
+    "hour.lunch": "Lunch",
+    "hour.lunchValue": "12:00 – 13:00",
+    "visit.note": "Closed 25 December",
+    "visit.facTitle": "Facilities",
+    "fac1": "Waiting area",
+    "fac2": "Men's / women's restrooms",
+    "fac3": "Wheelchair accessible",
+    "visit.credit": "Photos: Kyunghee Center blog",
+    "visit.alt1": "Waiting room with an iced-water purifier",
+    "visit.alt2": "A bright therapy room with children's drawings and materials",
+    "visit.alt3": "Shoe rack and umbrella stand at the entrance",
+
+    /* —— copy button —— */
+    "copy.done": "Copied ✓",
+    "copy.ok": "Address copied.",
+    "copy.fail": "Couldn't copy. Press and hold the address to copy it yourself.",
+
+    /* —— cta —— */
+    "cta.title": "Questions?<br class=\"br-sm\" /> Just ask us first",
+    "cta.p": "You can reach us by phone or through Naver TalkTalk.",
+    "cta.blog": "Blog · Booking",
+
+    /* —— app —— */
+    "app.kicker": "Parent app",
+    "app.badge": "Coming soon",
+    "app.title": "From the class schedule<br class=\"br-sm\" /> to session notes,<br />in your hand",
+    "app.lead": "We are preparing the Kyunghee Center app for parents <span class=\"nowrap\">(Android · iOS)</span>. What we share by phone and blog today, you will be able to see in one place in the app.",
+    "app.phoneLabel": "Preview of the parent app: today's session and attendance, a new session note, and a make-up class notice",
+    "app.phoneBrand": "Kyunghee",
+    "phone.childName": "Jiwoo",
+    "phone.avatar": "J",
+    "phone.childMeta": "Speech therapy · Tue · Thu",
+    "phone.today": "Today's session",
+    "phone.time": "4:00 PM <span>Ms. Kim Haneul</span>",
+    "phone.teacher": "Ms. Kim Haneul",
+    "phone.attend": "Attended",
+    "phone.noteKicker": "New session note",
+    "phone.noteText": "Session 3 of November is posted",
+    "phone.noticeBadge": "Notice",
+    "phone.noticeText": "Make-up · Wed, Dec 10",
+    "phone.nextKicker": "Next session",
+    "phone.nextLine": "<strong>Tue, Dec 9</strong> 4:00 PM",
+    "phone.progress": "This month's sessions",
+    "phone.tab1": "Home",
+    "phone.tab2": "Schedule",
+    "phone.tab3": "Notes",
+    "phone.tab4": "Alerts",
+    "app.caption": "App preview · before release",
+    "f1t": "Schedule &amp; attendance",
+    "f1p": "See today's session time, the teacher and attendance right in the app.",
+    "f2t": "Session notes",
+    "f2p": "Read the teacher's notes for each session, and activities to continue at home, whenever you like.",
+    "f3t": "Make-up classes &amp; centre notices",
+    "f3p": "When a make-up class or centre notice comes up, the app lets you know so you don't miss it.",
+    "store.googleCap": "GET IT ON",
+    "store.appleCap": "Download on the",
+    "store.ready": "Coming soon",
+    "store.note": "The app isn't available to install yet — it is before release. Once it launches you will be able to install it right here, and news will go up first on the <a href=\"https://blog.naver.com/khcenter\" target=\"_blank\" rel=\"noopener\">centre blog</a>.",
+
+    /* —— footer / mobile bar —— */
+    "footer.name": "Kyunghee Language &amp; Psychological Support Center",
+    "footer.meta": "Director Ko Kyunghee · founded 2011 · 3F, 214 Iljudong-ro, Jeju-si, Jeju-do",
+    "footer.blog": "Blog",
+    "footer.fine": "© 2026 Kyunghee Language &amp; Psychological Support Center. All rights reserved.",
+    "mobilebar.label": "Quick contact",
+    "mobilebar.call": "Call us",
+    "mobilebar.blog": "Message us",
+
+    /* —— quiz UI —— */
+    "quiz.close": "Close",
+    "quiz.yes": "Yes",
+    "quiz.no": "No",
+    "quiz.unknown": "Not sure",
+    "quiz.back": "Previous question",
+    "quiz.time": "2–3 questions · about 30 seconds",
+    "quiz.titleSuffix": "— eligibility check",
+    "quiz.badgeHigh": "Likely eligible",
+    "quiz.badgePartial": "A few points to confirm",
+    "quiz.partialLede": "Some of your answers need confirming. Read the notes below, then check the rest with your community centre or at a consultation.",
+    "quiz.reasonNo": "This condition doesn't apply.",
+    "quiz.reasonUnknown": "Not confirmed — we'll check together at the consultation.",
+    "quiz.nextLabel": "Next steps",
+    "quiz.cta": "Call 064-756-1010",
+    "quiz.restart": "Check again",
+    "quiz.fine": "This is a quick check only. Actual eligibility and support amounts depend on the community centre or Office of Education review and on your income band."
+  },
+
+  quiz: {
+    rehab: {
+      name: "Developmental rehabilitation service",
+      org: "Ministry of Health and Welfare · children under 18 with a disability",
+      questions: [
+        { label: "Age", q: "Is your child under 18?", hint: "If still in school, the service can continue until the month your child turns 20." },
+        { label: "Disability registration or referral", q: "Is your child registered as having a disability — visual, hearing, speech, intellectual, autistic or cerebral palsy?", hint: "If not yet registered and your child is under 9, you can apply with a specialist's referral and assessment records." },
+        { label: "Income", q: "Is your household income at or below 180% of the median?", hint: "Checked through health-insurance contributions. For 2026, a four-person employee-insured household qualifies at ₩432,308 or less a month." }
+      ],
+      highLede: "If all three apply, your child is likely eligible. The voucher is worth ₩180,000–260,000 a month, with a co-payment of ₩0–80,000.",
+      next: [
+        "Apply at your community centre (행정복지센터) — ID, health-insurance payment certificate, and (under 9) a referral and assessment records",
+        "Call us first and we will help you plan the assessment and the documents you need. 064-756-1010"
+      ]
+    },
+    infant: {
+      name: "Infant and toddler development support",
+      org: "Jeju community service · ages 0–6",
+      questions: [
+        { label: "Age", q: "Is your child between 0 and 6?", hint: "Applications run from age 0 up to age 6, by year of birth." },
+        { label: "Developmental evidence", q: "Did your child's developmental screening say 'further assessment needed', or do you have an assessment showing delay or borderline development, or a doctor's opinion?", hint: "One of these is enough: the screening result notice, an institution's recommendation with assessment results, or a doctor's diagnosis or opinion." },
+        { label: "Income", q: "Is your household income at or below 160% of the median?", hint: "Jeju-specific threshold, checked through health-insurance contributions." }
+      ],
+      highLede: "If all three apply, your child is likely eligible. Of the ₩240,000 monthly service, ₩168,000–216,000 is covered and your share is ₩24,000–72,000 a month.",
+      next: [
+        "Apply at your local community centre — the screening result notice, or a recommendation with assessment results, or a doctor's opinion",
+        "At a consultation we will plan the developmental assessment and the direction of sessions together. 064-756-1010"
+      ]
+    },
+    edu: {
+      name: "Office of Education rehabilitation therapy support",
+      org: "Jeju Special Self-Governing Provincial Office of Education · special-education students",
+      questions: [
+        { label: "Special-education status", q: "Is your child a special-education student (or a child with a disability under 5) attending a kindergarten, primary, middle or high school, or a special school in Jeju?", hint: "Your child must have been selected as a special-education student to apply." },
+        { label: "Applying through school", q: "Can you apply through the school after talking with the homeroom or special-education teacher?", hint: "The parent fills in the form and submits it to the school; the school forwards it to the Office of Education." },
+        { label: "Not overlapping other support", q: "Can you choose just one of the options so it does not overlap with hospital-based or visiting therapy support?", hint: "Only one of the three types can be used at a time." }
+      ],
+      highLede: "If all three apply, your child is likely eligible. Up to ₩160,000 a month is covered, and you pay only the part above that.",
+      next: [
+        "The parent fills in the form and submits it to the school → the school sends it to the Office of Education",
+        "After the Jeju Hope Sharing Card is issued, pay at the centre — for a ₩200,000 month, your share is ₩40,000."
+      ]
+    },
+    psych: {
+      name: "Child and adolescent psychological support",
+      org: "Jeju community service · ages 3–18",
+      questions: [
+        { label: "Age", q: "Is your child between 3 and 18?", hint: "By year of birth. If still in high school, the service can sometimes continue until 19." },
+        { label: "Emotional or behavioural difficulty", q: "Is your child experiencing emotional or behavioural difficulties — anxiety, low mood, attention, peer relationships, defiance or behaviour?", hint: "If identified as being at risk of problem behaviour, you can apply." },
+        { label: "Supporting documents", q: "Can you provide one of: a doctor's diagnosis or opinion, a specialist's opinion (clinical psychologist, school counsellor, level-1 speech-language pathologist) with assessment results, or a school or institution recommendation?", hint: "You can also have the assessment done at our centre and use our opinion letter." }
+      ],
+      highLede: "If all three apply, your child is likely eligible. There is no income test: ₩126,000–162,000 a month is covered and your share is ₩18,000–54,000 (₩144,000 if income exceeds 160%).",
+      next: [
+        "Apply at your local community centre — ID, health-insurance payment certificate, one of a diagnosis, opinion or recommendation, and assessment results",
+        "Once selected, the service runs for 12 months and can be renewed once. Consultation 064-756-1010"
+      ]
+    },
+    dyslexia: {
+      name: "Dyslexia and dyscalculia therapy support",
+      org: "Jeju Special Self-Governing Provincial Office of Education · grades 1–9",
+      questions: [
+        { label: "School year", q: "Is your child in grades 1–9 at a school in Jeju?", hint: "Your child must attend a school in Jeju." },
+        { label: "Reading and writing difficulty", q: "Does your child have clear difficulty with reading and writing (or with numbers)?", hint: "This includes confusing similar letters or often missing final consonants." },
+        { label: "Assessment and teacher's opinion", q: "Can you provide an assessment report from the past year (language, IQ or reading/writing) or a doctor's diagnosis, plus a written opinion from the homeroom teacher?", hint: "The assessment can also be done at our centre." }
+      ],
+      highLede: "If all three apply, your child is likely eligible. Up to ₩1,500,000 a year is covered, including assessment, with no co-payment within the limit.",
+      next: [
+        "Prepare the homeroom teacher's opinion and the assessment report and apply at the school → the school submits them to the Office of Education",
+        "This cannot be combined with the learning clinic voucher or developmental rehabilitation (language).",
+        "We carry out the dyslexia assessment and sessions at the centre. 064-756-1010"
+      ]
+    }
+  }
+};

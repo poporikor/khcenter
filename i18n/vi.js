@@ -1,0 +1,376 @@
+/* Vietnamese strings for khcenter.co.kr */
+window.KHC_I18N_PACKS = window.KHC_I18N_PACKS || {};
+window.KHC_I18N_PACKS.vi = {
+  label: "Tiếng Việt",
+  code: "VI",
+  ogLocale: "vi_VN",
+  fonts: "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;700&family=Noto+Serif:wght@700&display=swap",
+
+  s: {
+    /* —— head —— */
+    "meta.title": "Trung tâm Hỗ trợ Ngôn ngữ &amp; Tâm lý Kyunghee · Nơi lời nói và trái tim lớn lên",
+    "meta.desc": "Tại Jeju Hwabuk từ năm 2011. Trị liệu ngôn ngữ, tâm lý, chơi cát, mỹ thuật, nhóm kỹ năng xã hội, hỗ trợ khó đọc và tư vấn voucher — cùng một nơi.",
+    "meta.ogTitle": "Trung tâm Hỗ trợ Ngôn ngữ &amp; Tâm lý Kyunghee",
+    "meta.ogDesc": "Nơi lời nói và trái tim lớn lên. Trị liệu ngôn ngữ, tâm lý, kỹ năng xã hội và khó đọc tại Jeju Hwabuk.",
+    "meta.ogAlt": "Trung tâm Hỗ trợ Ngôn ngữ &amp; Tâm lý Kyunghee · Nơi lời nói và trái tim lớn lên",
+    "meta.twTitle": "Trung tâm Hỗ trợ Ngôn ngữ &amp; Tâm lý Kyunghee",
+    "meta.twDesc": "Nơi lời nói và trái tim lớn lên. Trị liệu ngôn ngữ, tâm lý, kỹ năng xã hội và khó đọc tại Jeju Hwabuk.",
+
+    /* —— header —— */
+    "skip": "Chuyển đến nội dung",
+    "brand.home": "Trung tâm Kyunghee — trang chủ",
+    "brand.name": "Trung tâm Kyunghee",
+    "nav.label": "Menu chính",
+    "nav.services": "Dịch vụ",
+    "nav.voucher": "Voucher",
+    "nav.counsel": "Tư vấn",
+    "nav.first": "Lần đầu đến",
+    "nav.cases": "Câu chuyện",
+    "nav.visit": "Đường đến",
+    "menu.open": "Mở menu",
+    "menu.close": "Đóng menu",
+    "lang.button": "Chọn ngôn ngữ",
+    "lang.changed": "Đã chuyển sang {name}.",
+
+    /* —— hero —— */
+    "hero.eyebrow": "Jeju Hwabuk · đồng hành từ năm 2011",
+    "hero.t1": "Nơi lời nói",
+    "hero.t2": "và trái tim lớn lên",
+    "hero.lead": "Ngôn ngữ, tâm lý, chơi cát, mỹ thuật, nhóm kỹ năng xã hội và hỗ trợ khó đọc.<br />Chúng tôi đồng hành cùng gia đình, theo nhịp riêng của con.",
+    "hero.cta1": "Gọi 064-756-1010",
+    "hero.cta2": "Về tư vấn &amp; đánh giá",
+    "hero.chip1": "Buổi 1:1 trong 40 phút",
+    "hero.chip2": "Cơ sở được Sở Giáo dục chỉ định",
+    "hero.chip3": "Đỗ xe miễn phí",
+    "hero.chip4": "Xe lăn vào được",
+    "hero.alt": "Giáo viên và trẻ ngồi đối diện trong buổi tư vấn ngôn ngữ và tâm lý",
+
+    /* —— intro —— */
+    "intro.line": "Từ khi mở trung tâm năm 2011, chúng tôi đã lắng nghe câu chuyện của trẻ và gia đình tại Jeju. Không dừng ở đánh giá, chúng tôi cùng thiết kế sự hỗ trợ nối tiếp sang tư vấn, trị liệu và cuộc sống hằng ngày.",
+    "change.kicker": "Sự thay đổi của các con",
+    "change.title": "Từ cảm xúc ban đầu đến thay đổi mỗi ngày",
+    "change.s1t": "Lắng nghe trước",
+    "change.s1p": "Qua buổi trao đổi với phụ huynh và quan sát trẻ, chúng tôi cùng sắp xếp xem con đang vướng ở đâu.",
+    "change.s2t": "Đặt mục tiêu phù hợp",
+    "change.s2p": "Dựa trên kết quả đánh giá và nhịp của con, chúng tôi đặt mục tiêu cụ thể cho giai đoạn này.",
+    "change.s3t": "Thay đổi trong đời sống",
+    "change.s3p": "Chúng tôi làm việc cùng gia đình để lời nói và cách trò chuyện học trong buổi trị liệu tiếp tục ở nhà và ở trường.",
+    "change.g1": "Những từ đầu tiên",
+    "change.g2": "Biểu đạt",
+    "change.g3": "Kết nối bạn bè",
+    "change.g4": "An tâm cho cha mẹ",
+
+    /* —— services —— */
+    "services.kicker": "Dịch vụ",
+    "services.title": "Mọi chăm sóc con cần<br />ở cùng một nơi",
+    "services.desc": "Từ ngôn ngữ, tâm lý đến biểu đạt và quan hệ — chúng tôi kết hợp chương trình theo tình trạng và mục tiêu của trẻ.",
+    "svc.langTitle": "Trị liệu ngôn ngữ",
+    "svc.langBody": "Phát âm, phát triển ngôn ngữ, ngôn ngữ tiếp nhận – biểu đạt và ngôn ngữ giao tiếp xã hội, phù hợp với giai đoạn phát triển của trẻ.",
+    "svc.psyTitle": "Tư vấn tâm lý",
+    "svc.psyBody": "Hiểu cảm xúc và hành vi của trẻ; khi cần, mở rộng hỗ trợ sang tư vấn cho vợ chồng và gia đình.",
+    "svc.sandTitle": "Trị liệu chơi cát",
+    "svc.sandBody": "Những cảm xúc khó nói thành lời được thể hiện qua cát và biểu tượng, giúp trẻ tự sắp xếp lại.",
+    "svc.artTitle": "Trị liệu mỹ thuật",
+    "svc.artBody": "Vẽ và làm thủ công giúp trẻ thể hiện cảm xúc, tích lũy trải nghiệm thành công và luyện tự điều chỉnh.",
+    "svc.socialTitle": "Nhóm kỹ năng xã hội",
+    "svc.socialBody": "Luyện quy tắc trò chuyện và điều hòa cảm xúc với bạn bè. Mục tiêu nhóm và cá nhân được đặt sau buổi tư vấn đầu.",
+    "svc.dysTitle": "Hỗ trợ khó đọc",
+    "svc.dysBody": "Chúng tôi quan sát kỹ khó khăn đọc – viết và cùng con xây chiến lược đọc cần cho trường học.",
+
+    /* —— vouchers —— */
+    "voucher.kicker": "Hỗ trợ tài chính",
+    "voucher.title": "Hãy xem trước<br class=\"br-sm\" /> khoản hỗ trợ có thể nhận",
+    "voucher.desc": "Mức hỗ trợ và phần tự trả theo năm 2026. Chạm vào thẻ để tự kiểm tra bằng 3 câu hỏi xem con có thuộc đối tượng không.",
+    "voucher.cta": "Kiểm tra đối tượng",
+    "voucher.note": "Phần tự trả thay đổi theo mức thu nhập và loại voucher. Các mức trên được tổng hợp từ hướng dẫn năm 2026 của Bộ Y tế và Phúc lợi, tỉnh Jeju và Sở Giáo dục Jeju. Chúng tôi là cơ sở được chỉ định cho trị liệu phục hồi của học sinh khuyết tật và đã đăng ký với Trung tâm Hỗ trợ Dịch vụ Cộng đồng Jeju. Với tư vấn và đánh giá không dùng voucher, chúng tôi sẽ báo giá riêng sau buổi tư vấn.",
+    "v.rehabName": "Dịch vụ phục hồi chức năng phát triển",
+    "v.rehabOrg": "Bộ Y tế và Phúc lợi",
+    "v.rehabFig": "<strong>180.000–260.000 won</strong><span>/ tháng</span>",
+    "v.rehabSub": "Tự trả: 0 · 20.000 · 40.000 · 60.000 · 80.000 won/tháng (theo mức thu nhập)",
+    "v.infantName": "Hỗ trợ phát triển trẻ nhỏ",
+    "v.infantOrg": "Dịch vụ cộng đồng Jeju",
+    "v.infantFig": "<strong>168.000–216.000 won</strong><span>/ tháng</span>",
+    "v.infantSub": "Tự trả: 24.000 · 48.000 · 72.000 won/tháng",
+    "v.eduName": "Trị liệu phục hồi của Sở Giáo dục",
+    "v.eduOrg": "Sở Giáo dục Jeju",
+    "v.eduFig": "<strong>Tối đa 160.000 won</strong><span>/ tháng</span>",
+    "v.eduSub": "Chỉ trả phần vượt 160.000 won (ví dụ: tháng 200.000 won → 40.000 won)",
+    "v.psyName": "Hỗ trợ tâm lý trẻ em và thanh thiếu niên",
+    "v.psyOrg": "Dịch vụ cộng đồng Jeju",
+    "v.psyFig": "<strong>126.000–162.000 won</strong><span>/ tháng</span>",
+    "v.psySub": "Tự trả: 18.000–54.000 won/tháng · không xét thu nhập",
+    "v.dysName": "Trị liệu khó đọc &amp; khó tính toán",
+    "v.dysOrg": "Sở Giáo dục Jeju",
+    "v.dysFig": "<strong>Tối đa 1.500.000 won</strong><span>/ năm</span>",
+    "v.dysSub": "Bao gồm phí đánh giá · trong hạn mức không phải tự trả",
+
+    /* —— consultation —— */
+    "counsel.kicker": "Tư vấn &amp; đánh giá",
+    "counsel.title": "Chúng tôi báo giá<br class=\"br-sm\" /> sau buổi tư vấn",
+    "counsel.desc": "Chi phí tùy loại đánh giá và việc dùng voucher, nên chúng tôi cùng tính một lần trong buổi tư vấn.",
+    "counsel.fine": "Mỗi buổi 1:1 40 phút cộng 10 phút trao đổi với phụ huynh, tổng 50 phút. Điều chỉnh trong khoảng 14–18 giờ các ngày trong tuần và có thể học 2–3 buổi/tuần vào kỳ nghỉ.",
+    "price.n1": "Phí tư vấn &amp; đánh giá",
+    "price.v1": "Xác định sau tư vấn",
+    "price.d1": "Sau khi xác định loại đánh giá và số buổi con cần, chúng tôi báo chính xác trong buổi tư vấn.",
+    "price.n2": "Phần tự trả trung bình khi dùng voucher",
+    "price.v2": "20.000–70.000 won<span> / tháng</span>",
+    "price.d2": "Phục hồi phát triển 0–80.000 · phát triển trẻ nhỏ 24.000–72.000 · hỗ trợ tâm lý trẻ em và thanh thiếu niên 18.000–54.000 won/tháng. Tùy mức thu nhập.",
+    "price.n3": "Khi thuộc diện hỗ trợ của Sở Giáo dục",
+    "price.v3": "0 won –<span> 40.000 won/tháng</span>",
+    "price.d3": "Trị liệu phục hồi cho học sinh khuyết tật hỗ trợ tối đa 160.000 won/tháng; khó đọc – khó tính toán tối đa 1.500.000 won/năm.",
+
+    /* —— first visit —— */
+    "first.kicker": "Lần đầu đến",
+    "first.title": "Lần đầu đến<br class=\"br-sm\" /> diễn ra như thế này",
+    "first.desc": "Bốn bước từ lúc liên hệ đến khi bắt đầu buổi học. Không cần chuẩn bị nhiều, cứ đến thoải mái.",
+    "fs.t1": "Gọi điện · nhắn tin",
+    "fs.p1": "Cho chúng tôi biết tuổi của con và điều đang khiến bạn lo lắng.",
+    "fs.t2": "Tư vấn &amp; đánh giá lần đầu",
+    "fs.p2": "Trao đổi với phụ huynh và quan sát trẻ để xác định tình trạng hiện tại.",
+    "fs.t3": "Voucher &amp; lịch học",
+    "fs.p3": "Chúng tôi cùng sắp xếp khoản hỗ trợ có thể nhận, thời gian và chi phí.",
+    "fs.t4": "Bắt đầu buổi học",
+    "fs.p4": "Bắt đầu buổi 1:1 và trao đổi với phụ huynh theo mục tiêu phù hợp với con.",
+    "faq.title": "Câu hỏi phụ huynh thường gặp",
+    "faq.q1": "Ngày đầu chỉ tư vấn rồi về có được không? Có làm đánh giá luôn không?",
+    "faq.a1": "Được ạ, chỉ tư vấn cũng không sao. Buổi tư vấn đầu khoảng 30 phút, gồm trao đổi với phụ huynh và quan sát trẻ. Nếu thấy cần đánh giá, chúng tôi sẽ giải thích loại đánh giá, lịch và chi phí ngay khi đó. Tùy tình trạng của trẻ, có thể chưa có kết quả để trao đổi trong cùng ngày.",
+    "faq.q2": "Có thể tư vấn trước khi xin voucher không?",
+    "faq.a2": "Có ạ. Vẫn có thể tư vấn và đánh giá trước khi được cấp voucher, và trong buổi tư vấn chúng tôi cùng xem con có thể phù hợp với voucher nào. Việc nộp đơn và xét duyệt thực tế do trung tâm hành chính phường (hỗ trợ tâm lý trẻ em và thanh thiếu niên, phát triển trẻ nhỏ, phục hồi phát triển) hoặc nhà trường – Sở Giáo dục (trị liệu phục hồi, khó đọc – khó tính toán) thực hiện.",
+    "faq.q3": "Chỗ đỗ xe và phòng chờ thế nào?",
+    "faq.a3": "Có chỗ đỗ xe miễn phí bên cạnh tòa nhà; phòng chờ có trà đá và cây nước. Nhà vệ sinh nam và nữ riêng, xe lăn có thể vào. Đi xe buýt: xuống trạm \"Hwabuk Nammun\" đi bộ 3 phút, hoặc \"Trường THCS Jeju Dongjung\" đi bộ 4 phút.",
+    "faq.q4": "Thời lượng buổi học và trao đổi với phụ huynh thế nào?",
+    "faq.a4": "Buổi học 1:1 40 phút thêm 10 phút trao đổi với phụ huynh, tổng 50 phút. Điều chỉnh trong khoảng 14–18 giờ ngày thường theo lịch của con; kỳ nghỉ có thể 2–3 buổi/tuần. Chúng tôi cũng hướng dẫn nội dung buổi học và hoạt động tiếp nối tại nhà.",
+
+    /* —— group —— */
+    "group.kicker": "Nhóm kỹ năng xã hội",
+    "group.title": "Học cách trò chuyện<br />giữa bạn bè",
+    "group.p": "Một chuyên viên trị liệu ngôn ngữ và tối đa 4 trẻ. Chia theo lớp nhỏ và lớp lớn của tiểu học; sau buổi tư vấn, chúng tôi đặt mục tiêu nhóm và mục tiêu cá nhân cùng nhau.",
+    "group.cta": "Hỏi về nhóm",
+    "gf.k1": "1 : 4",
+    "gf.v1": "1 chuyên viên · tối đa 4 trẻ",
+    "gf.k2": "Nhỏ · Lớn",
+    "gf.v2": "Chia lớp nhỏ / lớn của tiểu học",
+    "gf.k3": "2 bước",
+    "gf.v3": "Tư vấn trước → đặt mục tiêu nhóm &amp; cá nhân",
+
+    /* —— cases —— */
+    "cases.kicker": "Câu chuyện tiến bộ",
+    "cases.title": "Thay đổi<br class=\"br-sm\" /> được thời gian vun đắp",
+    "cases.desc": "Những chia sẻ và ghi chép chương trình trên blog của trung tâm. Mỗi trẻ có nhịp riêng.",
+    "case1.tag": "Trị liệu khó đọc",
+    "case1.title": "Bé lớp 3, 11 tháng",
+    "case1.body": "Từ nhận thức âm vị đến giải mã và hiểu nghĩa, 2 buổi/tuần, 60 phút. Điểm chuẩn giải mã 108, hiểu bài đọc 94 — gần mức cùng tuổi.",
+    "case1.link": "Đọc câu chuyện →",
+    "case2.tag": "Trị liệu phát âm",
+    "case2.title": "Sáu tháng thay đổi phát âm",
+    "case2.body": "Độ chính xác phụ âm từ 77,1% lên 100% — nhờ buổi học hằng tuần và luyện tập tại nhà.",
+    "case2.link": "Đọc câu chuyện →",
+    "case3.tag": "Nhóm kỹ năng xã hội",
+    "case3.title": "11 buổi luyện trò chuyện với bạn",
+    "case3.body": "Nhận biết tình huống, giữ lượt nói và lắng nghe có chú ý được luyện qua đóng vai và trò chơi board.",
+    "case3.link": "Xem chương trình →",
+    "case4.tag": "Trị liệu ngôn ngữ",
+    "case4.title": "Hai tuổi, khi con nói được ít từ",
+    "case4.body": "Ở 24 tháng, phần lớn trẻ hiểu 200–300 từ và nói câu hai từ. Nếu con ít hơn, đánh giá sẽ giúp xác định hiện tại.",
+    "case4.link": "Xem mốc phát triển →",
+    "case5.tag": "Đọc &amp; viết",
+    "case5.title": "Dành cho trẻ khó đọc",
+    "case5.body": "Nếu con nhầm các chữ giống nhau hoặc hay bỏ phụ âm cuối, hãy kiểm tra khó đọc trước.",
+    "case5.link": "Xem danh sách kiểm tra →",
+    "caseCta.tag": "Tư vấn",
+    "caseCta.title": "Con tôi sẽ<br class=\"br-sm\" /> thay đổi thế nào?",
+    "caseCta.body": "Hãy kể qua điện thoại điều bạn đang lo. Chúng tôi cùng sắp xếp bước tiếp theo.",
+
+    /* —— news —— */
+    "news.kicker": "Tin của trung tâm",
+    "news.title": "Xem thêm trên blog",
+    "news.i1": "Tuyển thành viên nhóm kỹ năng xã hội",
+    "news.tag1": "Mới",
+    "news.i2": "Tuyển đối tượng trị liệu ngôn ngữ tháng 7",
+    "news.tag2": "Tuyển",
+    "news.i3": "Chậm phát triển ngôn ngữ: mốc 24 và 36 tháng",
+    "news.tag3": "Hướng dẫn",
+    "news.i4": "Trị liệu khó đọc tại Jeju: khi đọc viết khó khăn",
+    "news.tag4": "Hướng dẫn",
+    "news.i5": "Tổng hợp dịch vụ phục hồi phát triển 2026",
+    "news.tag5": "Voucher",
+    "news.i6": "Hướng dẫn dịch vụ hỗ trợ phát triển trẻ nhỏ 2026",
+    "news.tag6": "Voucher",
+    "news.more": "Xem toàn bộ blog →",
+
+    /* —— visit —— */
+    "visit.kicker": "Đường đến",
+    "visit.title": "Jeju Hwabuk,<br />cứ đến thoải mái",
+    "visit.addr": "Tầng 3, 214 Iljudong-ro, TP. Jeju, tỉnh Jeju, Hàn Quốc<br /><span>(số thửa) Hwabuk 1-dong 2053-1</span>",
+    "visit.copyLabel": "Sao chép địa chỉ",
+    "visit.naver": "Chỉ đường Naver Map",
+    "visit.kakao": "Chỉ đường KakaoMap",
+    "visit.bus1": "Xe buýt \"Hwabuk Nammun\", đi bộ 3 phút",
+    "visit.bus2": "Xe buýt \"THCS Jeju Dongjung\", đi bộ 4 phút",
+    "visit.bus3": "Đỗ xe miễn phí cạnh tòa nhà",
+    "visit.hoursTitle": "Giờ mở cửa",
+    "hour.weekdays": "Thứ 2 – Thứ 6",
+    "hour.sat": "Thứ 7",
+    "hour.sun": "Chủ nhật",
+    "hour.sunValue": "Nghỉ định kỳ",
+    "hour.lunch": "Nghỉ trưa",
+    "hour.lunchValue": "12:00 – 13:00",
+    "visit.note": "Nghỉ ngày 25/12",
+    "visit.facTitle": "Tiện nghi",
+    "fac1": "Phòng chờ",
+    "fac2": "Nhà vệ sinh nam / nữ",
+    "fac3": "Xe lăn vào được",
+    "visit.credit": "Ảnh: blog Trung tâm Kyunghee",
+    "visit.alt1": "Phòng chờ và cây nước lạnh",
+    "visit.alt2": "Phòng trị liệu sáng sủa với tranh của trẻ và học cụ",
+    "visit.alt3": "Kệ giày và giá ô ở lối vào",
+
+    /* —— copy button —— */
+    "copy.done": "Đã sao chép ✓",
+    "copy.ok": "Đã sao chép địa chỉ.",
+    "copy.fail": "Không sao chép được. Hãy nhấn giữ địa chỉ để tự sao chép.",
+
+    /* —— cta —— */
+    "cta.title": "Có điều muốn hỏi,<br class=\"br-sm\" /> cứ hỏi trước nhé",
+    "cta.p": "Bạn có thể liên hệ qua điện thoại hoặc Naver TalkTalk.",
+    "cta.blog": "Blog · Đặt lịch",
+
+    /* —— app —— */
+    "app.kicker": "Ứng dụng cho phụ huynh",
+    "app.badge": "Sắp ra mắt",
+    "app.title": "Từ lịch học<br class=\"br-sm\" /> đến ghi chép buổi học,<br />trong tầm tay",
+    "app.lead": "Chúng tôi đang chuẩn bị ứng dụng Kyunghee dành cho phụ huynh <span class=\"nowrap\">(Android · iOS)</span>. Những gì hôm nay chúng tôi gửi qua điện thoại và blog, bạn sẽ xem cùng lúc trong ứng dụng.",
+    "app.phoneLabel": "Hình ảnh minh họa ứng dụng phụ huynh: buổi học hôm nay và điểm danh, ghi chép buổi mới, thông báo học bù",
+    "app.phoneBrand": "Kyunghee",
+    "phone.childName": "Jiwoo",
+    "phone.avatar": "J",
+    "phone.childMeta": "Trị liệu ngôn ngữ · Thứ 3 · Thứ 5",
+    "phone.today": "Buổi học hôm nay",
+    "phone.time": "16:00 <span>Cô Kim Haneul</span>",
+    "phone.teacher": "Cô Kim Haneul",
+    "phone.attend": "Đã điểm danh",
+    "phone.noteKicker": "Ghi chép buổi mới",
+    "phone.noteText": "Ghi chép buổi 3 tháng 11 đã đăng",
+    "phone.noticeBadge": "Thông báo",
+    "phone.noticeText": "Học bù · Thứ 4, 10/12",
+    "phone.nextKicker": "Buổi học tiếp theo",
+    "phone.nextLine": "<strong>Thứ 3, 9/12</strong> 16:00",
+    "phone.progress": "Số buổi tháng này",
+    "phone.tab1": "Trang chủ",
+    "phone.tab2": "Lịch",
+    "phone.tab3": "Ghi chép",
+    "phone.tab4": "Thông báo",
+    "app.caption": "Minh họa ứng dụng · trước khi ra mắt",
+    "f1t": "Lịch học &amp; điểm danh",
+    "f1p": "Xem ngay trong ứng dụng giờ học hôm nay, giáo viên phụ trách và tình trạng điểm danh.",
+    "f2t": "Xem ghi chép buổi học",
+    "f2p": "Đọc ghi chép của giáo viên sau mỗi buổi và hoạt động tiếp nối tại nhà, bất cứ lúc nào.",
+    "f3t": "Thông báo học bù &amp; tin trung tâm",
+    "f3p": "Khi có lịch học bù hoặc thông báo từ trung tâm, ứng dụng sẽ báo để bạn không bỏ lỡ.",
+    "store.googleCap": "TẢI TRÊN",
+    "store.appleCap": "Tải về trên",
+    "store.ready": "Sắp ra mắt",
+    "store.note": "Ứng dụng chưa thể cài đặt vì chưa chính thức ra mắt. Khi ra mắt, bạn có thể cài ngay tại đây, và tin tức sẽ được đăng trước trên <a href=\"https://blog.naver.com/khcenter\" target=\"_blank\" rel=\"noopener\">blog của trung tâm</a>.",
+
+    /* —— footer / mobile bar —— */
+    "footer.name": "Trung tâm Hỗ trợ Ngôn ngữ &amp; Tâm lý Kyunghee",
+    "footer.meta": "Giám đốc Ko Kyunghee · mở năm 2011 · Tầng 3, 214 Iljudong-ro, TP. Jeju, tỉnh Jeju",
+    "footer.blog": "Blog",
+    "footer.fine": "© 2026 Trung tâm Hỗ trợ Ngôn ngữ &amp; Tâm lý Kyunghee. All rights reserved.",
+    "mobilebar.label": "Liên hệ nhanh",
+    "mobilebar.call": "Gọi tư vấn",
+    "mobilebar.blog": "Nhắn qua blog",
+
+    /* —— quiz UI —— */
+    "quiz.close": "Đóng",
+    "quiz.yes": "Có",
+    "quiz.no": "Không",
+    "quiz.unknown": "Không chắc",
+    "quiz.back": "Câu trước",
+    "quiz.time": "2–3 câu · khoảng 30 giây",
+    "quiz.titleSuffix": "— kiểm tra đối tượng",
+    "quiz.badgeHigh": "Khả năng cao thuộc đối tượng",
+    "quiz.badgePartial": "Cần xác nhận vài điều kiện",
+    "quiz.partialLede": "Có mục cần xác nhận trong câu trả lời. Hãy xem nội dung bên dưới và kiểm tra phần còn lại tại trung tâm hành chính phường hoặc trong buổi tư vấn.",
+    "quiz.reasonNo": "Không thuộc điều kiện này.",
+    "quiz.reasonUnknown": "Chưa xác định — chúng tôi sẽ kiểm tra cùng bạn trong buổi tư vấn.",
+    "quiz.nextLabel": "Bước tiếp theo",
+    "quiz.cta": "Gọi 064-756-1010",
+    "quiz.restart": "Kiểm tra lại",
+    "quiz.fine": "Kết quả này chỉ để tham khảo nhanh. Đối tượng và mức hỗ trợ thực tế do trung tâm hành chính phường hoặc Sở Giáo dục xét duyệt, tùy mức thu nhập."
+  },
+
+  quiz: {
+    rehab: {
+      name: "Dịch vụ phục hồi chức năng phát triển",
+      org: "Bộ Y tế và Phúc lợi · trẻ khuyết tật dưới 18 tuổi",
+      questions: [
+        { label: "Tuổi", q: "Bé nhà mình dưới 18 tuổi phải không?", hint: "Nếu còn đi học, có thể sử dụng đến tháng bé tròn 20 tuổi." },
+        { label: "Đăng ký khuyết tật hoặc giấy giới thiệu", q: "Bé đã được đăng ký khuyết tật thuộc một trong các dạng khiếm thị, khiếm thính, ngôn ngữ, trí tuệ, tự kỷ hoặc bại não chưa?", hint: "Nếu chưa đăng ký mà bé dưới 9 tuổi, có thể xin bằng giấy giới thiệu của bác sĩ chuyên khoa và hồ sơ đánh giá." },
+        { label: "Mức thu nhập", q: "Thu nhập hộ gia đình ở mức 180% thu nhập trung vị trở xuống phải không?", hint: "Xác định qua tiền bảo hiểm y tế. Năm 2026, hộ 4 người tham gia bảo hiểm lao động có mức 432.308 won/tháng trở xuống là đủ điều kiện." }
+      ],
+      highLede: "Nếu đủ cả ba điều kiện, khả năng cao bé thuộc đối tượng. Voucher 180.000–260.000 won/tháng, phần tự trả 0–80.000 won.",
+      next: [
+        "Nộp đơn tại trung tâm hành chính phường — giấy tờ tùy thân, giấy xác nhận nộp bảo hiểm y tế, và (dưới 9 tuổi) giấy giới thiệu cùng hồ sơ đánh giá",
+        "Gọi cho chúng tôi trước, chúng tôi sẽ cùng bạn sắp xếp lịch đánh giá và giấy tờ cần thiết. 064-756-1010"
+      ]
+    },
+    infant: {
+      name: "Hỗ trợ phát triển trẻ nhỏ",
+      org: "Dịch vụ cộng đồng Jeju · 0–6 tuổi",
+      questions: [
+        { label: "Tuổi", q: "Bé từ 0 đến 6 tuổi phải không?", hint: "Tính theo năm sinh, từ 0 đến hết 6 tuổi." },
+        { label: "Căn cứ đánh giá phát triển", q: "Kết quả sàng lọc phát triển của bé có ghi \"cần kiểm tra thêm\", hoặc bé có kết quả đánh giá chậm/mức ranh giới, hoặc có ý kiến của bác sĩ?", hint: "Chỉ cần một trong các loại: giấy thông báo kết quả khám sức khỏe, giấy giới thiệu kèm kết quả đánh giá của cơ sở, hoặc chẩn đoán/ý kiến bác sĩ." },
+        { label: "Mức thu nhập", q: "Thu nhập hộ ở mức 160% trung vị trở xuống?", hint: "Mức riêng của Jeju, xác định qua bảo hiểm y tế." }
+      ],
+      highLede: "Nếu đủ cả ba điều kiện, khả năng cao bé thuộc đối tượng. Trong gói dịch vụ 240.000 won/tháng, 168.000–216.000 won được hỗ trợ và phần tự trả là 24.000–72.000 won/tháng.",
+      next: [
+        "Nộp đơn tại trung tâm hành chính phường — giấy thông báo kết quả khám sức khỏe, hoặc giấy giới thiệu kèm kết quả đánh giá, hoặc ý kiến bác sĩ",
+        "Trong buổi tư vấn, chúng tôi cùng sắp xếp đánh giá phát triển và hướng buổi học. 064-756-1010"
+      ]
+    },
+    edu: {
+      name: "Trị liệu phục hồi của Sở Giáo dục",
+      org: "Sở Giáo dục Jeju · học sinh giáo dục đặc biệt",
+      questions: [
+        { label: "Là học sinh giáo dục đặc biệt", q: "Bé là học sinh giáo dục đặc biệt (hoặc trẻ khuyết tật dưới 5 tuổi) đang học mẫu giáo, tiểu học, THCS, THPT hoặc trường chuyên biệt ở Jeju?", hint: "Bé phải được công nhận là đối tượng giáo dục đặc biệt." },
+        { label: "Nộp qua nhà trường", q: "Có thể trao đổi với giáo viên chủ nhiệm hoặc giáo viên đặc biệt và nộp qua nhà trường?", hint: "Phụ huynh điền đơn và nộp cho trường; trường chuyển lên Sở Giáo dục." },
+        { label: "Không trùng với hỗ trợ khác", q: "Có thể chỉ chọn một hình thức để không trùng với trị liệu tại bệnh viện hay trị liệu lưu động/đến nhà?", hint: "Chỉ được dùng một trong ba hình thức." }
+      ],
+      highLede: "Nếu đủ cả ba điều kiện, khả năng cao bé thuộc đối tượng. Hỗ trợ tối đa 160.000 won/tháng, bạn chỉ trả phần vượt mức đó.",
+      next: [
+        "Phụ huynh điền đơn và nộp cho trường → trường gửi công văn lên Sở Giáo dục",
+        "Sau khi nhận thẻ Jeju Hy vọng, thanh toán tại trung tâm — tháng 200.000 won thì phần tự trả là 40.000 won."
+      ]
+    },
+    psych: {
+      name: "Hỗ trợ tâm lý trẻ em và thanh thiếu niên",
+      org: "Dịch vụ cộng đồng Jeju · 3–18 tuổi",
+      questions: [
+        { label: "Tuổi", q: "Bé từ 3 đến 18 tuổi phải không?", hint: "Tính theo năm sinh. Nếu đang học THPT, có thể được xét đến 19 tuổi." },
+        { label: "Khó khăn cảm xúc, hành vi", q: "Bé có khó khăn về cảm xúc hoặc hành vi như lo lắng, buồn bã, khó tập trung, quan hệ bạn bè, chống đối hay hành vi?", hint: "Nếu được xác định thuộc nhóm nguy cơ về hành vi, có thể nộp đơn." },
+        { label: "Giấy tờ xác nhận", q: "Có thể chuẩn bị một trong các loại: chẩn đoán hoặc ý kiến bác sĩ, ý kiến chuyên gia (chuyên viên tâm lý lâm sàng, giáo viên tư vấn, chuyên viên trị liệu ngôn ngữ cấp 1) kèm kết quả đánh giá, hoặc giấy giới thiệu của trường/cơ sở?", hint: "Cũng có thể đánh giá tại trung tâm rồi dùng ý kiến của chúng tôi." }
+      ],
+      highLede: "Nếu đủ cả ba điều kiện, khả năng cao bé thuộc đối tượng. Không xét thu nhập: 126.000–162.000 won/tháng được hỗ trợ, phần tự trả 18.000–54.000 won/tháng (trên 160% thu nhập là 144.000 won).",
+      next: [
+        "Nộp đơn tại trung tâm hành chính phường — giấy tờ tùy thân, giấy xác nhận nộp bảo hiểm y tế, một trong các loại chẩn đoán/ý kiến/giới thiệu và kết quả đánh giá",
+        "Khi được chọn, sử dụng 12 tháng và được nộp lại một lần. Tư vấn 064-756-1010"
+      ]
+    },
+    dyslexia: {
+      name: "Hỗ trợ chi phí trị liệu khó đọc và khó tính toán",
+      org: "Sở Giáo dục Jeju · lớp 1 đến lớp 9",
+      questions: [
+        { label: "Lớp", q: "Bé đang học từ lớp 1 tiểu học đến lớp 9 (lớp 3 THCS)?", hint: "Bé phải đang học tại trường ở Jeju." },
+        { label: "Khó khăn đọc, viết", q: "Bé có khó khăn rõ rệt khi đọc, viết (hoặc tính toán)?", hint: "Bao gồm việc nhầm các chữ giống nhau hoặc hay bỏ phụ âm cuối." },
+        { label: "Kết quả đánh giá, ý kiến giáo viên", q: "Có thể chuẩn bị kết quả đánh giá trong vòng 1 năm (ngôn ngữ, trí tuệ, đọc viết) hoặc chẩn đoán của bác sĩ, cùng ý kiến của giáo viên chủ nhiệm?", hint: "Cũng có thể đánh giá tại trung tâm để có kết quả." }
+      ],
+      highLede: "Nếu đủ cả ba điều kiện, khả năng cao bé thuộc đối tượng. Hỗ trợ tối đa 1.500.000 won/năm, bao gồm phí đánh giá, và không phải tự trả trong hạn mức.",
+      next: [
+        "Chuẩn bị ý kiến giáo viên chủ nhiệm và kết quả đánh giá rồi nộp tại trường → trường gửi lên Phòng Giáo dục Tiểu học của Sở Giáo dục",
+        "Không được hỗ trợ trùng với voucher học tập của phòng khám học tập tổng hợp hay phục hồi phát triển (ngôn ngữ).",
+        "Chúng tôi thực hiện đánh giá khó đọc và buổi học tại trung tâm. 064-756-1010"
+      ]
+    }
+  }
+};

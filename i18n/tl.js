@@ -1,0 +1,376 @@
+/* Filipino (Tagalog) strings for khcenter.co.kr */
+window.KHC_I18N_PACKS = window.KHC_I18N_PACKS || {};
+window.KHC_I18N_PACKS.tl = {
+  label: "Filipino",
+  code: "TL",
+  ogLocale: "tl_PH",
+  fonts: "https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;700&family=Noto+Serif:wght@700&display=swap",
+
+  s: {
+    /* —— head —— */
+    "meta.title": "Kyunghee Language &amp; Psychological Support Center · Kung saan lumalago ang salita at puso",
+    "meta.desc": "Sa Jeju Hwabuk mula 2011. Wika, sikolohiya, sandplay at art therapy, grupo ng social skills, suporta sa dyslexia at gabay sa voucher — sa isang lugar.",
+    "meta.ogTitle": "Kyunghee Language &amp; Psychological Support Center",
+    "meta.ogDesc": "Kung saan lumalago ang salita at puso. Wika, sikolohiya, social skills at dyslexia therapy sa Jeju Hwabuk.",
+    "meta.ogAlt": "Kyunghee Language &amp; Psychological Support Center · Kung saan lumalago ang salita at puso",
+    "meta.twTitle": "Kyunghee Language &amp; Psychological Support Center",
+    "meta.twDesc": "Kung saan lumalago ang salita at puso. Wika, sikolohiya, social skills at dyslexia therapy sa Jeju Hwabuk.",
+
+    /* —— header —— */
+    "skip": "Lumaktaw sa nilalaman",
+    "brand.home": "Kyunghee Center — home",
+    "brand.name": "Kyunghee Center",
+    "nav.label": "Pangunahing menu",
+    "nav.services": "Serbisyo",
+    "nav.voucher": "Voucher",
+    "nav.counsel": "Konsultasyon",
+    "nav.first": "Unang pagbisita",
+    "nav.cases": "Mga kuwento",
+    "nav.visit": "Lokasyon",
+    "menu.open": "Buksan ang menu",
+    "menu.close": "Isara ang menu",
+    "lang.button": "Palitan ang wika",
+    "lang.changed": "Pinalitan ang wika sa {name}.",
+
+    /* —— hero —— */
+    "hero.eyebrow": "Jeju Hwabuk · kasama mula 2011",
+    "hero.t1": "Kung saan lumalago",
+    "hero.t2": "ang salita at puso",
+    "hero.lead": "Wika, sikolohiya, sandplay, sining, grupo ng social skills at suporta sa dyslexia.<br />Kasama namin ang pamilya, sa sariling bilis ng bata.",
+    "hero.cta1": "Tumawag 064-756-1010",
+    "hero.cta2": "Tungkol sa konsultasyon",
+    "hero.chip1": "40-minutong 1:1 na sesyon",
+    "hero.chip2": "Itinalaga ng Office of Education",
+    "hero.chip3": "Libreng paradahan",
+    "hero.chip4": "May wheelchair access",
+    "hero.alt": "Guro at bata na magkaharap sa sesyon ng wika at sikolohiya",
+
+    /* —— intro —— */
+    "intro.line": "Mula nang magbukas noong 2011, pinakinggan namin ang mga kuwento ng mga bata at pamilya sa Jeju. Hindi nagtatapos sa assessment — pinagsasama namin ang konsultasyon, therapy at pang-araw-araw na buhay.",
+    "change.kicker": "Pagbabago ng mga bata",
+    "change.title": "Mula sa unang damdamin hanggang sa pagbabago sa araw-araw",
+    "change.s1t": "Makinig muna",
+    "change.s1p": "Sa pakikipag-usap sa magulang at pagmamasid sa bata, sabay naming nililinaw kung saan nahihirapan ngayon.",
+    "change.s2t": "Tamang layunin",
+    "change.s2p": "Batay sa assessment at bilis ng bata, konkretong layunin ang itinatakda para sa ngayon.",
+    "change.s3t": "Pagbabago sa araw-araw",
+    "change.s3p": "Kasama ang pamilya, para ang mga salita at usapan sa sesyon ay magpatuloy sa bahay at paaralan.",
+    "change.g1": "Unang salita",
+    "change.g2": "Pagpapahayag",
+    "change.g3": "Ugnayan sa kapwa bata",
+    "change.g4": "Kapanatagan ng magulang",
+
+    /* —— services —— */
+    "services.kicker": "Mga serbisyo",
+    "services.title": "Lahat ng kailangan ng bata<br />sa isang lugar",
+    "services.desc": "Mula sa wika at sikolohiya hanggang pagpapahayag at pakikipag-ugnayan — pinagsasama namin ang mga programa ayon sa kalagayan at layunin ng bata.",
+    "svc.langTitle": "Speech at language therapy",
+    "svc.langBody": "Bigkas, pag-unlad ng wika, receptive at expressive na wika, at social na wika — ayon sa antas ng pag-unlad ng bata.",
+    "svc.psyTitle": "Sikolohikal na konsultasyon",
+    "svc.psyBody": "Pag-unawa sa damdamin at pag-uugali ng bata; kung kailangan, pinalalawak ang suporta sa konsultasyon ng mag-asawa at pamilya.",
+    "svc.sandTitle": "Sandplay therapy",
+    "svc.sandBody": "Ang damdaming mahirap sabihin ay naipapahayag sa buhangin at simbolo, para matulungan ang bata na ayusin ito sa sarili.",
+    "svc.artTitle": "Art therapy",
+    "svc.artBody": "Ang pagguhit at paggawa ay paraan ng pagpapahayag, pagbuo ng kumpiyansa at pagsasanay sa sariling kontrol.",
+    "svc.socialTitle": "Grupo ng social skills",
+    "svc.socialBody": "Pagsasanay sa tuntunin ng usapan at kontrol ng damdamin kasama ang kapwa bata. Itinatakda ang layunin ng grupo at indibidwal pagkatapos ng konsultasyon.",
+    "svc.dysTitle": "Suporta sa dyslexia",
+    "svc.dysBody": "Maingat naming tinitingnan ang hirap sa pagbasa at pagsulat, at sabay na itinuturo ang estratehiyang kailangan sa paaralan.",
+
+    /* —— vouchers —— */
+    "voucher.kicker": "Tulong pinansyal",
+    "voucher.title": "Tingnan muna<br class=\"br-sm\" /> ang tulong na maaaring makuha",
+    "voucher.desc": "Halaga ng tulong at sariling bayad sa 2026. Pindutin ang card para masuri sa tatlong tanong kung kasama ang anak ninyo.",
+    "voucher.cta": "Tingnan kung kwalipikado",
+    "voucher.note": "Nag-iiba ang sariling bayad ayon sa kita at uri ng voucher. Ang mga halaga sa itaas ay hinango sa gabay ng 2026 ng Ministry of Health and Welfare, Jeju Special Self-Governing Province at Jeju Provincial Office of Education. Itinalagang provider kami para sa rehabilitation therapy ng special education at rehistrado sa Jeju Community Service Support Agency. Para sa konsultasyon at assessment na walang voucher, magbibigay kami ng angkop na presyo pagkatapos ng konsultasyon.",
+    "v.rehabName": "Developmental rehabilitation service",
+    "v.rehabOrg": "Ministry of Health &amp; Welfare",
+    "v.rehabFig": "<strong>₩180,000–260,000</strong><span>kada buwan</span>",
+    "v.rehabSub": "Sariling bayad: ₩0 · 20,000 · 40,000 · 60,000 · 80,000 kada buwan (ayon sa kita)",
+    "v.infantName": "Suporta sa pag-unlad ng sanggol at maliliit na bata",
+    "v.infantOrg": "Jeju community service",
+    "v.infantFig": "<strong>₩168,000–216,000</strong><span>kada buwan</span>",
+    "v.infantSub": "Sariling bayad: ₩24,000 · 48,000 · 72,000 kada buwan",
+    "v.eduName": "Rehabilitation therapy ng Office of Education",
+    "v.eduOrg": "Jeju Office of Education",
+    "v.eduFig": "<strong>Hanggang ₩160,000</strong><span>kada buwan</span>",
+    "v.eduSub": "Ang babayaran lamang ay ang bahagi na lumalampas sa ₩160,000 (hal. ₩200,000 kada buwan → ₩40,000)",
+    "v.psyName": "Suporta sa sikolohiya ng bata at kabataan",
+    "v.psyOrg": "Jeju community service",
+    "v.psyFig": "<strong>₩126,000–162,000</strong><span>kada buwan</span>",
+    "v.psySub": "Sariling bayad: ₩18,000–54,000 kada buwan · walang kita na sinusuri",
+    "v.dysName": "Therapy sa dyslexia at dyscalculia",
+    "v.dysOrg": "Jeju Office of Education",
+    "v.dysFig": "<strong>Hanggang ₩1,500,000</strong><span>/ taon</span>",
+    "v.dysSub": "Kasama ang assessment · walang sariling bayad sa loob ng limitasyon",
+
+    /* —— consultation —— */
+    "counsel.kicker": "Konsultasyon at assessment",
+    "counsel.title": "Nagbibigay kami ng presyo<br class=\"br-sm\" /> pagkatapos ng konsultasyon",
+    "counsel.desc": "Nag-iiba ang halaga ayon sa uri ng assessment at kung gagamit ng voucher, kaya sabay naming inaayos sa konsultasyon.",
+    "counsel.fine": "40 minuto ang 1:1 na sesyon at dagdag na 10 minuto sa magulang — 50 minuto lahat. Sa hapon ng Lunes hanggang Biyernes, 2 hanggang 6, ayon sa iskedyul ng bata; sa bakasyon, 2–3 beses kada linggo.",
+    "price.n1": "Konsultasyon at assessment",
+    "price.v1": "Itinatakda pagkatapos ng konsultasyon",
+    "price.d1": "Kapag alam na namin kung anong assessment at ilang sesyon ang kailangan, ibibigay namin ang eksaktong halaga sa konsultasyon.",
+    "price.n2": "Karaniwang sariling bayad kapag may voucher",
+    "price.v2": "₩20,000–70,000<span> kada buwan</span>",
+    "price.d2": "Developmental rehab ₩0–80,000 · infant development ₩24,000–72,000 · sikolohiya ng bata at kabataan ₩18,000–54,000 kada buwan. Depende sa kita.",
+    "price.n3": "Kapag may suporta ng Office of Education",
+    "price.v3": "₩0 – ₩40,000<span> kada buwan</span>",
+    "price.d3": "Ang rehabilitation therapy ng special education ay hanggang ₩160,000 kada buwan, at ang dyslexia o dyscalculia ay hanggang ₩1,500,000 kada taon.",
+
+    /* —— first visit —— */
+    "first.kicker": "Unang pagbisita",
+    "first.title": "Ganito ang unang<br class=\"br-sm\" /> pagbisita",
+    "first.desc": "Apat na hakbang mula sa unang tanong hanggang sa unang sesyon. Kaunti lang ang dalhin — komportable lang po.",
+    "fs.t1": "Tumawag o mag-message",
+    "fs.p1": "Sabihin lang ang edad ng bata at ang ikinababahala ninyo ngayon.",
+    "fs.t2": "Unang konsultasyon at assessment",
+    "fs.p2": "Sa pakikipag-usap sa magulang at pagmamasid sa bata, nakikita namin ang kalagayan ngayon.",
+    "fs.t3": "Voucher at iskedyul",
+    "fs.p3": "Sabay naming inaayos ang tulong na maaaring makuha, oras at halaga.",
+    "fs.t4": "Simula ng sesyon",
+    "fs.p4": "Nagsisimula ang 1:1 na sesyon at usapan sa magulang, ayon sa layuning bagay sa bata.",
+    "faq.title": "Mga madalas itanong ng magulang",
+    "faq.q1": "Puwede bang konsultasyon lang muna, walang assessment?",
+    "faq.a1": "Opo, ayos lang ang konsultasyon lang. Mga 30 minuto ang unang konsultasyon, kasama ang pakikipag-usap sa magulang at pagmamasid sa bata. Kung kailangan ng assessment, ipapaliwanag namin ang uri, iskedyul at halaga sa oras na iyon. Depende sa bata, maaaring hindi pa handa ang resulta sa parehong araw.",
+    "faq.q2": "Puwede bang magpakonsulta bago mag-apply ng voucher?",
+    "faq.a2": "Opo. May konsultasyon at assessment kahit wala pang voucher, at sabay naming titingnan kung aling voucher ang bagay sa bata. Ang aktwal na aplikasyon at pagpili ay sa community center (sikolohiya ng bata at kabataan, infant development, developmental rehab) o sa paaralan at Office of Education (rehabilitation therapy, dyslexia at dyscalculia).",
+    "faq.q3": "Paano ang paradahan at waiting area?",
+    "faq.a3": "May libreng paradahan sa tabi ng gusali, at may iced tea at water purifier sa waiting room. Hiwalay ang comfort room ng lalaki at babae, at may wheelchair access. Sa bus, bumaba sa \"Hwabuk Nammun\" (3 minutong lakad) o \"Jeju Dongjung Middle School\" (4 na minutong lakad).",
+    "faq.q4": "Gaano kahaba ang sesyon at paano ang usapan sa magulang?",
+    "faq.a4": "40 minuto ang 1:1 na sesyon at dagdag na 10 minuto sa magulang — 50 minuto lahat. Sa hapon ng Lunes hanggang Biyernes, 2 hanggang 6, ayon sa iskedyul ng bata; sa bakasyon, 2–3 beses kada linggo. Ibinabahagi rin namin ang ginawa sa sesyon at mga gawain sa bahay.",
+
+    /* —— group —— */
+    "group.kicker": "Grupo ng social skills",
+    "group.title": "Pag-aaral ng usapan<br />kasama ang kapwa bata",
+    "group.p": "Isang speech-language pathologist at hanggang apat na bata. Hinahati sa mababa at mataas na baitang ng elementarya, at pagkatapos ng konsultasyon, sabay naming itinatakda ang layunin ng grupo at ng bawat bata.",
+    "group.cta": "Magtanong tungkol sa grupo",
+    "gf.k1": "1 : 4",
+    "gf.v1": "Isang speech-language pathologist · hanggang 4 na bata",
+    "gf.k2": "Mababa · Mataas",
+    "gf.v2": "Hiwalay na grupo sa mababa at mataas na baitang",
+    "gf.k3": "2 hakbang",
+    "gf.v3": "Konsultasyon → layunin ng grupo at indibidwal",
+
+    /* —— cases —— */
+    "cases.kicker": "Mga kuwento ng pag-unlad",
+    "cases.title": "Pagbabagong<br class=\"br-sm\" /> hinubog ng panahon",
+    "cases.desc": "Mga kuwento at tala ng programa mula sa blog ng center. Iba-iba ang bilis ng bawat bata.",
+    "case1.tag": "Dyslexia therapy",
+    "case1.title": "Isang batang Grade 3, labing-isang buwan",
+    "case1.body": "Mula sa phonological awareness hanggang decoding at pag-unawa, dalawang beses kada linggo nang 60 minuto. Standard score sa decoding 108, pag-unawa sa binasa 94 — malapit na sa antas ng edad.",
+    "case1.link": "Basahin ang kuwento →",
+    "case2.tag": "Articulation therapy",
+    "case2.title": "Anim na buwan ng pagbabago sa bigkas",
+    "case2.body": "Mula 77.1% naging 100% ang katumpakan ng katinig — bunga ng lingguhang sesyon at pagsasanay sa bahay.",
+    "case2.link": "Basahin ang kuwento →",
+    "case3.tag": "Grupo ng social skills",
+    "case3.title": "Labing-isang sesyon ng pakikipag-usap",
+    "case3.body": "Pagsusuri ng sitwasyon, paghihintay ng turno at aktibong pakikinig, sinanay sa role-play at board games.",
+    "case3.link": "Tingnan ang programa →",
+    "case4.tag": "Language therapy",
+    "case4.title": "Dalawang taon, kakaunti ang salita",
+    "case4.body": "Sa 24 na buwan, nauunawaan ng karamihan ang 200–300 salita at nakakabuo ng dalawang-salitang pangungusap. Kung mas kaunti, matutukoy ng assessment ang kalagayan.",
+    "case4.link": "Tingnan ang mga milestone →",
+    "case5.tag": "Pagbasa at pagsulat",
+    "case5.title": "Para sa batang nahihirapang bumasa",
+    "case5.body": "Kung napagpapalit ang magkatulad na letra o madalas mawala ang huling katinig, suriin muna ang dyslexia.",
+    "case5.link": "Tingnan ang checklist →",
+    "caseCta.tag": "Konsultasyon",
+    "caseCta.title": "Paano kaya<br class=\"br-sm\" /> magbabago ang anak ko?",
+    "caseCta.body": "Ikuwento sa telepono ang ikinababahala ninyo. Sabay naming aayusin ang susunod na hakbang.",
+
+    /* —— news —— */
+    "news.kicker": "Balita sa center",
+    "news.title": "Higit pa sa blog",
+    "news.i1": "Grupo ng social skills — bagong miyembro",
+    "news.tag1": "Bago",
+    "news.i2": "Pagkuha ng language therapy para sa Hulyo",
+    "news.tag2": "Pagkuha",
+    "news.i3": "Pagkaantala sa wika: 24 at 36 buwang milestone",
+    "news.tag3": "Gabay",
+    "news.i4": "Dyslexia therapy sa Jeju: kapag mahirap bumasa at sumulat",
+    "news.tag4": "Gabay",
+    "news.i5": "2026 developmental rehabilitation service — buong gabay",
+    "news.tag5": "Voucher",
+    "news.i6": "2026 suporta sa pag-unlad ng sanggol at maliliit na bata",
+    "news.tag6": "Voucher",
+    "news.more": "Tingnan lahat ng post →",
+
+    /* —— visit —— */
+    "visit.kicker": "Paghahanap sa amin",
+    "visit.title": "Jeju Hwabuk —<br />halina nang komportable",
+    "visit.addr": "Ika-3 palapag, 214 Iljudong-ro, Lungsod ng Jeju, Jeju-do, Korea<br /><span>(lot no.) Hwabuk 1-dong 2053-1</span>",
+    "visit.copyLabel": "Kopyahin ang address",
+    "visit.naver": "Direksyon sa Naver Map",
+    "visit.kakao": "Direksyon sa KakaoMap",
+    "visit.bus1": "\"Hwabuk Nammun\" bus stop, 3 minutong lakad",
+    "visit.bus2": "\"Jeju Dongjung Middle School\" bus stop, 4 na minutong lakad",
+    "visit.bus3": "Libreng paradahan sa tabi ng gusali",
+    "visit.hoursTitle": "Oras ng pagbubukas",
+    "hour.weekdays": "Lunes – Biyernes",
+    "hour.sat": "Sabado",
+    "hour.sun": "Linggo",
+    "hour.sunValue": "Sarado",
+    "hour.lunch": "Tanghalian",
+    "hour.lunchValue": "12:00 – 13:00",
+    "visit.note": "Sarado sa Disyembre 25",
+    "visit.facTitle": "Pasilidad",
+    "fac1": "Lugar ng paghihintay",
+    "fac2": "Comfort room ng lalaki / babae",
+    "fac3": "May wheelchair access",
+    "visit.credit": "Larawan: blog ng Kyunghee Center",
+    "visit.alt1": "Waiting room na may iced-water purifier",
+    "visit.alt2": "Maliwanag na therapy room na may mga guhit ng bata at kagamitan",
+    "visit.alt3": "Rack ng sapatos at lagayan ng payong sa pasukan",
+
+    /* —— copy button —— */
+    "copy.done": "Nakopya ✓",
+    "copy.ok": "Nakopya ang address.",
+    "copy.fail": "Hindi nakopya. Pindutin nang matagal ang address para kopyahin.",
+
+    /* —— cta —— */
+    "cta.title": "May tanong?<br class=\"br-sm\" /> Magtanong muna sa amin",
+    "cta.p": "Maaari kayong magtanong sa telepono o sa Naver TalkTalk.",
+    "cta.blog": "Blog · Booking",
+
+    /* —— app —— */
+    "app.kicker": "App para sa magulang",
+    "app.badge": "Paparating na",
+    "app.title": "Mula sa iskedyul<br class=\"br-sm\" /> hanggang sa tala ng sesyon,<br />nasa kamay ninyo",
+    "app.lead": "Inihahanda namin ang Kyunghee Center app para sa mga magulang <span class=\"nowrap\">(Android · iOS)</span>. Ang ibinabahagi namin ngayon sa telepono at blog, makikita ninyo nang sabay sa app.",
+    "app.phoneLabel": "Preview ng app para sa magulang: sesyon ngayon at attendance, bagong tala ng sesyon, at abiso ng make-up class",
+    "app.phoneBrand": "Kyunghee",
+    "phone.childName": "Jiwoo",
+    "phone.avatar": "J",
+    "phone.childMeta": "Speech therapy · Martes · Huwebes",
+    "phone.today": "Sesyon ngayon",
+    "phone.time": "4:00 PM <span>Gng. Kim Haneul</span>",
+    "phone.teacher": "Gng. Kim Haneul",
+    "phone.attend": "Dumalo",
+    "phone.noteKicker": "Bagong tala ng sesyon",
+    "phone.noteText": "Naipost na ang ika-3 sesyon ng Nobyembre",
+    "phone.noticeBadge": "Abiso",
+    "phone.noticeText": "Make-up · Miy, Dis 10",
+    "phone.nextKicker": "Susunod na sesyon",
+    "phone.nextLine": "<strong>Martes, Disyembre 9</strong> 4:00 PM",
+    "phone.progress": "Sesyon ngayong buwan",
+    "phone.tab1": "Home",
+    "phone.tab2": "Iskedyul",
+    "phone.tab3": "Tala",
+    "phone.tab4": "Abiso",
+    "app.caption": "Preview ng app · bago ilabas",
+    "f1t": "Iskedyul at attendance",
+    "f1p": "Makita agad sa app ang oras ng sesyon ngayon, ang guro at ang attendance.",
+    "f2t": "Pagbasa ng tala ng sesyon",
+    "f2p": "Basahin anumang oras ang tala ng guro sa bawat sesyon at ang mga gawain sa bahay.",
+    "f3t": "Make-up class at abiso ng center",
+    "f3p": "Kapag may make-up class o abiso ang center, ipapaalam ng app para hindi ito malampasan.",
+    "store.googleCap": "GET IT ON",
+    "store.appleCap": "I-download sa",
+    "store.ready": "Paparating na",
+    "store.note": "Hindi pa mai-install ang app dahil bago pa ito ilabas. Kapag nailabas na, mai-install ito agad dito, at mauuna ang balita sa <a href=\"https://blog.naver.com/khcenter\" target=\"_blank\" rel=\"noopener\">blog ng center</a>.",
+
+    /* —— footer / mobile bar —— */
+    "footer.name": "Kyunghee Language &amp; Psychological Support Center",
+    "footer.meta": "Direktor Ko Kyunghee · itinatag 2011 · Ika-3 palapag, 214 Iljudong-ro, Lungsod ng Jeju, Jeju-do",
+    "footer.blog": "Blog",
+    "footer.fine": "© 2026 Kyunghee Language &amp; Psychological Support Center. All rights reserved.",
+    "mobilebar.label": "Mabilisang ugnayan",
+    "mobilebar.call": "Tumawag",
+    "mobilebar.blog": "Mag-message",
+
+    /* —— quiz UI —— */
+    "quiz.close": "Isara",
+    "quiz.yes": "Oo",
+    "quiz.no": "Hindi",
+    "quiz.unknown": "Hindi sigurado",
+    "quiz.back": "Nakaraang tanong",
+    "quiz.time": "2–3 tanong · mga 30 segundo",
+    "quiz.titleSuffix": "— pagsusuri ng kwalipikasyon",
+    "quiz.badgeHigh": "Malamang kwalipikado",
+    "quiz.badgePartial": "May ilang kailangang kumpirmahin",
+    "quiz.partialLede": "May bahagi ng sagot na kailangang kumpirmahin. Tingnan ang mga tala sa ibaba, at itanong ang natitira sa community center o sa konsultasyon.",
+    "quiz.reasonNo": "Hindi ito tugma sa kondisyon.",
+    "quiz.reasonUnknown": "Hindi nakumpirma — sabay nating titingnan sa konsultasyon.",
+    "quiz.nextLabel": "Susunod na hakbang",
+    "quiz.cta": "Tumawag 064-756-1010",
+    "quiz.restart": "Suriin muli",
+    "quiz.fine": "Pansamantalang pagsusuri lang ito. Ang aktwal na kwalipikasyon at halaga ng tulong ay nakasalalay sa pagsusuri ng community center o Office of Education at sa kita ng pamilya."
+  },
+
+  quiz: {
+    rehab: {
+      name: "Developmental rehabilitation service",
+      org: "Ministry of Health and Welfare · mga batang may kapansanan na wala pang 18 taong gulang",
+      questions: [
+        { label: "Edad", q: "Wala pa bang 18 taong gulang ang anak ninyo?", hint: "Kung nag-aaral pa, maaaring magpatuloy hanggang sa buwang mag-20 taon ang bata." },
+        { label: "Rehistro ng kapansanan o referral", q: "Nakarehistro ba ang anak ninyo bilang may kapansanan — paningin, pandinig, pagsasalita, isip, autism o cerebral palsy?", hint: "Kung hindi pa nakarehistro at wala pang 9 na taong gulang, maaaring mag-apply gamit ang referral ng espesyalista at mga talaan ng assessment." },
+        { label: "Kita", q: "Ang kita ng sambahayan ba ay 180% ng median o mas mababa?", hint: "Sinusuri sa health insurance contribution. Sa 2026, ang 4-kataong sambahayan na may employee insurance ay kwalipikado sa ₩432,308 o mas mababa kada buwan." }
+      ],
+      highLede: "Kung tatlo ang tugma, malamang kwalipikado ang anak ninyo. Ang voucher ay ₩180,000–260,000 kada buwan, at ang sariling bayad ay ₩0–80,000.",
+      next: [
+        "Mag-apply sa community center (행정복지센터) — ID, health insurance payment certificate, at (kung wala pang 9) referral at mga talaan ng assessment",
+        "Tumawag muna sa amin at tutulungan namin kayong iplano ang assessment at mga dokumento. 064-756-1010"
+      ]
+    },
+    infant: {
+      name: "Suporta sa pag-unlad ng sanggol at maliliit na bata",
+      org: "Jeju community service · edad 0–6",
+      questions: [
+        { label: "Edad", q: "Ang anak ninyo ba ay 0 hanggang 6 na taong gulang?", hint: "Mula 0 hanggang 6 na taon, ayon sa taon ng kapanganakan." },
+        { label: "Batayan ng pag-unlad", q: "Sabi ba sa developmental screening ng inyong anak na 'kailangan ng karagdagang pagsusuri', o may assessment na nagpapakita ng pagkaantala o borderline, o may opinyon ng doktor?", hint: "Isa lang ang kailangan: notice ng screening result, rekomendasyon ng institution kasama ang resulta ng assessment, o diagnosis o opinyon ng doktor." },
+        { label: "Kita", q: "Ang kita ng sambahayan ba ay 160% ng median o mas mababa?", hint: "Partikular na pamantayan ng Jeju, sinusuri sa health insurance contribution." }
+      ],
+      highLede: "Kung tatlo ang tugma, malamang kwalipikado ang anak ninyo. Sa ₩240,000 kada buwang serbisyo, ₩168,000–216,000 ang sakop at ₩24,000–72,000 ang sariling bayad kada buwan.",
+      next: [
+        "Mag-apply sa community center — notice ng screening result, o rekomendasyon kasama ang resulta ng assessment, o opinyon ng doktor",
+        "Sa konsultasyon, sabay naming iplano ang developmental assessment at direksyon ng mga sesyon. 064-756-1010"
+      ]
+    },
+    edu: {
+      name: "Rehabilitation therapy ng Office of Education",
+      org: "Jeju Special Self-Governing Provincial Office of Education · special education students",
+      questions: [
+        { label: "Special education status", q: "Special education student ba ang anak ninyo (o batang may kapansanan na wala pang 5) na nag-aaral sa kindergarten, elementarya, middle o high school, o special school sa Jeju?", hint: "Kailangang napili ang bata bilang special education student para makapag-apply." },
+        { label: "Pag-apply sa paaralan", q: "Maaari bang mag-apply sa paaralan pagkatapos kausapin ang homeroom o special education teacher?", hint: "Pupunan ng magulang ang form at isusumite sa paaralan; ipapasa ito ng paaralan sa Office of Education." },
+        { label: "Walang overlap sa ibang suporta", q: "Maaari bang pumili ng isa lang para hindi mag-overlap sa therapy sa ospital o visiting therapy?", hint: "Isa lang sa tatlong uri ang puwedeng gamitin." }
+      ],
+      highLede: "Kung tatlo ang tugma, malamang kwalipikado ang anak ninyo. Hanggang ₩160,000 kada buwan ang sakop, at ang babayaran lamang ay ang bahaging lumalampas.",
+      next: [
+        "Pupunan ng magulang ang form at isusumite sa paaralan → ipapasa ng paaralan sa Office of Education",
+        "Pagkatapos maibigay ang Jeju Hope Sharing Card, magbayad sa center — sa ₩200,000 kada buwan, ₩40,000 ang sariling bayad."
+      ]
+    },
+    psych: {
+      name: "Suporta sa sikolohiya ng bata at kabataan",
+      org: "Jeju community service · edad 3–18",
+      questions: [
+        { label: "Edad", q: "Ang anak ninyo ba ay 3 hanggang 18 taong gulang?", hint: "Ayon sa taon ng kapanganakan. Kung nasa high school, maaaring hanggang 19 sa ilang kaso." },
+        { label: "Hirap sa damdamin o pag-uugali", q: "May hirap ba sa damdamin o pag-uugali ang bata — pagkabalisa, kalungkutan, konsentrasyon, pakikisama sa kapwa bata, pagsuway o pag-uugali?", hint: "Kung makikita na nasa risk ng problema sa pag-uugali, maaaring mag-apply." },
+        { label: "Mga dokumentong susuporta", q: "Kaya ba ninyong ibigay ang isa sa: diagnosis o opinyon ng doktor, opinyon ng espesyalista (clinical psychologist, school counsellor, level-1 speech-language pathologist) kasama ang resulta ng assessment, o rekomendasyon ng paaralan o institution?", hint: "Maaari ring dito sa center gawin ang assessment at gamitin ang opinyon namin." }
+      ],
+      highLede: "Kung tatlo ang tugma, malamang kwalipikado ang anak ninyo. Walang kita na sinusuri: ₩126,000–162,000 kada buwan ang sakop at ₩18,000–54,000 ang sariling bayad (₩144,000 kung lumalampas sa 160% ang kita).",
+      next: [
+        "Mag-apply sa community center — ID, health insurance payment certificate, isa sa diagnosis, opinyon o rekomendasyon, at resulta ng assessment",
+        "Kapag napili, 12 buwan ang serbisyo at puwedeng mag-renew nang isang beses. Konsultasyon 064-756-1010"
+      ]
+    },
+    dyslexia: {
+      name: "Suporta sa therapy ng dyslexia at dyscalculia",
+      org: "Jeju Special Self-Governing Provincial Office of Education · Grade 1–9",
+      questions: [
+        { label: "Baitang", q: "Ang anak ninyo ba ay Grade 1 hanggang Grade 9 sa paaralan sa Jeju?", hint: "Kailangang nag-aaral sa paaralan sa Jeju." },
+        { label: "Hirap sa pagbasa at pagsulat", q: "May malinaw bang hirap sa pagbasa at pagsulat (o sa bilang) ang bata?", hint: "Kasama ang pagpapalit ng magkatulad na letra o madalas na pagkawala ng huling katinig." },
+        { label: "Assessment at opinyon ng guro", q: "Kaya ba ninyong ibigay ang resulta ng assessment sa loob ng isang taon (wika, IQ, pagbasa at pagsulat) o diagnosis ng doktor, kasama ang sulat na opinyon ng homeroom teacher?", hint: "Maaari ring dito sa center gawin ang assessment." }
+      ],
+      highLede: "Kung tatlo ang tugma, malamang kwalipikado ang anak ninyo. Hanggang ₩1,500,000 kada taon ang sakop, kasama ang assessment, at walang sariling bayad sa loob ng limitasyon.",
+      next: [
+        "Ihanda ang opinyon ng homeroom teacher at resulta ng assessment at mag-apply sa paaralan → isusumite ng paaralan sa Elementary Education Division ng Office of Education",
+        "Hindi ito maaaring pagsabayin sa learning clinic voucher o developmental rehabilitation (wika).",
+        "Ginagawa namin ang dyslexia assessment at mga sesyon sa center. 064-756-1010"
+      ]
+    }
+  }
+};

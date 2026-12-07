@@ -2,6 +2,27 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var header = document.getElementById("header");
 
+  /* ---------- 다국어 도우미 ---------- */
+  var I18N = window.KHC_I18N || null;
+
+  function tr(key, fallback) {
+    if (I18N) {
+      var value = I18N.t(key);
+      if (value) return value;
+    }
+    return fallback;
+  }
+
+  function currentPack() {
+    return I18N && I18N.pack ? I18N.pack() : null;
+  }
+
+  function quizData(key) {
+    var pack = currentPack();
+    if (pack && pack.quiz && pack.quiz[key]) return pack.quiz[key];
+    return QUIZZES[key] || null;
+  }
+
   function onScrollHeader() {
     if (!header) return;
     if (window.scrollY > 12) header.classList.add("is-scrolled");
@@ -18,7 +39,7 @@
     if (!navToggle || !header) return;
     header.classList.toggle("is-menu-open", open);
     navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    navToggle.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+    navToggle.setAttribute("aria-label", open ? tr("menu.close", "메뉴 닫기") : tr("menu.open", "메뉴 열기"));
   }
 
   if (navToggle) {
@@ -86,15 +107,15 @@
       copyText(text).then(function (ok) {
         if (ok) {
           copyBtn.classList.add("is-copied");
-          if (label) label.textContent = "복사됨 ✓";
-          if (copyStatus) copyStatus.textContent = "주소가 복사되었습니다.";
+          if (label) label.textContent = tr("copy.done", "복사됨 ✓");
+          if (copyStatus) copyStatus.textContent = tr("copy.ok", "주소가 복사되었습니다.");
         } else {
-          if (copyStatus) copyStatus.textContent = "복사가 되지 않았어요. 주소를 길게 눌러 직접 복사해 주세요.";
+          if (copyStatus) copyStatus.textContent = tr("copy.fail", "복사가 되지 않았어요. 주소를 길게 눌러 직접 복사해 주세요.");
         }
         window.clearTimeout(copyTimer);
         copyTimer = window.setTimeout(function () {
           copyBtn.classList.remove("is-copied");
-          if (label) label.textContent = "주소 복사";
+          if (label) label.textContent = tr("visit.copyLabel", "주소 복사");
           if (copyStatus) copyStatus.textContent = "";
         }, 2200);
       });
@@ -239,7 +260,7 @@
   var modal = document.getElementById("quiz-modal");
   var quizBody = document.getElementById("quiz-body");
   var dialog = modal ? modal.querySelector(".quiz-dialog") : null;
-  var current = null;
+  var currentKey = null;
   var answers = [];
   var lastFocus = null;
 
@@ -263,13 +284,14 @@
   }
 
   function renderQuestion() {
-    var quiz = current;
+    var quiz = quizData(currentKey);
+    if (!quiz) return;
     var i = answers.length;
     var item = quiz.questions[i];
     var pct = Math.round(((i + 1) / quiz.questions.length) * 100);
     quizBody.innerHTML =
       '<p class="quiz-org">' + esc(quiz.org) + "</p>" +
-      '<h3 class="quiz-title" id="quiz-title" tabindex="-1">' + esc(quiz.name) + " 대상 확인</h3>" +
+      '<h3 class="quiz-title" id="quiz-title" tabindex="-1">' + esc(quiz.name) + " " + esc(tr("quiz.titleSuffix", "대상 확인")) + "</h3>" +
       '<div class="quiz-progress">' +
         '<span class="quiz-track"><i style="width:' + pct + '%"></i></span>' +
         "<span>" + (i + 1) + " / " + quiz.questions.length + "</span>" +
@@ -277,28 +299,29 @@
       '<p class="quiz-q">' + esc(item.q) + "</p>" +
       '<p class="quiz-hint">' + esc(item.hint) + "</p>" +
       '<div class="quiz-options">' +
-        '<button type="button" data-answer="yes">예</button>' +
-        '<button type="button" data-answer="no">아니오</button>' +
-        '<button type="button" data-answer="unknown">잘 모르겠어요</button>' +
+        '<button type="button" data-answer="yes">' + esc(tr("quiz.yes", "예")) + "</button>" +
+        '<button type="button" data-answer="no">' + esc(tr("quiz.no", "아니오")) + "</button>" +
+        '<button type="button" data-answer="unknown">' + esc(tr("quiz.unknown", "잘 모르겠어요")) + "</button>" +
       "</div>" +
       '<div class="quiz-nav">' +
-        '<button type="button" data-quiz-back' + (i === 0 ? " hidden" : "") + ">이전 질문</button>" +
-        "<span>2~3문항 · 약 30초</span>" +
+        '<button type="button" data-quiz-back' + (i === 0 ? " hidden" : "") + ">" + esc(tr("quiz.back", "이전 질문")) + "</button>" +
+        "<span>" + esc(tr("quiz.time", "2~3문항 · 약 30초")) + "</span>" +
       "</div>";
     var first = quizBody.querySelector('[data-answer="yes"]');
     if (first) first.focus({ preventScroll: true });
   }
 
   function renderResult() {
-    var quiz = current;
+    var quiz = quizData(currentKey);
+    if (!quiz) return;
     var allYes = answers.every(function (a) { return a === "yes"; });
     var checks = "";
     quiz.questions.forEach(function (q, idx) {
       var a = answers[idx];
       if (a === "yes") return;
       var reason = a === "no"
-        ? "이번 조건에는 해당하지 않아요."
-        : "확인되지 않았어요. 상담 때 함께 확인해 드립니다.";
+        ? tr("quiz.reasonNo", "이번 조건에는 해당하지 않아요.")
+        : tr("quiz.reasonUnknown", "확인되지 않았어요. 상담 때 함께 확인해 드립니다.");
       checks += "<li><strong>" + esc(q.label) + "</strong> — " + esc(reason) + "</li>";
     });
 
@@ -308,19 +331,19 @@
 
     quizBody.innerHTML =
       '<div class="quiz-result ' + (allYes ? "is-high" : "is-partial") + '">' +
-        '<span class="quiz-badge">' + (allYes ? "대상 가능성이 높아요" : "일부 조건 확인이 필요해요") + "</span>" +
+        '<span class="quiz-badge">' + esc(allYes ? tr("quiz.badgeHigh", "대상 가능성이 높아요") : tr("quiz.badgePartial", "일부 조건 확인이 필요해요")) + "</span>" +
         '<h3 class="quiz-title" id="quiz-title" tabindex="-1">' + esc(quiz.name) + "</h3>" +
         '<p class="quiz-result-lede">' +
-          (allYes ? esc(quiz.highLede) : "답변 중 확인이 필요한 항목이 있어요. 아래 내용을 보시고, 주민센터나 센터 상담에서 마저 확인해 보세요.") +
+          (allYes ? esc(quiz.highLede) : esc(tr("quiz.partialLede", "답변 중 확인이 필요한 항목이 있어요. 아래 내용을 보시고, 주민센터나 센터 상담에서 마저 확인해 보세요."))) +
         "</p>" +
         (checks ? '<ul class="quiz-checks">' + checks + "</ul>" : "") +
-        '<p class="quiz-next-label">다음 단계</p>' +
+        '<p class="quiz-next-label">' + esc(tr("quiz.nextLabel", "다음 단계")) + "</p>" +
         '<ol class="quiz-next">' + next + "</ol>" +
         '<div class="quiz-actions">' +
-          '<a class="btn btn-primary" href="tel:0647561010">064-756-1010 상담</a>' +
-          '<button class="btn btn-ghost" type="button" data-quiz-restart>다시 확인</button>' +
+          '<a class="btn btn-primary" href="tel:0647561010">' + esc(tr("quiz.cta", "064-756-1010 상담")) + "</a>" +
+          '<button class="btn btn-ghost" type="button" data-quiz-restart>' + esc(tr("quiz.restart", "다시 확인")) + "</button>" +
         "</div>" +
-        '<p class="quiz-fine">이 결과는 간단한 확인용입니다. 실제 대상 여부와 지원 금액은 주민센터·교육청 심사와 소득 구간에 따라 정해집니다.</p>' +
+        '<p class="quiz-fine">' + esc(tr("quiz.fine", "이 결과는 간단한 확인용입니다. 실제 대상 여부와 지원 금액은 주민센터·교육청 심사와 소득 구간에 따라 정해집니다.")) + "</p>" +
       "</div>";
 
     var restart = quizBody.querySelector("[data-quiz-restart]");
@@ -328,8 +351,8 @@
   }
 
   function openQuiz(key, trigger) {
-    if (!modal || !QUIZZES[key]) return;
-    current = QUIZZES[key];
+    if (!modal || !quizData(key)) return;
+    currentKey = key;
     answers = [];
     lastFocus = trigger || document.activeElement;
     modal.hidden = false;
@@ -343,7 +366,7 @@
     if (!modal) return;
     modal.hidden = true;
     document.body.classList.remove("is-locked");
-    current = null;
+    currentKey = null;
     answers = [];
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus({ preventScroll: true });
   }
@@ -360,18 +383,18 @@
         return;
       }
       var ans = e.target.closest("[data-answer]");
-      if (ans && current) {
+      if (ans && currentKey) {
         answers.push(ans.getAttribute("data-answer"));
-        if (answers.length >= current.questions.length) renderResult();
+        if (answers.length >= quizData(currentKey).questions.length) renderResult();
         else renderQuestion();
         return;
       }
-      if (e.target.closest("[data-quiz-back]") && current) {
+      if (e.target.closest("[data-quiz-back]") && currentKey) {
         answers.pop();
         renderQuestion();
         return;
       }
-      if (e.target.closest("[data-quiz-restart]") && current) {
+      if (e.target.closest("[data-quiz-restart]") && currentKey) {
         answers = [];
         renderQuestion();
       }
