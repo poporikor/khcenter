@@ -737,22 +737,50 @@ section[id] { scroll-margin-top: 88px; }
 .app-feature-copy p { margin-top: 4px; font-size: 13.5px; color: #BFD1C2; line-height: 1.7; }
 
 .app-stores { grid-area: stores; margin-top: 34px; }
-.app-store-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.store-btn {
-  display: inline-flex; align-items: center; gap: 12px; min-width: 186px;
-  padding: 11px 18px 11px 16px; border-radius: 14px;
-  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #E9F0EA; font: inherit; text-align: left;
-  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+.app-store-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* 스토어 공식 배지 스타일 (검정 라운드 사각형 · 공식 아이콘 · 2단 로고타입) */
+.store-item { position: relative; display: inline-flex; }
+.store-badge {
+  display: inline-flex; align-items: center; gap: 13px;
+  min-width: 188px; height: 58px; padding: 0 20px 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 11px;
+  background: #111111;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 58%);
+  color: #FFFFFF; font: inherit; text-align: left;
+  box-shadow: 0 8px 20px rgba(8, 16, 12, 0.26);
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
 }
-.store-btn svg { width: 23px; height: 23px; flex: none; color: #D5E5D7; }
-.store-btn > span { display: block; }
-.store-name { display: block; font-size: 14.5px; font-weight: 500; color: #FFFFFF; line-height: 1.35; }
-.store-sub { display: block; font-size: 11.5px; color: #B4C6B8; line-height: 1.4; }
-.store-btn[disabled] { cursor: default; }
-.store-btn[disabled]:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.18); }
-a.store-btn { cursor: pointer; }
-a.store-btn:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.32); }
+.store-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.store-icon svg { display: block; }
+.store-icon-play svg { width: 26px; height: 29px; }
+.store-icon-apple svg { width: 21px; height: 26px; }
+.store-text { display: block; }
+.store-cap {
+  display: block; font-size: 10px; line-height: 1.3;
+  letter-spacing: 0.055em; color: #CFCFCF; font-weight: 400;
+}
+.store-name {
+  display: block; margin-top: 1px; font-size: 19px; line-height: 1.15;
+  font-weight: 500; letter-spacing: -0.012em; color: #FFFFFF;
+}
+.store-badge[disabled] { cursor: default; }
+.store-badge[disabled]:hover { border-color: rgba(255, 255, 255, 0.34); }
+a.store-badge { cursor: pointer; }
+a.store-badge:hover { border-color: rgba(255, 255, 255, 0.62); box-shadow: 0 10px 24px rgba(8, 16, 12, 0.34); }
+
+/* 배지 위에 얹는 "출시 준비 중" 필 */
+.store-flag {
+  position: absolute; top: -10px; right: 12px;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 20px; padding: 0 9px; border-radius: 999px;
+  background: #FBF9F4; color: #33503F;
+  font-size: 10.5px; font-weight: 500; line-height: 1; letter-spacing: 0.01em;
+  border: 1px solid rgba(51, 80, 63, 0.16);
+  box-shadow: 0 3px 8px rgba(8, 16, 12, 0.28);
+  white-space: nowrap; pointer-events: none;
+}
+.store-flag-dot { width: 5px; height: 5px; border-radius: 50%; background: #7FA98C; }
 .app-stores-note { margin-top: 14px; max-width: 520px; font-size: 13px; color: #B4C6B8; line-height: 1.75; }
 .app-stores-note a { color: #DCEBDD; text-decoration: underline; text-underline-offset: 3px; }
 .app-stores-note a:hover { color: #FFFFFF; }
@@ -852,8 +880,9 @@ a.store-btn:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(25
   .app-features li { gap: 14px; padding: 16px 0; }
   .app-feature-icon { width: 38px; height: 38px; border-radius: 12px; }
   .app-feature-copy strong { font-size: 16.5px; }
-  .app-store-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .store-btn { width: 100%; min-width: 0; }
+  .app-store-row { display: grid; grid-template-columns: 1fr; gap: 22px; }
+  .store-item { display: flex; }
+  .store-badge { width: 100%; min-width: 0; justify-content: center; padding: 0 18px; gap: 12px; }
   .app-stores-note { font-size: 12.5px; }
 }
 
