@@ -92,7 +92,7 @@ try {
   const serviceTypePresets = [
     { code: "dev_rehab", name: "발달재활", category: "voucher", cycle: "evoucher_3period", badge: "sage", order: 1 },
     { code: "infant_dev", name: "영유아발달지원", category: "local", cycle: "evoucher_3period", badge: "blue", order: 2 },
-    { code: "edu_office", name: "교육청", category: "edu", cycle: "monthly", badge: "lavender", order: 3 },
+    { code: "edu_office", name: "교육청 바우처", category: "edu", cycle: "monthly", badge: "lavender", order: 3 },
     { code: "child_psy", name: "아동·청소년 심리지원", category: "local", cycle: "evoucher_3period", badge: "coral", order: 4 },
     { code: "private", name: "일반 자비", category: "private", cycle: "immediate", badge: "sand", order: 5 },
     { code: "school_support", name: "학교지원", category: "school", cycle: "term", badge: "amber", order: 6 },
@@ -158,6 +158,8 @@ try {
     );
   }
 
+  await db.query("SELECT app.seed_service_profile_defaults($1)", [TENANT_A]);
+
   const clients = {
     haneul: id(),
     seojun: id(),
@@ -182,6 +184,7 @@ try {
     [TENANT_A, clients.haneul, guardians.kim, clients.seojun, clients.jiwoo, guardians.lee],
   );
 
+  const registrations = {};
   for (const registration of [
     { client: "haneul", code: "dev_rehab", area: "speech", status: "active", exceptionStatus: "none" },
     {
@@ -198,13 +201,15 @@ try {
     { client: "jiwoo", code: "edu_office", area: "speech", status: "active", exceptionStatus: "none" },
     { client: "jiwoo", code: "private", area: null, status: "active", exceptionStatus: "none" },
   ]) {
+    const registrationId = id();
+    registrations[`${registration.client}:${registration.code}`] = registrationId;
     await db.query(
       `INSERT INTO client_service_registrations
          (id, tenant_id, client_id, service_type_id, area, area_memo, status, exception_status,
           exception_reason, exception_evidence, requested_by, created_by)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)`,
       [
-        id(),
+        registrationId,
         TENANT_A,
         clients[registration.client],
         serviceTypes[registration.code],
@@ -215,6 +220,73 @@ try {
         registration.reason ?? null,
         registration.evidence ?? null,
         registration.requestedBy ?? null,
+      ],
+    );
+  }
+
+  // 바우처 잔여는 수기 입력·차감. 소멸 예정 1건과 잔여 부족을 데모로 둔다.
+  for (const account of [
+    { key: "haneul:dev_rehab", remaining: 2, expiresIn: 20 },
+    { key: "seojun:infant_dev", remaining: 1, expiresIn: 80 },
+    { key: "jiwoo:edu_office", remaining: 8, expiresIn: 200 },
+  ]) {
+    const [, code] = account.key.split(":");
+    const version = (
+      await db.query(
+        `SELECT v.id, v.monthly_session_limit, v.term_session_limit, v.grade_table->0 AS grade
+         FROM service_profile_versions v
+         JOIN service_types st ON st.id = v.service_type_id AND st.tenant_id = v.tenant_id
+         WHERE v.tenant_id = $1 AND st.code = $2
+         ORDER BY v.version DESC LIMIT 1`,
+        [TENANT_A, code],
+      )
+    ).rows[0];
+    const grade = version.grade;
+    await db.query(
+      `INSERT INTO voucher_accounts
+         (tenant_id, registration_id, profile_version_id, grade_code, grade_label, income_basis,
+          government_support, self_pay, period_start, period_end, monthly_limit, term_limit,
+          remaining_sessions, expires_on, created_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
+               date_trunc('year', current_date)::date,
+               (date_trunc('year', current_date) + interval '1 year - 1 day')::date,
+               $9, $10, $11, (current_date + ($12 || ' days')::interval)::date, $13)`,
+      [
+        TENANT_A,
+        registrations[account.key],
+        version.id,
+        grade.code,
+        grade.label,
+        grade.incomeBasis,
+        grade.governmentSupport,
+        grade.selfPay,
+        version.monthly_session_limit,
+        version.term_session_limit,
+        account.remaining,
+        String(account.expiresIn),
+        users.owner.id,
+      ],
+    );
+  }
+
+  for (const payment of [
+    { client: "haneul", code: "dev_rehab", category: "copay", amount: 10000, memo: "본인부담 수납(가짜)" },
+    { client: "jiwoo", code: "private", category: "private", amount: 70000, memo: "자비 회기 수납(가짜)" },
+  ]) {
+    await db.query(
+      `INSERT INTO payments
+         (tenant_id, client_id, service_registration_id, billing_month, category, amount,
+          paid_on, method, memo, created_by)
+       VALUES ($1, $2, $3, date_trunc('month', current_date)::date, $4, $5,
+               current_date, '카드', $6, $7)`,
+      [
+        TENANT_A,
+        clients[payment.client],
+        registrations[`${payment.client}:${payment.code}`],
+        payment.category,
+        payment.amount,
+        payment.memo,
+        users.manager.id,
       ],
     );
   }
@@ -290,10 +362,27 @@ try {
   for (const [key, clientId, staffId, room, start, end, status] of rows) {
     const apptId = id();
     appointments[key] = apptId;
+    const serviceRegistrationId =
+      clientId === clients.haneul
+        ? registrations["haneul:dev_rehab"]
+        : clientId === clients.seojun
+          ? registrations["seojun:infant_dev"]
+          : clientId === clients.jiwoo
+            ? registrations[`jiwoo:${status === "done" ? "private" : "edu_office"}`]
+            : null;
     await db.query(
-      `INSERT INTO appointments (id, tenant_id, client_id, staff_id, room, start_at, end_at, status)
-       VALUES ($1, $2, $3, $4, $5, ${start}, ${end}, $6)`,
-      [apptId, key === "b1" ? TENANT_B : TENANT_A, clientId, staffId, room, status],
+      `INSERT INTO appointments
+         (id, tenant_id, client_id, staff_id, room, start_at, end_at, status, service_registration_id)
+       VALUES ($1, $2, $3, $4, $5, ${start}, ${end}, $6, $7)`,
+      [
+        apptId,
+        key === "b1" ? TENANT_B : TENANT_A,
+        clientId,
+        staffId,
+        room,
+        status,
+        serviceRegistrationId,
+      ],
     );
   }
 

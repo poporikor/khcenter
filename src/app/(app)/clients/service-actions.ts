@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { recordAudit } from "@/lib/audit";
 import { requireManager, requireSession } from "@/lib/auth";
 import { withSession } from "@/lib/db";
 import { isUuid, todayIso, type FormState } from "@/lib/validation";
@@ -136,6 +137,16 @@ export async function addServiceRegistration(
       return "active";
     });
   } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (error instanceof ServiceOverlapError || code === "23514") {
+      await recordAudit(session, {
+        action: "service.overlap_blocked",
+        entity: "client",
+        entityId: clientId,
+        summary: serviceErrorMessage(error),
+        detail: { serviceTypeId, area },
+      }).catch(() => undefined);
+    }
     return { errors: { form: serviceErrorMessage(error) } };
   }
 

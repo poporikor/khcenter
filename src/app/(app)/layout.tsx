@@ -35,7 +35,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               />
             </Link>
             <div className="hidden lg:block">
-              <AppNav />
+              <AppNav role={session.role} />
             </div>
           </div>
 
@@ -62,7 +62,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-20 border-t border-ivory-300 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(43_47_51_/_0.06)] lg:hidden"
       >
         <div className="mx-auto w-full max-w-6xl">
-          <AppNav mobile />
+          <AppNav mobile role={session.role} />
         </div>
       </div>
     </div>

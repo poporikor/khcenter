@@ -104,6 +104,20 @@ export async function getMissingNotes(session: Session) {
   });
 }
 
+export async function getRecentSessions(session: Session, limit = 30) {
+  if (session.role === "guardian") return [];
+  return withSession(session, async (db) => {
+    const result = await db.query<RawAppointment>(
+      `${APPOINTMENT_SELECT}
+       WHERE a.status = 'done' AND a.end_at < now()
+       ORDER BY a.start_at DESC
+       LIMIT $1`,
+      [Math.min(Math.max(limit, 1), 100)],
+    );
+    return result.rows.map(mapAppointment);
+  });
+}
+
 export type ClientSummary = {
   id: string;
   name: string;

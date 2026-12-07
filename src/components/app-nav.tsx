@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { Role } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -10,12 +11,19 @@ const ITEMS = [
   { href: "/schedule", label: "일정" },
 ];
 
-export function AppNav({ mobile = false }: { mobile?: boolean }) {
+const MANAGER_ITEMS = [
+  { href: "/payments", label: "수납" },
+  { href: "/services", label: "사업" },
+];
+
+export function AppNav({ mobile = false, role }: { mobile?: boolean; role?: Role }) {
   const pathname = usePathname();
+  const items = role === "owner" || role === "manager" ? [...ITEMS, ...MANAGER_ITEMS] : ITEMS;
+  const columns = mobile ? (items.length > 3 ? "grid-cols-5" : "grid-cols-3") : "";
 
   return (
-    <nav aria-label="주 메뉴" className={mobile ? "grid grid-cols-3" : "flex items-center gap-1"}>
-      {ITEMS.map((item) => {
+    <nav aria-label="주 메뉴" className={mobile ? `grid ${columns}` : "flex items-center gap-1"}>
+      {items.map((item) => {
         const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         return (
           <Link

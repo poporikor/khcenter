@@ -1,17 +1,22 @@
 import Link from "next/link";
 import { AppointmentList } from "@/components/appointment-list";
+import { ServiceBadge } from "@/components/service-badge";
 import { NoteStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession, ROLE_LABEL } from "@/lib/auth";
+import { getPaymentOverview } from "@/lib/billing";
+import { currentMonthKey, formatWon } from "@/lib/billing-rules";
 import {
   countActiveClients,
   getMissingNotes,
   getTodayAppointments,
   listClients,
+  type Appointment,
   type ClientSummary,
 } from "@/lib/data";
-import { formatDateWithYear, formatTime } from "@/lib/format";
+import { formatDate, formatDateWithYear, formatTime } from "@/lib/format";
+import { listLowBalanceVouchers, type LowBalanceVoucher } from "@/lib/voucher";
 
 export const metadata = { title: "대시보드" };
 
@@ -39,6 +44,125 @@ function Stat({
         {value}
       </p>
       {hint ? <p className="mt-1 text-xs text-ink-700">{hint}</p> : null}
+    </div>
+  );
+}
+
+function OwnerMobileHome({
+  today,
+  todayItems,
+  missing,
+  expected,
+  unpaid,
+  lowBalance,
+}: {
+  today: string;
+  todayItems: Appointment[];
+  missing: Appointment[];
+  expected: number;
+  unpaid: number;
+  lowBalance: LowBalanceVoucher[];
+}) {
+  const done = todayItems.filter((item) => item.status === "done").length;
+  const progress = todayItems.length === 0 ? 0 : Math.round((done / todayItems.length) * 100);
+  const noteHref = missing.length > 0 ? "/notes?missing=1" : "/notes";
+
+  return (
+    <div className="space-y-3 lg:hidden">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-ink-700">{today}</p>
+          <h1 className="font-display text-2xl font-bold text-ink-900">원장 홈</h1>
+        </div>
+        <Link
+          href={noteHref}
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-700 underline"
+        >
+          일지 보기
+        </Link>
+      </div>
+
+      <div className="rounded-xl border border-ivory-300 bg-white p-4">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-ink-700">오늘 회기 진행</p>
+            <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">
+              {done} / {todayItems.length}회기
+            </p>
+          </div>
+          <p className="text-2xl font-semibold tabular-nums text-sage-700">{progress}%</p>
+        </div>
+        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-ivory-200">
+          <div className="h-full rounded-full bg-sage-600" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <Link href={noteHref} className="rounded-xl border border-ivory-300 bg-white p-3">
+          <p className="text-sm font-medium text-ink-700">미작성 일지</p>
+          <p className="mt-0.5 text-2xl font-semibold tabular-nums text-warning-ink">
+            {missing.length}건
+          </p>
+        </Link>
+        <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
+          <p className="text-sm font-medium text-ink-700">미수금</p>
+          <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">{formatWon(unpaid)}</p>
+        </Link>
+        <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
+          <p className="text-sm font-medium text-ink-700">이번 달 예상 수입</p>
+          <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">
+            {formatWon(expected)}
+          </p>
+        </Link>
+        <Link href="/clients" className="rounded-xl border border-ivory-300 bg-white p-3">
+          <p className="text-sm font-medium text-ink-700">잔여 부족 아동</p>
+          <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">
+            {lowBalance.length}명
+          </p>
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Link
+          href="/schedule"
+          className="flex min-h-12 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground"
+        >
+          회기
+        </Link>
+        <Link
+          href={noteHref}
+          className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700"
+        >
+          일지
+        </Link>
+        <Link
+          href="/payments"
+          className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700"
+        >
+          수납
+        </Link>
+      </div>
+
+      {lowBalance.length > 0 ? (
+        <div className="rounded-xl border border-warning-ink/20 bg-warning-bg p-3">
+          <p className="text-sm font-semibold text-warning-ink">잔여 부족·소멸 예정</p>
+          <ul className="mt-1 space-y-1">
+            {lowBalance.slice(0, 3).map((voucher) => (
+              <li key={`${voucher.clientId}-${voucher.serviceName}`}>
+                <Link
+                  href={`/clients/${voucher.clientId}/voucher`}
+                  className="flex min-h-9 items-center justify-between gap-2 text-base text-ink-900"
+                >
+                  <span className="truncate">{voucher.clientName}</span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <ServiceBadge badgeKey={voucher.badgeKey}>{voucher.remainingSessions}회</ServiceBadge>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -89,11 +213,15 @@ function ChildrenCard({ clients }: { clients: ClientSummary[] }) {
 export default async function DashboardPage() {
   const session = await requireSession();
   const isGuardian = session.role === "guardian";
+  const isOwner = session.role === "owner";
+  const month = currentMonthKey();
 
-  const [today, missing, clientCount] = await Promise.all([
+  const [today, missing, clientCount, ownerPayment, lowBalance] = await Promise.all([
     getTodayAppointments(session),
     getMissingNotes(session),
     countActiveClients(session),
+    isOwner ? getPaymentOverview(session, month) : Promise.resolve(null),
+    isOwner ? listLowBalanceVouchers(session) : Promise.resolve([]),
   ]);
   const clients = isGuardian ? (await listClients(session, { pageSize: 200 })).items : [];
 
@@ -103,6 +231,17 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8">
+      {isOwner ? (
+        <OwnerMobileHome
+          today={formatDate(new Date())}
+          todayItems={today}
+          missing={missing}
+          expected={ownerPayment?.summary.totalExpected ?? 0}
+          unpaid={ownerPayment?.summary.totalUnpaid ?? 0}
+          lowBalance={lowBalance}
+        />
+      ) : null}
+      <div className={isOwner ? "hidden space-y-8 lg:block" : "space-y-8"}>
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-ink-700">{formatDateWithYear(new Date())}</p>
         <h1 className="font-display text-3xl font-bold text-ink-900">오늘 할 일</h1>
@@ -187,6 +326,7 @@ export default async function DashboardPage() {
             </Card>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

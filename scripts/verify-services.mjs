@@ -187,6 +187,7 @@ try {
     return true;
   })()`);
   await waitFor(`location.search.includes("saved=service-approved")`);
+  await waitFor(`document.querySelector('[role="status"]')?.innerText.includes("승인") ?? false`);
   assert.match(await evaluate(`document.querySelector('[role="status"]')?.innerText ?? ""`), /승인/);
   console.log("ok: owner approved pending exception");
 
@@ -222,6 +223,7 @@ try {
     return true;
   })()`);
   await waitFor(`location.search.includes("saved=service-pending")`);
+  await waitFor(`document.querySelector('[role="status"]')?.innerText.includes("승인 요청") ?? false`);
   assert.match(
     await evaluate(`document.querySelector('[role="status"]')?.innerText ?? ""`),
     /승인 요청/,
@@ -254,6 +256,7 @@ try {
     return true;
   })()`);
   await waitFor(`location.search.includes("saved=service-rejected")`);
+  await waitFor(`document.body.innerText.includes("거절됨")`);
   const rejected = await evaluate("document.body.innerText");
   assert.ok(rejected.includes("거절됨"), "rejected status renders");
   console.log("ok: owner rejected pending exception");

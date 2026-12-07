@@ -46,3 +46,5 @@ next-env.d.ts
 
 # local voice-memo audio (child voice is sensitive, never commit)
 /storage/
+
+kilo.json
