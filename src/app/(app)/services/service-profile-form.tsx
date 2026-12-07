@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import {
-  PROFILE_BILLING_CYCLES,
-  type ServiceGrade,
-} from "@/lib/service-profile-rules";
+import { getMessages } from "@/lib/i18n";
+import { PROFILE_BILLING_CYCLES, type ServiceGrade } from "@/lib/service-profile-rules";
 import type { ServiceProfileVersion } from "@/lib/service-profiles";
 import type { FormState } from "@/lib/validation";
+
+const m = getMessages("ko");
 
 const EMPTY_GRADE: ServiceGrade = {
   code: "",
@@ -34,6 +34,7 @@ export function ServiceProfileForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
+  const f = m.serviceForm;
   const grades = version?.grades ?? [EMPTY_GRADE];
   const rowCount = Math.max(4, grades.length);
   const rows = Array.from({ length: rowCount }, (_, index) => grades[index] ?? EMPTY_GRADE);
@@ -53,7 +54,7 @@ export function ServiceProfileForm({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-effective`} className="text-base">
-            적용일
+            {f.effectiveFrom}
           </Label>
           <Input
             id={`${prefix}-effective`}
@@ -66,7 +67,7 @@ export function ServiceProfileForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-price`} className="text-base">
-            회기 단가(원)
+            {f.unitPrice}
           </Label>
           <Input
             id={`${prefix}-price`}
@@ -79,7 +80,7 @@ export function ServiceProfileForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-cycle`} className="text-base">
-            청구 묶음 주기
+            {f.billingCycle}
           </Label>
           <Select
             id={`${prefix}-cycle`}
@@ -87,8 +88,8 @@ export function ServiceProfileForm({
             defaultValue={version?.billingCycle ?? "monthly"}
           >
             {PROFILE_BILLING_CYCLES.map((cycle) => (
-              <option key={cycle.value} value={cycle.value}>
-                {cycle.label}
+              <option key={cycle} value={cycle}>
+                {m.billingCycles[cycle]}
               </option>
             ))}
           </Select>
@@ -96,33 +97,33 @@ export function ServiceProfileForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-monthly`} className="text-base">
-            월 회기 한도
+            {f.monthlyLimit}
           </Label>
           <Input
             id={`${prefix}-monthly`}
             name="monthly_session_limit"
             inputMode="numeric"
             defaultValue={version?.monthlySessionLimit ?? ""}
-            placeholder="제한 없으면 비움"
+            placeholder={f.monthlyPlaceholder}
           />
           <FieldError message={errors.monthlySessionLimit} />
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-term`} className="text-base">
-            학기 회기 한도
+            {f.termLimit}
           </Label>
           <Input
             id={`${prefix}-term`}
             name="term_session_limit"
             inputMode="numeric"
             defaultValue={version?.termSessionLimit ?? ""}
-            placeholder="제한 없으면 비움"
+            placeholder={f.termPlaceholder}
           />
           <FieldError message={errors.termSessionLimit} />
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-form`} className="text-base">
-            서식 세트
+            {f.formSet}
           </Label>
           <Input
             id={`${prefix}-form`}
@@ -137,7 +138,7 @@ export function ServiceProfileForm({
 
       <div className="space-y-2">
         <Label htmlFor={`${prefix}-items`} className="text-base">
-          기록 항목 (쉼표로 구분)
+          {f.recordItems}
         </Label>
         <Input
           id={`${prefix}-items`}
@@ -149,7 +150,7 @@ export function ServiceProfileForm({
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-base font-semibold text-ink-900">등급표</legend>
+        <legend className="text-base font-semibold text-ink-900">{f.gradeTable}</legend>
         <FieldError message={errors.grades} />
         <div className="space-y-3">
           {rows.map((grade, index) => (
@@ -160,29 +161,29 @@ export function ServiceProfileForm({
               <input type="hidden" name="grade_code" value={grade.code} />
               <div className="space-y-1">
                 <Label htmlFor={`${prefix}-grade-label-${index}`} className="text-sm">
-                  등급
+                  {f.grade}
                 </Label>
                 <Input
                   id={`${prefix}-grade-label-${index}`}
                   name="grade_label"
                   defaultValue={grade.label}
-                  placeholder="가형"
+                  placeholder={f.gradePlaceholder}
                 />
               </div>
               <div className="space-y-1">
                 <Label htmlFor={`${prefix}-grade-income-${index}`} className="text-sm">
-                  소득기준
+                  {f.incomeBasis}
                 </Label>
                 <Input
                   id={`${prefix}-grade-income-${index}`}
                   name="grade_income"
                   defaultValue={grade.incomeBasis}
-                  placeholder="기준중위 70% 이하"
+                  placeholder={f.incomePlaceholder}
                 />
               </div>
               <div className="space-y-1">
                 <Label htmlFor={`${prefix}-grade-gov-${index}`} className="text-sm">
-                  정부지원(원)
+                  {f.governmentSupport}
                 </Label>
                 <Input
                   id={`${prefix}-grade-gov-${index}`}
@@ -193,7 +194,7 @@ export function ServiceProfileForm({
               </div>
               <div className="space-y-1">
                 <Label htmlFor={`${prefix}-grade-self-${index}`} className="text-sm">
-                  본인부담(원)
+                  {f.selfPay}
                 </Label>
                 <Input
                   id={`${prefix}-grade-self-${index}`}
@@ -202,16 +203,14 @@ export function ServiceProfileForm({
                   defaultValue={grade.selfPay || ""}
                 />
               </div>
-              <p className="self-end text-sm text-ink-700">
-                빈 행은 저장하지 않습니다.
-              </p>
+              <p className="self-end text-sm text-ink-700">{f.emptyRow}</p>
             </div>
           ))}
         </div>
       </fieldset>
 
       <Button type="submit" disabled={pending}>
-        {pending ? "저장 중…" : "새 버전으로 저장"}
+        {pending ? f.saving : f.save}
       </Button>
     </form>
   );

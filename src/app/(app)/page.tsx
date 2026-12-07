@@ -16,7 +16,10 @@ import {
   type ClientSummary,
 } from "@/lib/data";
 import { formatDate, formatDateWithYear, formatTime } from "@/lib/format";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import { listLowBalanceVouchers, type LowBalanceVoucher } from "@/lib/voucher";
+
+const m = getMessages("ko");
 
 export const metadata = { title: "대시보드" };
 
@@ -66,28 +69,29 @@ function OwnerMobileHome({
   const done = todayItems.filter((item) => item.status === "done").length;
   const progress = todayItems.length === 0 ? 0 : Math.round((done / todayItems.length) * 100);
   const noteHref = missing.length > 0 ? "/notes?missing=1" : "/notes";
+  const h = m.ownerHome;
 
   return (
     <div className="space-y-3 lg:hidden">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-ink-700">{today}</p>
-          <h1 className="font-display text-2xl font-bold text-ink-900">원장 홈</h1>
+          <h1 className="font-display text-2xl font-bold text-ink-900">{h.title}</h1>
         </div>
         <Link
           href={noteHref}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-700 underline"
         >
-          일지 보기
+          {h.viewNotes}
         </Link>
       </div>
 
       <div className="rounded-xl border border-ivory-300 bg-white p-4">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-ink-700">오늘 회기 진행</p>
+            <p className="text-sm font-medium text-ink-700">{h.todayProgress}</p>
             <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">
-              {done} / {todayItems.length}회기
+              {formatMessage(h.sessionProgress, { done, total: todayItems.length })}
             </p>
           </div>
           <p className="text-2xl font-semibold tabular-nums text-sage-700">{progress}%</p>
@@ -99,25 +103,25 @@ function OwnerMobileHome({
 
       <div className="grid grid-cols-2 gap-2">
         <Link href={noteHref} className="rounded-xl border border-ivory-300 bg-white p-3">
-          <p className="text-sm font-medium text-ink-700">미작성 일지</p>
+          <p className="text-sm font-medium text-ink-700">{h.missingNotes}</p>
           <p className="mt-0.5 text-2xl font-semibold tabular-nums text-warning-ink">
-            {missing.length}건
+            {formatMessage(m.common.cases, { count: missing.length })}
           </p>
         </Link>
         <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
-          <p className="text-sm font-medium text-ink-700">미수금</p>
+          <p className="text-sm font-medium text-ink-700">{h.unpaid}</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">{formatWon(unpaid)}</p>
         </Link>
         <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
-          <p className="text-sm font-medium text-ink-700">이번 달 예상 수입</p>
+          <p className="text-sm font-medium text-ink-700">{h.expected}</p>
           <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">
             {formatWon(expected)}
           </p>
         </Link>
         <Link href="/clients" className="rounded-xl border border-ivory-300 bg-white p-3">
-          <p className="text-sm font-medium text-ink-700">잔여 부족 아동</p>
+          <p className="text-sm font-medium text-ink-700">{h.lowBalance}</p>
           <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">
-            {lowBalance.length}명
+            {formatMessage(m.common.people, { count: lowBalance.length })}
           </p>
         </Link>
       </div>
@@ -127,25 +131,25 @@ function OwnerMobileHome({
           href="/schedule"
           className="flex min-h-12 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground"
         >
-          회기
+          {h.sessionAction}
         </Link>
         <Link
           href={noteHref}
           className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700"
         >
-          일지
+          {h.noteAction}
         </Link>
         <Link
           href="/payments"
           className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700"
         >
-          수납
+          {h.paymentAction}
         </Link>
       </div>
 
       {lowBalance.length > 0 ? (
         <div className="rounded-xl border border-warning-ink/20 bg-warning-bg p-3">
-          <p className="text-sm font-semibold text-warning-ink">잔여 부족·소멸 예정</p>
+          <p className="text-sm font-semibold text-warning-ink">{h.lowBalanceTitle}</p>
           <ul className="mt-1 space-y-1">
             {lowBalance.slice(0, 3).map((voucher) => (
               <li key={`${voucher.clientId}-${voucher.serviceName}`}>
@@ -155,7 +159,9 @@ function OwnerMobileHome({
                 >
                   <span className="truncate">{voucher.clientName}</span>
                   <span className="flex shrink-0 items-center gap-1.5">
-                    <ServiceBadge badgeKey={voucher.badgeKey}>{voucher.remainingSessions}회</ServiceBadge>
+                    <ServiceBadge badgeKey={voucher.badgeKey}>
+                      {formatMessage(h.remaining, { count: voucher.remainingSessions })}
+                    </ServiceBadge>
                   </span>
                 </Link>
               </li>

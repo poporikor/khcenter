@@ -5,17 +5,26 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { withSession } from "@/lib/db";
+import { getMessages } from "@/lib/i18n";
 import {
   assertBadgeKey,
   parseGrades,
   parseRecordItems,
-  SERVICE_CATEGORY_OPTIONS,
+  SERVICE_CATEGORIES,
   validateProfileInput,
   type GradeInput,
 } from "@/lib/service-profile-rules";
 import { isUuid, todayIso, type FormState } from "@/lib/validation";
 
+const m = getMessages("ko");
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
+const PROFILE_ERRORS = m.validation.profile as Record<string, string>;
+
+function localizedErrors(errors: Record<string, string>, dictionary: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(errors).map(([field, key]) => [field, dictionary[key] ?? key]),
+  );
+}
 
 const isDateOnly = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -25,10 +34,10 @@ const isDateOnly = (value: string) => {
 
 function profileErrorMessage(error: unknown) {
   const code = (error as { code?: string }).code;
-  if (code === "23505") return "같은 적용일의 버전이 이미 있습니다. 다른 적용일을 입력해 주세요.";
-  if (code === "23514") return "입력한 값을 저장할 수 없습니다. 등급표와 한도를 확인해 주세요.";
-  if (code === "42501") return "권한이 없습니다.";
-  return "사업 프로필을 저장하지 못했습니다. 다시 시도해 주세요.";
+  if (code === "23505") return m.actions.profileDuplicateDate;
+  if (code === "23514") return m.actions.profileInvalidValues;
+  if (code === "42501") return m.actions.permission;
+  return m.actions.profileSaveFailed;
 }
 
 function gradeRows(formData: FormData): GradeInput[] {
@@ -52,7 +61,7 @@ export async function saveServiceProfile(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
-  if (!isUuid(serviceTypeId)) return { errors: { form: "사업을 찾을 수 없습니다." } };
+  if (!isUuid(serviceTypeId)) return { errors: { form: m.actions.serviceNotFound } };
 
   const input = {
     unitPrice: text(formData, "unit_price"),
@@ -65,9 +74,9 @@ export async function saveServiceProfile(
     grades: gradeRows(formData),
   };
   const errors = validateProfileInput(input);
-  if (Object.keys(errors).length > 0) return { errors };
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors, PROFILE_ERRORS) };
   if (!isDateOnly(input.effectiveFrom)) {
-    return { errors: { effectiveFrom: "적용일을 확인해 주세요." } };
+    return { errors: { effectiveFrom: PROFILE_ERRORS.effectiveFrom } };
   }
 
   try {
@@ -125,13 +134,13 @@ export async function createServiceType(
   const cloneFrom = text(formData, "clone_from");
 
   const errors: Record<string, string> = {};
-  if (!name) errors.name = "사업명을 입력해 주세요.";
-  else if (name.length > 60) errors.name = "사업명은 60자 이내로 입력해 주세요.";
-  if (!SERVICE_CATEGORY_OPTIONS.some((option) => option.value === category)) {
-    errors.category = "사업 유형을 선택해 주세요.";
+  if (!name) errors.name = m.actions.nameRequired;
+  else if (name.length > 60) errors.name = m.actions.nameTooLong;
+  if (!SERVICE_CATEGORIES.some((option) => option === category)) {
+    errors.category = m.actions.categoryRequired;
   }
-  if (!assertBadgeKey(badgeKey)) errors.badgeKey = "배지 색을 선택해 주세요.";
-  if (cloneFrom && !isUuid(cloneFrom)) errors.cloneFrom = "복제할 사업을 다시 선택해 주세요.";
+  if (!assertBadgeKey(badgeKey)) errors.badgeKey = m.actions.badgeRequired;
+  if (cloneFrom && !isUuid(cloneFrom)) errors.cloneFrom = m.actions.cloneInvalid;
   if (Object.keys(errors).length > 0) return { errors };
 
   try {

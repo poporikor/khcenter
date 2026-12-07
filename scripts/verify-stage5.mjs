@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -156,6 +156,20 @@ try {
   await send("Network.enable");
 
   await login("owner@khcenter.test", "Owner1234!");
+
+  const title = await evaluate("document.title");
+  assert.match(title, /바우처로그/, "page title carries the app name");
+  const headerText = await evaluate(`document.querySelector("header")?.innerText ?? ""`);
+  assert.match(headerText, /바우처로그/, "header carries the app name");
+  assert.match(headerText, /VoucherLog/i, "header carries the Latin name");
+  assert.equal(
+    await evaluate(`document.querySelector("header img")?.alt`),
+    "경희언어심리지원센터",
+    "tenant name stays in the header brand",
+  );
+  const manifest = await (await fetch(`${BASE}/manifest.webmanifest`)).json();
+  assert.match(manifest.name, /바우처로그/, "manifest name carries the app name");
+  console.log("ok: app name and tenant name render in title/header/manifest");
 
   await goto(`${BASE}/services`);
   const servicesText = await evaluate("document.body.innerText");

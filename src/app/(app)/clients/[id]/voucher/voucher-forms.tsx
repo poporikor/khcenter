@@ -7,8 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { formatWon } from "@/lib/billing-rules";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import type { VoucherCandidate } from "@/lib/voucher";
 import type { FormState } from "@/lib/validation";
+
+const m = getMessages("ko");
 
 export function VoucherAccountForm({
   action,
@@ -23,6 +26,7 @@ export function VoucherAccountForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
+  const f = m.voucherForm;
   const [gradeCode, setGradeCode] = useState(candidate.grades[0]?.code ?? "");
   const grade = candidate.grades.find((item) => item.code === gradeCode);
   const prefix = `voucher-${candidate.registrationId}`;
@@ -41,7 +45,7 @@ export function VoucherAccountForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-grade`} className="text-base">
-            등급
+            {f.grade}
           </Label>
           <Select
             id={`${prefix}-grade`}
@@ -59,13 +63,16 @@ export function VoucherAccountForm({
           <FieldError message={errors.gradeCode} />
           {grade ? (
             <p className="text-sm text-ink-700">
-              정부지원 {formatWon(grade.governmentSupport)} · 본인부담 {formatWon(grade.selfPay)}
+              {formatMessage(f.supportPreview, {
+                government: formatWon(grade.governmentSupport),
+                selfPay: formatWon(grade.selfPay),
+              })}
             </p>
           ) : null}
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-monthly`} className="text-base">
-            월 한도
+            {f.monthlyLimit}
           </Label>
           <Input
             id={`${prefix}-monthly`}
@@ -78,7 +85,7 @@ export function VoucherAccountForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-start`} className="text-base">
-            이용 시작일
+            {f.periodStart}
           </Label>
           <Input
             id={`${prefix}-start`}
@@ -91,14 +98,14 @@ export function VoucherAccountForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-end`} className="text-base">
-            이용 종료일
+            {f.periodEnd}
           </Label>
           <Input id={`${prefix}-end`} name="period_end" type="date" defaultValue={yearEnd} required />
           <FieldError message={errors.periodEnd} />
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-remaining`} className="text-base">
-            잔여 회기(수기 입력)
+            {f.remaining}
           </Label>
           <Input
             id={`${prefix}-remaining`}
@@ -111,7 +118,7 @@ export function VoucherAccountForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${prefix}-expires`} className="text-base">
-            소멸일
+            {f.expiresOn}
           </Label>
           <Input
             id={`${prefix}-expires`}
@@ -124,7 +131,7 @@ export function VoucherAccountForm({
         </div>
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "등록 중…" : "잔여 등록"}
+        {pending ? f.registering : f.register}
       </Button>
     </form>
   );
@@ -139,6 +146,7 @@ export function DeductForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
+  const f = m.voucherForm;
 
   return (
     <form action={formAction} className="space-y-3 rounded-lg bg-ivory-100 p-4">
@@ -150,7 +158,7 @@ export function DeductForm({
       <div className="grid gap-3 sm:grid-cols-[8rem_1fr_auto]">
         <div className="space-y-1">
           <Label htmlFor={`deduct-${accountId}-amount`} className="text-sm">
-            차감 회기
+            {f.deductAmount}
           </Label>
           <Input
             id={`deduct-${accountId}-amount`}
@@ -163,13 +171,13 @@ export function DeductForm({
         </div>
         <div className="space-y-1">
           <Label htmlFor={`deduct-${accountId}-memo`} className="text-sm">
-            메모(선택)
+            {f.memo}
           </Label>
           <Input id={`deduct-${accountId}-memo`} name="memo" maxLength={200} />
           <FieldError message={errors.memo} />
         </div>
         <Button type="submit" variant="outline" disabled={pending} className="self-end">
-          {pending ? "차감 중…" : "차감"}
+          {pending ? f.deducting : f.deduct}
         </Button>
       </div>
     </form>

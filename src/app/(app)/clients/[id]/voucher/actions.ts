@@ -5,18 +5,27 @@ import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 import { withSession } from "@/lib/db";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import type { ServiceGrade } from "@/lib/service-profile-rules";
 import { validateDeduction, validateVoucherAccountInput } from "@/lib/voucher-rules";
 import { isUuid, type FormState } from "@/lib/validation";
 
+const m = getMessages("ko");
+const VOUCHER_ERRORS = m.validation.voucher as Record<string, string>;
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
+
+function localizedErrors(errors: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(errors).map(([field, key]) => [field, VOUCHER_ERRORS[key] ?? key]),
+  );
+}
 
 function voucherErrorMessage(error: unknown) {
   const code = (error as { code?: string }).code;
-  if (code === "23505") return "이 사업의 잔여 정보가 이미 있습니다.";
-  if (code === "23514") return "잔여 정보를 저장할 수 없습니다. 이용 기간과 등급을 확인해 주세요.";
-  if (code === "42501") return "권한이 없습니다.";
-  return "잔여 정보를 저장하지 못했습니다. 다시 시도해 주세요.";
+  if (code === "23505") return m.actions.voucherDuplicate;
+  if (code === "23514") return m.actions.voucherInvalid;
+  if (code === "42501") return m.actions.permission;
+  return m.actions.voucherSaveFailed;
 }
 
 export async function createVoucherAccount(
@@ -25,7 +34,7 @@ export async function createVoucherAccount(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requireManager();
-  if (!isUuid(clientId)) return { errors: { form: "아동을 찾을 수 없습니다." } };
+  if (!isUuid(clientId)) return { errors: { form: m.actions.clientNotFound } };
 
   const input = {
     gradeCode: text(formData, "grade_code"),
@@ -37,8 +46,8 @@ export async function createVoucherAccount(
   };
   const registrationId = text(formData, "registration_id");
   const errors = validateVoucherAccountInput(input);
-  if (!isUuid(registrationId)) errors.form = "사업을 찾을 수 없습니다.";
-  if (Object.keys(errors).length > 0) return { errors };
+  if (!isUuid(registrationId)) errors.form = m.actions.serviceNotFound;
+  if (Object.keys(errors).length > 0) return { errors: localizedErrors(errors) };
 
   try {
     await withSession(session, async (db) => {
@@ -103,7 +112,11 @@ export async function createVoucherAccount(
         action: "voucher.open",
         entity: "voucher_account",
         entityId: account.rows[0].id,
-        summary: `${row.service_name} ${grade.label} 잔여 ${input.remainingSessions}회 등록`,
+        summary: formatMessage(m.voucher.auditOpen, {
+          service: row.service_name,
+          grade: grade.label,
+          remaining: input.remainingSessions,
+        }),
         detail: { gradeCode: grade.code, remaining: Number(input.remainingSessions) },
       });
     });
@@ -125,11 +138,11 @@ export async function deductVoucher(
 ): Promise<FormState> {
   const session = await requireManager();
   if (!isUuid(clientId) || !isUuid(accountId)) {
-    return { errors: { form: "잔여 정보를 찾을 수 없습니다." } };
+    return { errors: { form: m.actions.accountNotFound } };
   }
   const amount = text(formData, "amount");
   const memo = text(formData, "memo");
-  if (memo.length > 200) return { errors: { memo: "메모는 200자 이내로 입력해 주세요." } };
+  if (memo.length > 200) return { errors: { memo: m.actions.memoTooLong } };
 
   try {
     await withSession(session, async (db) => {
@@ -161,7 +174,13 @@ export async function deductVoucher(
         action: "voucher.deduct",
         entity: "voucher_account",
         entityId: accountId,
-        summary: `${row.service_name} ${row.grade_label} ${amount}회 차감 (${row.remaining_sessions}→${after})`,
+        summary: formatMessage(m.voucher.auditDeduct, {
+          service: row.service_name,
+          grade: row.grade_label,
+          amount,
+          before: row.remaining_sessions,
+          after,
+        }),
         detail: {
           amount: Number(amount),
           before: row.remaining_sessions,
@@ -172,7 +191,7 @@ export async function deductVoucher(
     });
   } catch (error) {
     const message = (error as Error).message;
-    if (/차감|잔여/.test(message)) return { errors: { amount: message } };
+    if (VOUCHER_ERRORS[message]) return { errors: { amount: VOUCHER_ERRORS[message] } };
     return { errors: { form: voucherErrorMessage(error) } };
   }
 

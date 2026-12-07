@@ -6,8 +6,10 @@ import { requireManager } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
 import { isMonthKey, monthBounds } from "@/lib/billing-rules";
 import { withSession } from "@/lib/db";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import { isUuid, type FormState } from "@/lib/validation";
 
+const m = getMessages("ko");
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
 const isDateOnly = (value: string) => {
@@ -27,15 +29,15 @@ export async function addPayment(_prev: FormState, formData: FormData): Promise<
   const memo = text(formData, "memo");
 
   const errors: Record<string, string> = {};
-  if (!isUuid(clientId)) errors.clientId = "아동을 선택해 주세요.";
-  if (appointmentId && !isUuid(appointmentId)) errors.appointmentId = "회기를 다시 선택해 주세요.";
-  if (!["private", "copay"].includes(category)) errors.category = "수납 구분을 선택해 주세요.";
+  if (!isUuid(clientId)) errors.clientId = m.actions.paymentClientRequired;
+  if (appointmentId && !isUuid(appointmentId)) errors.appointmentId = m.actions.paymentAppointmentInvalid;
+  if (!["private", "copay"].includes(category)) errors.category = m.actions.paymentCategoryRequired;
   if (!/^\d+$/.test(amount) || Number(amount) <= 0 || Number(amount) > 10_000_000) {
-    errors.amount = "금액은 1~10,000,000원 사이 숫자로 입력해 주세요.";
+    errors.amount = m.actions.paymentAmountInvalid;
   }
-  if (!isMonthKey(month)) errors.billingMonth = "귀속 월을 선택해 주세요.";
-  if (!isDateOnly(paidOn)) errors.paidOn = "수납일을 확인해 주세요.";
-  if (memo.length > 200) errors.memo = "메모는 200자 이내로 입력해 주세요.";
+  if (!isMonthKey(month)) errors.billingMonth = m.actions.paymentMonthInvalid;
+  if (!isDateOnly(paidOn)) errors.paidOn = m.actions.paymentPaidOnInvalid;
+  if (memo.length > 200) errors.memo = m.actions.memoTooLong;
   if (Object.keys(errors).length > 0) return { errors };
 
   const { start } = monthBounds(month);
@@ -80,17 +82,21 @@ export async function addPayment(_prev: FormState, formData: FormData): Promise<
         action: "payment.create",
         entity: "payment",
         entityId: payment.rows[0].id,
-        summary: `${month} ${category === "private" ? "자비" : "본인부담"} ${amount}원 수납`,
+        summary: formatMessage(m.payments.audit, {
+          month,
+          category: category === "private" ? m.payments.private : m.payments.copay,
+          amount,
+        }),
         detail: { clientId, appointmentId: appointmentId || null, amount: Number(amount) },
       });
     });
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === "23514") {
-      return { errors: { form: "회기와 아동·사업 정보가 맞지 않습니다. 다시 확인해 주세요." } };
+      return { errors: { form: m.actions.paymentMismatch } };
     }
-    if (code === "42501") return { errors: { form: "권한이 없습니다." } };
-    return { errors: { form: "수납을 저장하지 못했습니다. 다시 시도해 주세요." } };
+    if (code === "42501") return { errors: { form: m.actions.permission } };
+    return { errors: { form: m.actions.paymentSaveFailed } };
   }
 
   revalidatePath("/payments");

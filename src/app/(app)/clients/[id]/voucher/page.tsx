@@ -8,16 +8,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requireSession } from "@/lib/auth";
 import { formatWon } from "@/lib/billing-rules";
 import { formatDateWithYear } from "@/lib/format";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import { getClientVoucherData } from "@/lib/voucher";
 import { canManageClients, todayIso } from "@/lib/validation";
 import { createVoucherAccount, deductVoucher } from "./actions";
 import { DeductForm, VoucherAccountForm } from "./voucher-forms";
 
-export const metadata = { title: "바우처 잔여" };
+const m = getMessages("ko");
+
+export const metadata = { title: m.voucher.metaTitle };
 
 const SAVED_MESSAGE: Record<string, string> = {
-  opened: "바우처 잔여를 등록했습니다.",
-  deducted: "잔여를 차감하고 감사로그에 남겼습니다.",
+  opened: m.voucher.savedOpened,
+  deducted: m.voucher.savedDeducted,
 };
 
 export default async function ClientVoucherPage({
@@ -46,13 +49,10 @@ export default async function ClientVoucherPage({
           href={`/clients/${id}`}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
         >
-          {data.clientName} 상세
+          {formatMessage(m.voucher.back, { name: data.clientName })}
         </Link>
-        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">바우처 잔여</h1>
-        <p className="mt-1 text-base text-ink-700">
-          사업별 등급·이용 기간·월 한도·잔여를 수기로 관리합니다. 잔여 부족과 소멸 예정을
-          홈에서도 보여 줍니다.
-        </p>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink-900">{m.voucher.title}</h1>
+        <p className="mt-1 text-base text-ink-700">{m.voucher.intro}</p>
       </div>
 
       {message ? <StatusMessage tone="success">{message}</StatusMessage> : null}
@@ -60,12 +60,10 @@ export default async function ClientVoucherPage({
       {data.accounts.length === 0 && data.candidates.length === 0 ? (
         <Card>
           <CardContent className="p-6">
-            <p className="text-base text-ink-700">
-              이용 중인 사업이 없습니다. 먼저 아동 상세에서 사업을 등록해 주세요.
-            </p>
+            <p className="text-base text-ink-700">{m.voucher.noServices}</p>
             {canManage ? (
               <Button asChild className="mt-4">
-                <Link href={`/clients/${id}/edit`}>사업 등록</Link>
+                <Link href={`/clients/${id}/edit`}>{m.voucher.registerService}</Link>
               </Button>
             ) : null}
           </CardContent>
@@ -81,37 +79,42 @@ export default async function ClientVoucherPage({
                 <Badge variant="neutral">{account.gradeLabel}</Badge>
                 {account.expiryState !== "ok" ? (
                   <Badge variant={account.expiryState === "expired" ? "danger" : "warning"}>
-                    {account.expiryState === "expired" ? "소멸" : "소멸 임박"}
+                    {account.expiryState === "expired" ? m.voucher.expired : m.voucher.expiring}
                   </Badge>
                 ) : null}
               </div>
               <CardTitle className="text-xl">
-                잔여 {account.remainingSessions}회
+                {formatMessage(m.voucher.remaining, { remaining: account.remainingSessions })}
                 <span className="ml-2 text-base font-normal text-ink-700">
-                  / 월 한도 {account.monthlyLimit}회
+                  {formatMessage(m.voucher.monthlyLimit, { limit: account.monthlyLimit })}
                 </span>
               </CardTitle>
               <CardDescription>
-                {account.incomeBasis} · 정부지원 {formatWon(account.governmentSupport)} · 본인부담{" "}
-                {formatWon(account.selfPay)}
+                {formatMessage(m.voucher.support, {
+                  incomeBasis: account.incomeBasis,
+                  government: formatWon(account.governmentSupport),
+                  selfPay: formatWon(account.selfPay),
+                })}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <dl className="grid gap-3 text-base sm:grid-cols-3">
                 <div>
-                  <dt className="text-sm text-ink-700">이용 기간</dt>
+                  <dt className="text-sm text-ink-700">{m.voucher.period}</dt>
                   <dd className="font-medium tabular-nums text-ink-900">
                     {account.periodStart} ~ {account.periodEnd}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-ink-700">소멸일</dt>
+                  <dt className="text-sm text-ink-700">{m.voucher.expiresOn}</dt>
                   <dd className="font-medium tabular-nums text-ink-900">{account.expiresOn}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-ink-700">학기 한도</dt>
+                  <dt className="text-sm text-ink-700">{m.voucher.termLimit}</dt>
                   <dd className="font-medium tabular-nums text-ink-900">
-                    {account.termLimit === null ? "제한 없음" : `${account.termLimit}회`}
+                    {account.termLimit === null
+                      ? m.common.limitNone
+                      : formatMessage(m.common.times, { count: account.termLimit })}
                   </dd>
                 </div>
               </dl>
@@ -126,7 +129,7 @@ export default async function ClientVoucherPage({
               {account.history.length > 0 ? (
                 <details>
                   <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold text-ink-900">
-                    최근 변경 {account.history.length}건
+                    {formatMessage(m.voucher.history, { count: account.history.length })}
                   </summary>
                   <ul className="mt-2 divide-y divide-ivory-200 text-base">
                     {account.history.map((entry) => (
@@ -148,23 +151,20 @@ export default async function ClientVoucherPage({
 
       {data.candidates.length > 0 ? (
         <div className="space-y-5">
-          <h2 className="font-display text-2xl font-bold text-ink-900">잔여 등록</h2>
+          <h2 className="font-display text-2xl font-bold text-ink-900">
+            {m.voucher.registerTitle}
+          </h2>
           {data.candidates.map((candidate) => (
             <Card key={candidate.registrationId}>
               <CardHeader>
                 <ServiceBadge badgeKey={candidate.badgeKey} className="self-start">
                   {candidate.serviceName}
                 </ServiceBadge>
-                <CardDescription>
-                  등록된 사업입니다. 등급을 고르고 이용 기간·한도·잔여를 입력해 주세요.
-                </CardDescription>
+                <CardDescription>{m.voucher.candidateDescription}</CardDescription>
               </CardHeader>
               <CardContent>
                 {candidate.grades.length === 0 ? (
-                  <p className="text-base text-ink-700">
-                    이 사업에는 등록된 등급표가 없습니다. 사업 프로필에서 등급표를 먼저
-                    저장해 주세요.
-                  </p>
+                  <p className="text-base text-ink-700">{m.voucher.noGrades}</p>
                 ) : canManage ? (
                   <VoucherAccountForm
                     action={createVoucherAccount.bind(null, id)}
@@ -173,7 +173,7 @@ export default async function ClientVoucherPage({
                     yearEnd={yearEnd}
                   />
                 ) : (
-                  <p className="text-base text-ink-700">원장·실장만 잔여를 등록할 수 있습니다.</p>
+                  <p className="text-base text-ink-700">{m.voucher.managerOnly}</p>
                 )}
               </CardContent>
             </Card>

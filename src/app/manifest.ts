@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { APP_DESCRIPTION, APP_FULL_NAME, APP_NAME } from "@/lib/app";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "경희언어심리지원센터",
-    short_name: "경희언어심리지원센터",
-    description: "아동·보호자·일정·일지를 한 곳에서 관리합니다.",
+    name: APP_FULL_NAME,
+    short_name: APP_NAME,
+    description: APP_DESCRIPTION,
     start_url: "/",
     display: "standalone",
     background_color: "#FBF9F4",

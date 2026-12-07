@@ -8,7 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import type { BillableAppointment } from "@/lib/billing";
 import type { ClientOption } from "@/lib/data";
+import { getMessages } from "@/lib/i18n";
 import type { FormState } from "@/lib/validation";
+
+const m = getMessages("ko");
 
 export function PaymentForm({
   action,
@@ -25,6 +28,7 @@ export function PaymentForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
+  const f = m.paymentForm;
   const [clientId, setClientId] = useState("");
   const visibleAppointments = clientId
     ? appointments.filter((appointment) => appointment.clientId === clientId)
@@ -43,7 +47,7 @@ export function PaymentForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="payment-client" className="text-base">
-            아동
+            {f.client}
           </Label>
           <Select
             id="payment-client"
@@ -52,7 +56,7 @@ export function PaymentForm({
             onChange={(event) => setClientId(event.target.value)}
             required
           >
-            <option value="">아동을 선택하세요</option>
+            <option value="">{f.clientPlaceholder}</option>
             {clients.map((client) => (
               <option key={client.id} value={client.id}>
                 {client.name}
@@ -63,10 +67,10 @@ export function PaymentForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="payment-appointment" className="text-base">
-            회기(선택)
+            {f.appointment}
           </Label>
           <Select id="payment-appointment" name="appointment_id" defaultValue="">
-            <option value="">월 단위 수납</option>
+            <option value="">{f.monthLevel}</option>
             {visibleAppointments.map((appointment) => (
               <option key={appointment.id} value={appointment.id}>
                 {new Intl.DateTimeFormat("ko-KR", {
@@ -84,45 +88,45 @@ export function PaymentForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="payment-category" className="text-base">
-            구분
+            {f.category}
           </Label>
           <Select id="payment-category" name="category" defaultValue="copay" required>
-            <option value="copay">본인부담</option>
-            <option value="private">자비</option>
+            <option value="copay">{f.copay}</option>
+            <option value="private">{f.private}</option>
           </Select>
           <FieldError message={errors.category} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="payment-amount" className="text-base">
-            금액(원)
+            {f.amount}
           </Label>
           <Input id="payment-amount" name="amount" inputMode="numeric" required />
           <FieldError message={errors.amount} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="payment-month" className="text-base">
-            귀속 월
+            {f.billingMonth}
           </Label>
           <Input id="payment-month" name="billing_month" type="month" defaultValue={month} required />
           <FieldError message={errors.billingMonth} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="payment-paid-on" className="text-base">
-            수납일
+            {f.paidOn}
           </Label>
           <Input id="payment-paid-on" name="paid_on" type="date" defaultValue={today} required />
           <FieldError message={errors.paidOn} />
         </div>
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="payment-memo" className="text-base">
-            메모(선택)
+            {f.memo}
           </Label>
           <Input id="payment-memo" name="memo" maxLength={200} />
           <FieldError message={errors.memo} />
         </div>
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "저장 중…" : "수납 저장"}
+        {pending ? f.saving : f.save}
       </Button>
     </form>
   );

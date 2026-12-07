@@ -7,32 +7,22 @@ export type ServiceGrade = {
 };
 
 export const PROFILE_BILLING_CYCLES = [
-  { value: "evoucher_3period", label: "3구간 청구" },
-  { value: "monthly", label: "월 청구" },
-  { value: "term", label: "학기 청구" },
-  { value: "immediate", label: "수납 즉시" },
+  "evoucher_3period",
+  "monthly",
+  "term",
+  "immediate",
 ] as const;
 
-export const SERVICE_CATEGORY_OPTIONS = [
-  { value: "voucher", label: "바우처" },
-  { value: "local", label: "지역·심리" },
-  { value: "edu", label: "교육청" },
-  { value: "school", label: "학교" },
-  { value: "private", label: "자비" },
-] as const;
-
-export const SERVICE_CATEGORY_LABEL: Record<string, string> = Object.fromEntries(
-  SERVICE_CATEGORY_OPTIONS.map((option) => [option.value, option.label]),
-);
+export const SERVICE_CATEGORIES = ["voucher", "local", "edu", "school", "private"] as const;
 
 // Fixed §4.9.5 palette. Never add a free-form color.
-export const SERVICE_BADGE_OPTIONS = [
-  { value: "sage", label: "연둣빛" },
-  { value: "blue", label: "하늘빛" },
-  { value: "lavender", label: "라벤더" },
-  { value: "coral", label: "코랄" },
-  { value: "sand", label: "모래빛" },
-  { value: "amber", label: "호박빛" },
+export const SERVICE_BADGE_KEYS = [
+  "sage",
+  "blue",
+  "lavender",
+  "coral",
+  "sand",
+  "amber",
 ] as const;
 
 const BADGE_CLASS: Record<string, string> = {
@@ -103,32 +93,29 @@ export function validateProfileInput(input: ProfileInput): Record<string, string
   const errors: Record<string, string> = {};
 
   if (!isNonNegativeInt(input.unitPrice) || Number(input.unitPrice) > 100_000_000) {
-    errors.unitPrice = "단가는 0~100,000,000원 사이 숫자로 입력해 주세요.";
+    errors.unitPrice = "unitPrice";
   }
   if (!isIsoDate(input.effectiveFrom)) {
-    errors.effectiveFrom = "적용일을 YYYY-MM-DD 형식으로 입력해 주세요.";
+    errors.effectiveFrom = "effectiveFrom";
   }
   if (input.monthlySessionLimit && !isPositiveInt(input.monthlySessionLimit)) {
-    errors.monthlySessionLimit = "월 회기 한도는 1 이상 숫자로 입력해 주세요.";
+    errors.monthlySessionLimit = "monthlySessionLimit";
   } else if (input.monthlySessionLimit && Number(input.monthlySessionLimit) > 200) {
-    errors.monthlySessionLimit = "월 회기 한도는 200 이하로 입력해 주세요.";
+    errors.monthlySessionLimit = "monthlySessionLimit";
   }
   if (input.termSessionLimit && !isPositiveInt(input.termSessionLimit)) {
-    errors.termSessionLimit = "학기 회기 한도는 1 이상 숫자로 입력해 주세요.";
+    errors.termSessionLimit = "termSessionLimit";
   } else if (input.termSessionLimit && Number(input.termSessionLimit) > 500) {
-    errors.termSessionLimit = "학기 회기 한도는 500 이하로 입력해 주세요.";
+    errors.termSessionLimit = "termSessionLimit";
   }
-  if (!PROFILE_BILLING_CYCLES.some((cycle) => cycle.value === input.billingCycle)) {
-    errors.billingCycle = "청구 묶음 주기를 다시 선택해 주세요.";
+  if (!PROFILE_BILLING_CYCLES.some((cycle) => cycle === input.billingCycle)) {
+    errors.billingCycle = "billingCycle";
   }
-  if (!input.formSet.trim()) errors.formSet = "서식 세트를 입력해 주세요.";
-  else if (input.formSet.length > 200) errors.formSet = "서식 세트는 200자 이내로 입력해 주세요.";
+  if (!input.formSet.trim() || input.formSet.length > 200) errors.formSet = "formSet";
 
   const items = parseRecordItems(input.recordItems);
-  if (items.length === 0) errors.recordItems = "기록 항목을 하나 이상 입력해 주세요.";
-  else if (items.length > 30) errors.recordItems = "기록 항목은 30개 이내로 입력해 주세요.";
-  else if (items.some((item) => item.length > 40)) {
-    errors.recordItems = "기록 항목은 각 40자 이내로 입력해 주세요.";
+  if (items.length === 0 || items.length > 30 || items.some((item) => item.length > 40)) {
+    errors.recordItems = "recordItems";
   }
 
   const grades = input.grades.filter((row) =>
@@ -137,17 +124,17 @@ export function validateProfileInput(input: ProfileInput): Record<string, string
     ),
   );
   if (grades.length === 0) {
-    errors.grades = "등급표를 하나 이상 입력해 주세요.";
+    errors.grades = "gradesRequired";
   } else if (grades.length > 20) {
-    errors.grades = "등급표는 20행 이내로 입력해 주세요.";
+    errors.grades = "gradesTooMany";
   } else {
-    for (const [index, row] of grades.entries()) {
+    for (const row of grades) {
       if (!row.label.trim() || !row.incomeBasis.trim()) {
-        errors.grades = `${index + 1}번째 등급의 이름과 소득기준을 입력해 주세요.`;
+        errors.grades = "gradeIncomplete";
         break;
       }
       if (!isNonNegativeInt(row.governmentSupport || "0") || !isNonNegativeInt(row.selfPay || "0")) {
-        errors.grades = `${index + 1}번째 등급의 지원금·본인부담을 0 이상 숫자로 입력해 주세요.`;
+        errors.grades = "gradeMoney";
         break;
       }
     }
@@ -157,5 +144,5 @@ export function validateProfileInput(input: ProfileInput): Record<string, string
 }
 
 export function assertBadgeKey(value: string) {
-  return SERVICE_BADGE_OPTIONS.some((option) => option.value === value);
+  return SERVICE_BADGE_KEYS.some((key) => key === value);
 }

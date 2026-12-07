@@ -88,11 +88,6 @@ export function shiftMonthKey(month: string, delta: number) {
   return date.toISOString().slice(0, 7);
 }
 
-export function monthLabel(month: string) {
-  const [year, monthNumber] = month.split("-").map(Number);
-  return `${year}년 ${monthNumber}월`;
-}
-
 export function monthBounds(month: string) {
   const [year, monthNumber] = month.split("-").map(Number);
   const start = `${month}-01`;

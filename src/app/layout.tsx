@@ -2,35 +2,36 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { APP_DESCRIPTION, APP_FULL_NAME, APP_NAME } from "@/lib/app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
-    default: "경희언어심리지원센터",
-    template: "%s | 경희언어심리지원센터",
+    default: APP_FULL_NAME,
+    template: `%s | ${APP_NAME}`,
   },
-  description: "아동·보호자·일정·일지를 한 곳에서 관리합니다.",
+  description: APP_DESCRIPTION,
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "경희언어심리지원센터",
+    title: APP_NAME,
     statusBarStyle: "default",
   },
   icons: {
     apple: "/icons/apple-touch-icon.png",
   },
   openGraph: {
-    title: "경희언어심리지원센터",
-    description: "아동·보호자·일정·일지를 한 곳에서 관리합니다.",
+    title: APP_FULL_NAME,
+    description: APP_DESCRIPTION,
     locale: "ko_KR",
     type: "website",
-    siteName: "경희언어심리지원센터",
+    siteName: APP_NAME,
     images: [
       {
         url: "/og/khcenter-og.png",
         width: 1200,
         height: 630,
-        alt: "경희언어심리지원센터",
+        alt: APP_FULL_NAME,
       },
     ],
   },

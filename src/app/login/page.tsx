@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getSession } from "@/lib/auth";
+import { APP_FULL_NAME } from "@/lib/app";
 
 export const metadata: Metadata = { title: "로그인" };
 
@@ -48,7 +49,10 @@ export default async function LoginPage({
               unoptimized
               className="h-auto w-full max-w-xs sm:max-w-sm"
             />
-            <h1 className="mt-6 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
+            <p className="mt-5 text-sm font-semibold tracking-[0.14em] text-sage-700">
+              {APP_FULL_NAME}
+            </p>
+            <h1 className="mt-2 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
               오늘 할 일부터
               <br />
               한 화면에.

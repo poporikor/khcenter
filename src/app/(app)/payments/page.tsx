@@ -9,17 +9,19 @@ import {
   currentMonthKey,
   formatWon,
   isMonthKey,
-  monthLabel,
   shiftMonthKey,
 } from "@/lib/billing-rules";
+import { formatMessage, getMessages } from "@/lib/i18n";
 import { todayIso } from "@/lib/validation";
 import { addPayment } from "./actions";
 import { PaymentForm } from "./payment-form";
 
-export const metadata = { title: "수납" };
+const m = getMessages("ko");
+
+export const metadata = { title: m.payments.metaTitle };
 
 const SAVED_MESSAGE: Record<string, string> = {
-  payment: "수납을 저장했습니다.",
+  payment: m.payments.savedPayment,
 };
 
 function SummaryCard({
@@ -58,55 +60,55 @@ export default async function PaymentsPage({
   const data = await getPaymentOverview(session, month);
   const message = params.saved ? SAVED_MESSAGE[params.saved] : undefined;
   const unpaidRows = data.summary.rows.filter((row) => row.unpaid > 0);
+  const [year, monthNumber] = month.split("-");
+  const monthText = formatMessage(m.common.monthLabel, { year, month: monthNumber });
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink-900">수납</h1>
-          <p className="mt-1 text-base text-ink-700">
-            자비·본인부담 결제를 회기·월 단위로 입력하고 간이 미수금을 확인합니다.
-          </p>
+          <h1 className="font-display text-3xl font-bold text-ink-900">{m.payments.title}</h1>
+          <p className="mt-1 text-base text-ink-700">{m.payments.intro}</p>
         </div>
         <div className="grid grid-cols-3 gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href={`/payments?month=${shiftMonthKey(month, -1)}`}>이전</Link>
+            <Link href={`/payments?month=${shiftMonthKey(month, -1)}`}>
+              {m.payments.previous}
+            </Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href={`/payments?month=${currentMonthKey()}`}>이번 달</Link>
+            <Link href={`/payments?month=${currentMonthKey()}`}>{m.payments.thisMonth}</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href={`/payments?month=${shiftMonthKey(month, 1)}`}>다음</Link>
+            <Link href={`/payments?month=${shiftMonthKey(month, 1)}`}>{m.payments.next}</Link>
           </Button>
         </div>
       </div>
 
       {message ? <StatusMessage tone="success">{message}</StatusMessage> : null}
 
-      <p className="text-lg font-semibold text-ink-900">{monthLabel(month)}</p>
+      <p className="text-lg font-semibold text-ink-900">{monthText}</p>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <SummaryCard
-          label="이번 달 예상 수입(간이)"
+          label={m.payments.expected}
           value={formatWon(data.summary.totalExpected)}
-          hint="완료·예정 회기 × 단가·본인부담"
+          hint={m.payments.expectedHint}
           tone="info"
         />
-        <SummaryCard label="수납" value={formatWon(data.summary.totalPaid)} />
+        <SummaryCard label={m.payments.paid} value={formatWon(data.summary.totalPaid)} />
         <SummaryCard
-          label="미수금"
+          label={m.payments.unpaid}
           value={formatWon(data.summary.totalUnpaid)}
-          hint={`미수 ${unpaidRows.length}명`}
+          hint={formatMessage(m.payments.unpaidCount, { count: unpaidRows.length })}
           tone={data.summary.totalUnpaid > 0 ? "warning" : "sage"}
         />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>수납 입력</CardTitle>
-          <CardDescription>
-            회기를 고르면 그 회기의 사업으로 귀속됩니다. 회기를 비우면 월 단위 수납입니다.
-          </CardDescription>
+          <CardTitle>{m.payments.entryTitle}</CardTitle>
+          <CardDescription>{m.payments.entryDescription}</CardDescription>
         </CardHeader>
         <CardContent>
           <PaymentForm
@@ -122,12 +124,12 @@ export default async function PaymentsPage({
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>미수금</CardTitle>
-            <CardDescription>완료·예정 회기 예상액에서 수납액을 뺀 간이 값입니다.</CardDescription>
+            <CardTitle>{m.payments.unpaidTitle}</CardTitle>
+            <CardDescription>{m.payments.unpaidDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             {unpaidRows.length === 0 ? (
-              <p className="py-8 text-center text-base text-ink-700">미수금이 없습니다.</p>
+              <p className="py-8 text-center text-base text-ink-700">{m.payments.noUnpaid}</p>
             ) : (
               <ul className="divide-y divide-ivory-200">
                 {unpaidRows.map((row) => (
@@ -140,7 +142,10 @@ export default async function PaymentsPage({
                         {row.clientName}
                       </Link>
                       <p className="text-sm tabular-nums text-ink-700">
-                        예상 {formatWon(row.expected)} · 수납 {formatWon(row.paid)}
+                        {formatMessage(m.payments.expectedPaid, {
+                          expected: formatWon(row.expected),
+                          paid: formatWon(row.paid),
+                        })}
                       </p>
                     </div>
                     <Badge variant="warning" className="shrink-0">
@@ -155,12 +160,14 @@ export default async function PaymentsPage({
 
         <Card>
           <CardHeader>
-            <CardTitle>수납 내역</CardTitle>
-            <CardDescription>{monthLabel(month)}에 입력한 수납입니다.</CardDescription>
+            <CardTitle>{m.payments.paymentsTitle}</CardTitle>
+            <CardDescription>
+              {formatMessage(m.payments.paymentsDescription, { month: monthText })}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {data.payments.length === 0 ? (
-              <p className="py-8 text-center text-base text-ink-700">수납 내역이 없습니다.</p>
+              <p className="py-8 text-center text-base text-ink-700">{m.payments.noPayments}</p>
             ) : (
               <ul className="divide-y divide-ivory-200">
                 {data.payments.map((payment) => (
@@ -172,7 +179,7 @@ export default async function PaymentsPage({
                       </span>
                     </div>
                     <p className="text-sm text-ink-700">
-                      {payment.category === "private" ? "자비" : "본인부담"}
+                      {payment.category === "private" ? m.payments.private : m.payments.copay}
                       {payment.serviceName ? ` · ${payment.serviceName}` : ""} · {payment.paidOn}
                       {payment.memo ? ` · ${payment.memo}` : ""}
                     </p>
@@ -184,10 +191,7 @@ export default async function PaymentsPage({
         </Card>
       </div>
 
-      <p className="text-sm text-ink-700">
-        이상 결제 감지·3중 대사·급여·명세서는 다음 단계(M2)입니다. 지금은 입력과 간이 집계만
-        합니다.
-      </p>
+      <p className="text-sm text-ink-700">{m.payments.m2Note}</p>
     </div>
   );
 }

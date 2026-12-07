@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/auth";
+import { getMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+const m = getMessages("ko");
+
 const ITEMS = [
-  { href: "/", label: "오늘" },
-  { href: "/clients", label: "아동" },
-  { href: "/schedule", label: "일정" },
+  { href: "/", label: m.nav.today },
+  { href: "/clients", label: m.nav.clients },
+  { href: "/schedule", label: m.nav.schedule },
 ];
 
 const MANAGER_ITEMS = [
-  { href: "/payments", label: "수납" },
-  { href: "/services", label: "사업" },
+  { href: "/payments", label: m.nav.payments },
+  { href: "/services", label: m.nav.services },
 ];
 
 export function AppNav({ mobile = false, role }: { mobile?: boolean; role?: Role }) {
@@ -22,7 +25,7 @@ export function AppNav({ mobile = false, role }: { mobile?: boolean; role?: Role
   const columns = mobile ? (items.length > 3 ? "grid-cols-5" : "grid-cols-3") : "";
 
   return (
-    <nav aria-label="주 메뉴" className={mobile ? `grid ${columns}` : "flex items-center gap-1"}>
+    <nav aria-label={m.nav.ariaLabel} className={mobile ? `grid ${columns}` : "flex items-center gap-1"}>
       {items.map((item) => {
         const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         return (

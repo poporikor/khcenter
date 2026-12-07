@@ -6,6 +6,7 @@ import { AppNav } from "@/components/app-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireSession, ROLE_LABEL } from "@/lib/auth";
+import { APP_NAME, APP_NAME_EN } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <header className="border-b border-ivory-300 bg-ivory/95">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-5">
-            <Link href="/" className="flex shrink-0 items-center">
+            <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label={`${APP_NAME} 홈`}>
               <Image
                 src="/brand/khcenter-horizontal.png"
                 alt="경희언어심리지원센터"
@@ -31,8 +32,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                 height={480}
                 priority
                 unoptimized
-                className="h-12 w-auto sm:h-14"
+                className="h-10 w-auto sm:h-12"
               />
+              <span className="min-w-0">
+                <span className="block font-display text-sm leading-tight font-bold text-ink-900 sm:text-base">
+                  {APP_NAME}
+                </span>
+                <span className="block text-[9px] font-semibold tracking-[0.12em] text-ink-700 uppercase sm:text-[10px]">
+                  {APP_NAME_EN}
+                </span>
+              </span>
             </Link>
             <div className="hidden lg:block">
               <AppNav role={session.role} />

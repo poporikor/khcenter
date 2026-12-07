@@ -3,8 +3,11 @@ import { AppointmentList } from "@/components/appointment-list";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getMissingNotes, getRecentSessions } from "@/lib/data";
+import { getMessages } from "@/lib/i18n";
 
-export const metadata = { title: "일지" };
+const m = getMessages("ko");
+
+export const metadata = { title: m.notes.metaTitle };
 
 export default async function NotesPage({
   searchParams,
@@ -19,10 +22,8 @@ export default async function NotesPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold text-ink-900">일지</h1>
-        <p className="mt-1 text-base text-ink-700">
-          끝난 회기의 일지를 확인하고, 아직 쓰지 않은 일지를 바로 작성합니다.
-        </p>
+        <h1 className="font-display text-3xl font-bold text-ink-900">{m.notes.title}</h1>
+        <p className="mt-1 text-base text-ink-700">{m.notes.intro}</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -33,7 +34,7 @@ export default async function NotesPage({
             !missingOnly ? "bg-sage-100 text-sage-700" : "bg-white text-ink-700"
           }`}
         >
-          최근 일지
+          {m.notes.recentTab}
         </Link>
         <Link
           href="/notes?missing=1"
@@ -42,20 +43,20 @@ export default async function NotesPage({
             missingOnly ? "bg-sage-100 text-sage-700" : "bg-white text-ink-700"
           }`}
         >
-          미작성 일지
+          {m.notes.missingTab}
         </Link>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>{missingOnly ? "미작성 일지" : "최근 회기 일지"}</CardTitle>
+          <CardTitle>{missingOnly ? m.notes.missingTitle : m.notes.recentTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <AppointmentList
             items={items}
             canWriteNotes={session.role !== "guardian"}
             showDate
-            emptyMessage={missingOnly ? "밀린 일지가 없습니다." : "끝난 회기가 없습니다."}
+            emptyMessage={missingOnly ? m.notes.noMissing : m.notes.noRecent}
           />
         </CardContent>
       </Card>

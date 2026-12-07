@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import {
-  SERVICE_BADGE_OPTIONS,
-  SERVICE_CATEGORY_OPTIONS,
-} from "@/lib/service-profile-rules";
+import { getMessages } from "@/lib/i18n";
+import { SERVICE_BADGE_KEYS, SERVICE_CATEGORIES } from "@/lib/service-profile-rules";
 import type { ServiceProfile } from "@/lib/service-profiles";
 import type { FormState } from "@/lib/validation";
+
+const m = getMessages("ko");
 
 export function NewServiceForm({
   action,
@@ -22,6 +22,7 @@ export function NewServiceForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const errors = state.errors ?? {};
+  const f = m.newService;
 
   return (
     <form action={formAction} className="space-y-4">
@@ -36,19 +37,19 @@ export function NewServiceForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="new-service-name" className="text-base">
-            사업명
+            {f.name}
           </Label>
           <Input id="new-service-name" name="name" maxLength={60} required />
           <FieldError message={errors.name} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="new-service-category" className="text-base">
-            사업 유형
+            {f.category}
           </Label>
           <Select id="new-service-category" name="category" required defaultValue="voucher">
-            {SERVICE_CATEGORY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            {SERVICE_CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {m.serviceCategories[category]}
               </option>
             ))}
           </Select>
@@ -56,12 +57,12 @@ export function NewServiceForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="new-service-badge" className="text-base">
-            배지 색
+            {f.badge}
           </Label>
           <Select id="new-service-badge" name="badge_key" required defaultValue="sage">
-            {SERVICE_BADGE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            {SERVICE_BADGE_KEYS.map((badge) => (
+              <option key={badge} value={badge}>
+                {m.badgeColors[badge]}
               </option>
             ))}
           </Select>
@@ -69,10 +70,10 @@ export function NewServiceForm({
         </div>
         <div className="space-y-2">
           <Label htmlFor="new-service-clone" className="text-base">
-            복제 원본(선택)
+            {f.clone}
           </Label>
           <Select id="new-service-clone" name="clone_from" defaultValue="">
-            <option value="">복제하지 않고 기본값으로 추가</option>
+            <option value="">{f.cloneNone}</option>
             {profiles.map((profile) => (
               <option key={profile.serviceType.id} value={profile.serviceType.id}>
                 {profile.serviceType.name}
@@ -83,7 +84,7 @@ export function NewServiceForm({
         </div>
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "추가 중…" : "사업 추가"}
+        {pending ? f.adding : f.submit}
       </Button>
     </form>
   );
