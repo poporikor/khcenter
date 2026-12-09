@@ -48,3 +48,9 @@ next-env.d.ts
 /storage/
 
 kilo.json
+
+# android local build artifacts
+android/.gradle/
+android/local.properties
+android/**/build/
+*.apk

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">바우처로그</string>
+    <string name="server_url_hint">서버 주소 (예: https://app.khcenter.co.kr)</string>
+    <string name="save">저장</string>
+    <string name="go">이동</string>
+</resources>
