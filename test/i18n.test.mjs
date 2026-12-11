@@ -48,7 +48,9 @@ test("new stage 5 screen keys are present in Korean", () => {
   assert.equal(ko.voucher.title, "바우처 잔여");
   assert.equal(ko.payments.unpaid, "미수금");
   assert.equal(ko.ownerHome.title, "원장 홈");
+  assert.equal(ko.ownerHome.payrollEstimate, "이번 달 급여 예상");
   assert.equal(ko.nav.services, "사업");
+  assert.equal(ko.nav.payroll, "급여");
 });
 
 test("stage 6 screens carry real translations in every supported language", () => {
