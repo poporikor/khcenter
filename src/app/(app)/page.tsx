@@ -18,6 +18,7 @@ import {
 import { formatDate, formatDateWithYear, formatTime } from "@/lib/format";
 import { formatMessage, type Messages } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { getOwnerMonthlyPayrollEstimate, type OwnerPayrollEstimate } from "@/lib/payroll";
 import { listLowBalanceVouchers, type LowBalanceVoucher } from "@/lib/voucher";
 
 export const metadata = { title: "대시보드" };
@@ -57,6 +58,7 @@ function OwnerMobileHome({
   expected,
   unpaid,
   lowBalance,
+  payrollEstimate,
   messages: m,
   locale,
 }: {
@@ -66,6 +68,7 @@ function OwnerMobileHome({
   expected: number;
   unpaid: number;
   lowBalance: LowBalanceVoucher[];
+  payrollEstimate: OwnerPayrollEstimate | null;
   messages: Messages;
   locale: string;
 }) {
@@ -128,6 +131,31 @@ function OwnerMobileHome({
           </p>
         </Link>
       </div>
+
+      {payrollEstimate ? (
+        <Link
+          href="/payroll"
+          className="block rounded-xl border border-ivory-300 bg-sage-50 p-4"
+        >
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-ink-700">{h.payrollEstimate}</p>
+              <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">
+                {formatWon(payrollEstimate.totalEstimated, locale)}
+              </p>
+            </div>
+            <Badge variant={payrollEstimate.periodStatus === "closed" ? "success" : "info"}>
+              {payrollEstimate.periodStatus === "closed" ? "마감" : "진행중"}
+            </Badge>
+          </div>
+          <p className="mt-1 text-xs text-ink-700">
+            {formatMessage(h.payrollHint, {
+              staff: payrollEstimate.staffCount,
+              exceptions: payrollEstimate.exceptionCount,
+            })}
+          </p>
+        </Link>
+      ) : null}
 
       <div className="grid grid-cols-3 gap-2">
         <Link
@@ -226,12 +254,13 @@ export default async function DashboardPage() {
   const isOwner = session.role === "owner";
   const month = currentMonthKey();
 
-  const [today, missing, clientCount, ownerPayment, lowBalance] = await Promise.all([
+  const [today, missing, clientCount, ownerPayment, lowBalance, payrollEstimate] = await Promise.all([
     getTodayAppointments(session),
     getMissingNotes(session),
     countActiveClients(session),
     isOwner ? getPaymentOverview(session, month) : Promise.resolve(null),
     isOwner ? listLowBalanceVouchers(session) : Promise.resolve([]),
+    isOwner ? getOwnerMonthlyPayrollEstimate(session, month) : Promise.resolve(null),
   ]);
   const clients = isGuardian ? (await listClients(session, { pageSize: 200 })).items : [];
 
@@ -249,6 +278,7 @@ export default async function DashboardPage() {
           expected={ownerPayment?.summary.totalExpected ?? 0}
           unpaid={ownerPayment?.summary.totalUnpaid ?? 0}
           lowBalance={lowBalance}
+          payrollEstimate={payrollEstimate}
           messages={m}
           locale={locale}
         />

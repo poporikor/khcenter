@@ -22,9 +22,23 @@ export function AppNav({
     { href: "/schedule", label: nav.schedule },
   ];
   if (role === "owner" || role === "manager") {
-    items.push({ href: "/payments", label: nav.payments }, { href: "/services", label: nav.services });
+    items.push(
+      { href: "/payments", label: nav.payments },
+      { href: "/services", label: nav.services },
+      { href: "/payroll", label: nav.payroll },
+    );
+  } else if (role === "therapist") {
+    items.push({ href: "/payroll", label: nav.payroll });
   }
-  const columns = mobile ? (items.length > 3 ? "grid-cols-5" : "grid-cols-3") : "";
+  const columns = mobile
+    ? items.length >= 6
+      ? "grid-cols-6"
+      : items.length === 5
+        ? "grid-cols-5"
+        : items.length === 4
+          ? "grid-cols-4"
+          : "grid-cols-3"
+    : "";
 
   return (
     <nav aria-label={nav.ariaLabel} className={mobile ? `grid ${columns}` : "flex items-center gap-1"}>
