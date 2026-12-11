@@ -27,12 +27,20 @@ const daysFromNow = (days, hour, minute) =>
 
 try {
   await db.query("BEGIN");
-  // Consent tables are append-only; replacing the demo tenants is the one deliberate exception.
-  const consentTables = ["consent_records", "consent_documents"];
-  for (const table of consentTables) {
-    await db.query(`ALTER TABLE ${table} DISABLE TRIGGER ${table}_append_only`);
+  // Consent and payroll ledger/policy tables are append-only; replacing demo tenants is the one deliberate exception.
+  const appendOnlyTables = [
+    ["consent_records", "consent_records_append_only"],
+    ["consent_documents", "consent_documents_append_only"],
+    ["payroll_events", "payroll_events_guard"],
+    ["staff_payroll_profiles", "staff_payroll_profiles_append_only"],
+    ["payroll_policy_versions", "payroll_policy_versions_append_only"],
+  ];
+  for (const [table, trigger] of appendOnlyTables) {
+    const exists = await db.query("SELECT to_regclass($1) AS name", [`public.${table}`]);
+    if (!exists.rows[0]?.name) continue;
+    await db.query(`ALTER TABLE ${table} DISABLE TRIGGER ${trigger}`);
     await db.query(`DELETE FROM ${table} WHERE tenant_id = ANY($1)`, [[TENANT_A, TENANT_B]]);
-    await db.query(`ALTER TABLE ${table} ENABLE TRIGGER ${table}_append_only`);
+    await db.query(`ALTER TABLE ${table} ENABLE TRIGGER ${trigger}`);
   }
   await db.query("DELETE FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
 
@@ -41,6 +49,7 @@ try {
     [TENANT_A, "경희언어심리지원센터 (데모)", TENANT_B, "2호 테스트 센터 (격리 확인용)"],
   );
   await db.query("SELECT app.seed_consent_documents(id) FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
+  await db.query("SELECT app.seed_payroll_policy_defaults(id) FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
 
   const users = {
     owner: { id: id(), name: "김원장", email: "owner@khcenter.test", role: "owner", pw: "Owner1234!" },
@@ -451,6 +460,176 @@ try {
     `INSERT INTO notification_outbox (tenant_id, recipient_guardian_id, channel, category, dedupe_key, payload)
      VALUES ($1, $2, 'push', 'next_day_appointment', $3, '{"children":["김하늘"]}'::jsonb)`,
     [TENANT_A, guardians.kim, "demo:next-day"],
+  );
+
+  // 급여 관리 가짜 시드 데이터 (실데이터 금지): 정책 프리셋 + 치료사 개별 프로필 + 근무표·출퇴근 + 전월 마감 + 당월 원장(PE-01~04) + 이의 1건.
+  const policyRes = await db.query(
+    `SELECT id FROM payroll_policy_versions
+     WHERE tenant_id = $1 ORDER BY version DESC LIMIT 1`,
+    [TENANT_A],
+  );
+  const policyId = policyRes.rows[0].id;
+
+  await db.query(
+    `INSERT INTO staff_payroll_profiles
+       (tenant_id, staff_id, version, effective_from, pay_mode, center_share_percent, therapist_share_percent, note, created_by)
+     VALUES ($1, $2, 1, DATE '2026-01-01', 'revenue_share', 50, 50, '가짜 시드: 매출 배분제(50:50) 예시', $3)`,
+    [TENANT_A, users.therapist2.id, users.owner.id],
+  );
+
+  const shift1Id = id();
+  const shift2Id = id();
+  await db.query(
+    `INSERT INTO staff_shifts (id, tenant_id, staff_id, starts_at, ends_at, kind, note, created_by)
+     VALUES
+       ($1, $3, $4, ${daysAgo(1, 9, 0)}, ${daysAgo(1, 18, 0)}, 'regular', '정규 근무(가짜)', $6),
+       ($2, $3, $5, ${daysAgo(1, 10, 0)}, ${daysAgo(1, 17, 0)}, 'regular', '정규 근무(가짜)', $6),
+       ($7, $3, $4, ${today(9, 0)}, ${today(18, 0)}, 'regular', '오늘 근무(가짜)', $6)`,
+    [shift1Id, shift2Id, TENANT_A, users.therapist1.id, users.therapist2.id, users.owner.id, id()],
+  );
+
+  await db.query(
+    `INSERT INTO work_attendance
+       (tenant_id, staff_id, shift_id, kind, occurred_at, source, confidence, device_id, verified, adjusted_by, adjust_reason)
+     VALUES
+       ($1, $2, $4, 'in', ${daysAgo(1, 8, 56)}, 'face_terminal', 0.962, 'dev-front-01', true, NULL, NULL),
+       ($1, $2, $4, 'out', ${daysAgo(1, 18, 4)}, 'manual', NULL, NULL, true, $6, '단말기 누락 수동 보정(가짜)'),
+       ($1, $3, $5, 'in', ${daysAgo(1, 10, 2)}, 'face_terminal', 0.610, 'dev-front-01', false, NULL, NULL),
+       ($1, $3, $5, 'out', ${daysAgo(1, 17, 1)}, 'nfc', NULL, 'dev-nfc-01', true, NULL, NULL)`,
+    [TENANT_A, users.therapist1.id, users.therapist2.id, shift1Id, shift2Id, users.owner.id],
+  );
+
+  const monthDates = (
+    await db.query(
+      `SELECT
+         date_trunc('month', (now() AT TIME ZONE 'Asia/Seoul')::date)::date AS curr_month,
+         (date_trunc('month', (now() AT TIME ZONE 'Asia/Seoul')::date) - interval '1 month')::date AS prev_month,
+         (date_trunc('month', (now() AT TIME ZONE 'Asia/Seoul')::date) + interval '1 month')::date AS next_month`,
+    )
+  ).rows[0];
+
+  const prevPeriodId = id();
+  const currPeriodId = id();
+  await db.query(
+    `INSERT INTO payroll_periods (id, tenant_id, period, status, policy_version_id, note)
+     VALUES
+       ($1, $3, $4, 'open', $6, '전월 마감 완료(가짜 시드)'),
+       ($2, $3, $5, 'open', $6, '이번 달 정산 진행 중(가짜 시드)')`,
+    [prevPeriodId, currPeriodId, TENANT_A, monthDates.prev_month, monthDates.curr_month, policyId],
+  );
+
+  const policySnap = JSON.stringify({
+    policyVersion: 1,
+    payMode: "per_session",
+    defaultSessionUnitAmount: 25000,
+    centerSharePercent: 50,
+    therapistSharePercent: 50,
+    cancelPayRate: 50,
+    noShowPayRate: 50,
+    requireNoteApproval: false,
+  });
+
+  // 전월 확정 원장(마감 전 입력 후 마감 처리)
+  const prevCancelId = id();
+  await db.query(
+    `INSERT INTO payroll_events
+       (id, tenant_id, staff_id, kind, pay_period, attribution_period, quantity, unit_amount,
+        settled_amount, offset_of_event_id, policy_snapshot, explanation, created_by)
+     VALUES
+       ($1, $2, $3, 'session', $4, $4, 4, 25000, 100000, NULL, $5::jsonb, '정규 회기 4건 × 25,000원 = 100,000원', $6),
+       ($7, $2, $3, 'cancel', $4, $4, 1, 25000, 12500, NULL, $5::jsonb, '당일취소 50% 1건 12,500원', $6),
+       ($8, $2, $3, 'makeup', $4, $4, 1, 25000, 25000, NULL, $5::jsonb, '보강 완료 1건 25,000원', $6),
+       ($9, $2, $3, 'adjustment', $4, $4, 1, -12500, -12500, $7, $5::jsonb, '취소수당 상계 -12,500원(보강 완료)', $6),
+       ($10, $2, $11, 'session', $4, $4, 3, 35000, 105000, NULL, $5::jsonb, '매출 배분(50%) 3건 × 35,000원 = 105,000원', $6)`,
+    [
+      id(),
+      TENANT_A,
+      users.therapist1.id,
+      monthDates.prev_month,
+      policySnap,
+      users.owner.id,
+      prevCancelId,
+      id(),
+      id(),
+      id(),
+      users.therapist2.id,
+    ],
+  );
+
+  // 전월 마감 + 스냅샷 명세 발행 (원장 세션 컨텍스트로 트리거 규칙 준수)
+  await db.query("SELECT set_config('app.tenant_id', $1, true)", [TENANT_A]);
+  await db.query("SELECT set_config('app.user_id', $1, true)", [users.owner.id]);
+  await db.query(
+    `UPDATE payroll_periods
+     SET status = 'closed', closed_by = $1, closed_at = now()
+     WHERE id = $2`,
+    [users.owner.id, prevPeriodId],
+  );
+  await db.query(
+    `INSERT INTO payroll_statements
+       (tenant_id, period_id, staff_id, total_amount, gross_amount, external_deduction_amount,
+        external_deduction_note, net_reference_amount, breakdown, issued_by)
+     VALUES
+       ($1, $2, $3, 125000, 125000, 4125, '세무 대리인 3.3% 원천징수 참고 입력(가짜)', 120875,
+        '{"byKind":{"session":{"count":1,"amount":100000},"cancel":{"count":1,"amount":12500},"makeup":{"count":1,"amount":25000},"adjustment":{"count":1,"amount":-12500}},"attributionTotal":125000,"payPeriodTotal":125000}'::jsonb, $5),
+       ($1, $2, $4, 105000, 105000, 0, '세금·4대보험은 외부 회계·세무 처리 대상', 105000,
+        '{"byKind":{"session":{"count":1,"amount":105000}},"attributionTotal":105000,"payPeriodTotal":105000}'::jsonb, $5)`,
+    [TENANT_A, prevPeriodId, users.therapist1.id, users.therapist2.id, users.owner.id],
+  );
+
+  // 당월 진행 중 원장: PE-01(당일취소/노쇼), PE-02(보강 상계), PE-03(대타 귀속), PE-04(결제월·귀속월 분리), 일지 미승인 경고
+  const currCancelId = id();
+  const currNoShowId = id();
+  await db.query(
+    `INSERT INTO payroll_events
+       (id, tenant_id, staff_id, appointment_id, kind, pay_period, attribution_period,
+        quantity, unit_amount, settled_amount, offset_of_event_id, original_staff_id,
+        policy_snapshot, explanation, note_warning, created_by)
+     VALUES
+       ($1, $2, $3, $4, 'session', $7, $7, 1, 25000, 25000, NULL, NULL, $10::jsonb,
+        '회기 완료(김하늘) 1건 × 25,000원 = 25,000원', '일지 미승인(정책 OFF: 경고만 표시)', $11),
+       ($12, $2, $3, $5, 'session', $8, $7, 1, 25000, 25000, NULL, NULL, $10::jsonb,
+        '회기 완료(박서준) 1건 × 25,000원 = 25,000원 (결제월 익월 이연)', '일지 미승인(정책 OFF: 경고만 표시)', $11),
+       ($13, $2, $3, $6, 'no_show', $7, $7, 1, 25000, 12500, NULL, NULL, $10::jsonb,
+        '노쇼 50% 1건 12,500원 (박서준)', NULL, $11),
+       ($14, $2, $3, NULL, 'cancel', $7, $7, 1, 25000, 12500, NULL, NULL, $10::jsonb,
+        '당일취소 50% 1건 12,500원', NULL, $11),
+       ($15, $2, $3, NULL, 'makeup', $7, $7, 1, 25000, 25000, NULL, NULL, $10::jsonb,
+        '보강 완료 1건 25,000원', NULL, $11),
+       ($16, $2, $3, NULL, 'adjustment', $7, $7, 1, -12500, -12500, $14, NULL, $10::jsonb,
+        '취소수당 상계 -12,500원(보강 완료)', NULL, $11),
+       ($17, $2, $9, $18, 'session', $7, $7, 1, 35000, 35000, NULL, NULL, $10::jsonb,
+        '회기 완료(이지우, 매출 70,000원 × 50%) = 35,000원', NULL, $11),
+       ($19, $2, $9, NULL, 'substitute', $7, $7, 1, 25000, 25000, NULL, $3, $10::jsonb,
+        '대타(박치료→최치료) 귀속: 최치료 25,000원', NULL, $11)`,
+    [
+      id(),
+      TENANT_A,
+      users.therapist1.id,
+      appointments.m1,
+      appointments.m2,
+      appointments.missed,
+      monthDates.curr_month,
+      monthDates.next_month,
+      users.therapist2.id,
+      policySnap,
+      users.owner.id,
+      id(),
+      currNoShowId,
+      currCancelId,
+      id(),
+      id(),
+      id(),
+      appointments.n1,
+      id(),
+    ],
+  );
+
+  await db.query(
+    `INSERT INTO payroll_disputes
+       (tenant_id, staff_id, period_id, event_id, body, status)
+     VALUES ($1, $2, $3, $4, '박서준 회기 노쇼 건이 당일 보호자 연락 지연으로 대기 40분 진행되어 확인 요청드립니다.(가짜)', 'open')`,
+    [TENANT_A, users.therapist1.id, currPeriodId, currNoShowId],
   );
 
   await db.query("COMMIT");
