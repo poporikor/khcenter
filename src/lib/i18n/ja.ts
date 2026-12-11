@@ -160,6 +160,7 @@ export const ja: Messages = {
     schedule: "予定",
     payments: "会計",
     services: "事業",
+    payroll: "給与",
   },
   common: {
     monthLabel: "{year}年{month}月",
@@ -806,6 +807,8 @@ export const ja: Messages = {
     paymentAction: "会計",
     lowBalanceTitle: "残数不足・消滅予定",
     remaining: "{count}回",
+    payrollEstimate: "今月の給与見込",
+    payrollHint: "セラピスト{staff}名・例外{exceptions}件・詳細は給与画面",
   },
   validation: {
     profile: {

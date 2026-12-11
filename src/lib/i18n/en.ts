@@ -165,6 +165,7 @@ export const en: Messages = {
     schedule: "Schedule",
     payments: "Payments",
     services: "Services",
+    payroll: "Payroll",
   },
   common: {
     monthLabel: "{month}/{year}",
@@ -815,6 +816,8 @@ export const en: Messages = {
     paymentAction: "Payments",
     lowBalanceTitle: "Low balance or expiring",
     remaining: "{count} sessions",
+    payrollEstimate: "Estimated payroll this month",
+    payrollHint: "{staff} therapists · {exceptions} exceptions · open payroll for details",
   },
   validation: {
     profile: {

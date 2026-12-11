@@ -167,6 +167,7 @@ export const vi: Messages = {
     schedule: "Lịch",
     payments: "Thu tiền",
     services: "Dịch vụ",
+    payroll: "Lương",
   },
   common: {
     monthLabel: "Tháng {month}/{year}",
@@ -820,6 +821,8 @@ export const vi: Messages = {
     paymentAction: "Thu tiền",
     lowBalanceTitle: "Thiếu số dư · sắp hết hạn",
     remaining: "{count} buổi",
+    payrollEstimate: "Lương dự kiến tháng này",
+    payrollHint: "{staff} trị liệu viên · {exceptions} ngoại lệ · xem chi tiết ở mục Lương",
   },
   validation: {
     profile: {

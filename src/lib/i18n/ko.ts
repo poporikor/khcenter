@@ -132,6 +132,7 @@ export type Messages = {
     schedule: string;
     payments: string;
     services: string;
+    payroll: string;
   };
   common: {
     monthLabel: string;
@@ -702,6 +703,8 @@ export type Messages = {
     paymentAction: string;
     lowBalanceTitle: string;
     remaining: string;
+    payrollEstimate: string;
+    payrollHint: string;
   };
   validation: {
     profile: {
@@ -919,6 +922,7 @@ export const ko: Messages = {
     schedule: "일정",
     payments: "수납",
     services: "사업",
+    payroll: "급여",
   },
   common: {
     monthLabel: "{year}년 {month}월",
@@ -1533,6 +1537,8 @@ export const ko: Messages = {
     paymentAction: "수납",
     lowBalanceTitle: "잔여 부족·소멸 예정",
     remaining: "{count}회",
+    payrollEstimate: "이번 달 급여 예상",
+    payrollHint: "치료사 {staff}명 · 예외 {exceptions}건 · 상세는 급여 화면",
   },
   validation: {
     profile: {

@@ -171,6 +171,7 @@ export const tl: Messages = {
     schedule: "Schedule",
     payments: "Bayad",
     services: "Serbisyo",
+    payroll: "Sahod",
   },
   common: {
     monthLabel: "{month}/{year}",
@@ -835,6 +836,8 @@ export const tl: Messages = {
     paymentAction: "Bayad",
     lowBalanceTitle: "Kulang ang balanse · malapit nang mag-expire",
     remaining: "{count} session",
+    payrollEstimate: "Inaasahang sahod ngayong buwan",
+    payrollHint: "{staff} therapist · {exceptions} eksepsyon · buksan ang Sahod para sa detalye",
   },
   validation: {
     profile: {
