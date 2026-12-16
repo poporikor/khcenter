@@ -120,6 +120,18 @@ export function PaymentForm({
           <Input id="payment-memo" name="memo" maxLength={200} />
           <FieldError message={errors.memo} />
         </div>
+        <div className="space-y-2 rounded-xl border border-ivory-300 bg-sage-50 p-3.5 sm:col-span-2">
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink-900">
+            <input type="checkbox" name="is_cancel_repay" className="size-4 accent-sage-600" />
+            승인 취소 후 재결제 (AG-07 소급결제 사후 서류 대상)
+          </label>
+          <Input
+            id="payment-retro-reason"
+            name="retro_reason"
+            maxLength={300}
+            placeholder="소급결제(제공일 이후 결제·재결제) 시 사유 입력 — 감사 패키지(AU-09)에 자동 연결됩니다"
+          />
+        </div>
       </div>
       <Button type="submit" disabled={pending}>
         {pending ? f.saving : f.save}

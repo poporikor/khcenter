@@ -18,6 +18,11 @@ import {
 import { formatDate, formatDateWithYear, formatTime } from "@/lib/format";
 import { formatMessage, type Messages } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
+import {
+  daysUntilText,
+  getOwnerAuditSummary,
+  type OwnerAuditSummary,
+} from "@/lib/audit-package";
 import { getOwnerMonthlyPayrollEstimate, type OwnerPayrollEstimate } from "@/lib/payroll";
 import { listLowBalanceVouchers, type LowBalanceVoucher } from "@/lib/voucher";
 
@@ -59,6 +64,7 @@ function OwnerMobileHome({
   unpaid,
   lowBalance,
   payrollEstimate,
+  auditSummary,
   messages: m,
   locale,
 }: {
@@ -69,6 +75,7 @@ function OwnerMobileHome({
   unpaid: number;
   lowBalance: LowBalanceVoucher[];
   payrollEstimate: OwnerPayrollEstimate | null;
+  auditSummary: OwnerAuditSummary | null;
   messages: Messages;
   locale: string;
 }) {
@@ -152,6 +159,35 @@ function OwnerMobileHome({
             {formatMessage(h.payrollHint, {
               staff: payrollEstimate.staffCount,
               exceptions: payrollEstimate.exceptionCount,
+            })}
+          </p>
+        </Link>
+      ) : null}
+
+      {auditSummary ? (
+        <Link
+          href="/audit?tab=overview"
+          className={`block rounded-xl border border-ivory-300 p-4 ${
+            auditSummary.incompleteCount > 0 ? "bg-warning-bg" : "bg-sage-50"
+          }`}
+        >
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-ink-700">{h.auditTitle}</p>
+              <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">
+                {auditSummary.incompleteCount === 0
+                  ? h.auditReady
+                  : formatMessage(h.auditIncomplete, { count: auditSummary.incompleteCount })}
+              </p>
+            </div>
+            <Badge variant={auditSummary.incompleteCount === 0 ? "success" : "warning"}>
+              {daysUntilText(auditSummary.inspectionDaysLeft)}
+            </Badge>
+          </div>
+          <p className="mt-1 text-xs text-ink-700">
+            {formatMessage(h.auditDdayHint, {
+              inspection: daysUntilText(auditSummary.inspectionDaysLeft),
+              quality: daysUntilText(auditSummary.qualityEvalDaysLeft),
             })}
           </p>
         </Link>
@@ -254,13 +290,14 @@ export default async function DashboardPage() {
   const isOwner = session.role === "owner";
   const month = currentMonthKey();
 
-  const [today, missing, clientCount, ownerPayment, lowBalance, payrollEstimate] = await Promise.all([
+  const [today, missing, clientCount, ownerPayment, lowBalance, payrollEstimate, auditSummary] = await Promise.all([
     getTodayAppointments(session),
     getMissingNotes(session),
     countActiveClients(session),
     isOwner ? getPaymentOverview(session, month) : Promise.resolve(null),
     isOwner ? listLowBalanceVouchers(session) : Promise.resolve([]),
     isOwner ? getOwnerMonthlyPayrollEstimate(session, month) : Promise.resolve(null),
+    isOwner ? getOwnerAuditSummary(session) : Promise.resolve(null),
   ]);
   const clients = isGuardian ? (await listClients(session, { pageSize: 200 })).items : [];
 
@@ -279,6 +316,7 @@ export default async function DashboardPage() {
           unpaid={ownerPayment?.summary.totalUnpaid ?? 0}
           lowBalance={lowBalance}
           payrollEstimate={payrollEstimate}
+          auditSummary={auditSummary}
           messages={m}
           locale={locale}
         />

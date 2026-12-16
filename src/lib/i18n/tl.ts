@@ -172,6 +172,7 @@ export const tl: Messages = {
     payments: "Bayad",
     services: "Serbisyo",
     payroll: "Sahod",
+    audit: "Audit",
   },
   common: {
     monthLabel: "{month}/{year}",
@@ -838,6 +839,10 @@ export const tl: Messages = {
     remaining: "{count} session",
     payrollEstimate: "Inaasahang sahod ngayong buwan",
     payrollHint: "{staff} therapist · {exceptions} eksepsyon · buksan ang Sahod para sa detalye",
+    auditTitle: "Kahandaan sa audit",
+    auditReady: "Handa na",
+    auditIncomplete: "{count} hindi pa tapos",
+    auditDdayHint: "Inspeksyon {inspection} · 2027 Eval {quality}",
   },
   validation: {
     profile: {

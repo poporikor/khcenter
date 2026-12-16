@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireManager, requireSession } from "@/lib/auth";
+import { writeAudit } from "@/lib/audit";
+import { evaluateScheduleGuardsInTx } from "@/lib/audit-package";
 import { withSession, type Db } from "@/lib/db";
 import { kstDateKey } from "@/lib/format";
 import { formatMessage, type Messages } from "@/lib/i18n";
@@ -171,6 +173,18 @@ export async function createAppointment(
       });
       if (conflict) throw new ScheduleConflictError(conflict);
 
+      const guardReason = text(formData, "guard_reason");
+      const guardResult = await evaluateScheduleGuardsInTx(db, {
+        tenantId: session.tenantId,
+        clientId: input.clientId,
+        staffId: input.staffId,
+        occurrences,
+        guardReason,
+      });
+      if (guardResult.blockingHit) {
+        throw new ScheduleConflictError(guardResult.blockingHit.message);
+      }
+
       const registration = await db.query<{ id: string }>(
         `SELECT id FROM client_service_registrations
          WHERE tenant_id = $1 AND client_id = $2 AND status = 'active'`,
@@ -199,6 +213,16 @@ export async function createAppointment(
             registrationId,
           ],
         );
+      }
+
+      for (const hit of guardResult.hits) {
+        await writeAudit(db, session, {
+          action: `guard.${hit.code}_override`,
+          entity: "appointment",
+          entityId: null,
+          summary: hit.message,
+          detail: { ...hit.detail, clientId: input.clientId, staffId: input.staffId },
+        });
       }
     });
   } catch (error) {
@@ -298,6 +322,28 @@ export async function updateAppointment(
           excludeIds: [appointmentId],
         });
         if (conflict) throw new ScheduleConflictError(conflict);
+
+        const guardReason = text(formData, "guard_reason");
+        const guardResult = await evaluateScheduleGuardsInTx(db, {
+          tenantId: session.tenantId,
+          clientId: input.clientId,
+          staffId: input.staffId,
+          occurrences: [occurrence],
+          excludeAppointmentIds: [appointmentId],
+          guardReason,
+        });
+        if (guardResult.blockingHit) {
+          throw new ScheduleConflictError(guardResult.blockingHit.message);
+        }
+        for (const hit of guardResult.hits) {
+          await writeAudit(db, session, {
+            action: `guard.${hit.code}_override`,
+            entity: "appointment",
+            entityId: appointmentId,
+            summary: hit.message,
+            detail: { ...hit.detail, clientId: input.clientId, staffId: input.staffId },
+          });
+        }
 
         const detach = Boolean(current.series_id);
         await db.query(

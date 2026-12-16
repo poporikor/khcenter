@@ -279,6 +279,21 @@ export function AppointmentForm({
         </fieldset>
       ) : null}
 
+      <div className="space-y-2 rounded-xl border border-ivory-300 bg-sage-50 p-4">
+        <Label htmlFor="guard_reason" className="text-base">
+          감사 방어 예외 사유 (AG-01 평일 오전 · AG-06 5분 이내 연속 회기 시 필수)
+        </Label>
+        <Input
+          id="guard_reason"
+          name="guard_reason"
+          maxLength={200}
+          placeholder="예: 방학 기간 / 인접 교실 이동 없이 대기 / 보호자 요청"
+        />
+        <p className="text-xs text-ink-700">
+          학령기 아동 평일 오전(09:00~12:00) 배정 또는 동일 치료사 5분 이내 연속 회기 시 사유를 남기면 감사로그와 감사 패키지에 기록됩니다.
+        </p>
+      </div>
+
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={pending} className="w-full sm:w-auto">
           {pending ? m.common.saving : mode === "makeup" ? f.saveMakeup : f.save}

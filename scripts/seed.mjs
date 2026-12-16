@@ -34,6 +34,9 @@ try {
     ["payroll_events", "payroll_events_guard"],
     ["staff_payroll_profiles", "staff_payroll_profiles_append_only"],
     ["payroll_policy_versions", "payroll_policy_versions_append_only"],
+    ["retro_payment_cases", "retro_payment_cases_guard"],
+    ["cashbook_entries", "cashbook_entries_guard"],
+    ["audit_export_packages", "audit_export_packages_guard"],
   ];
   for (const [table, trigger] of appendOnlyTables) {
     const exists = await db.query("SELECT to_regclass($1) AS name", [`public.${table}`]);
@@ -50,6 +53,8 @@ try {
   );
   await db.query("SELECT app.seed_consent_documents(id) FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
   await db.query("SELECT app.seed_payroll_policy_defaults(id) FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
+  await db.query("SELECT app.seed_audit_guard_rules_defaults(id) FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
+  await db.query("SELECT app.seed_audit_checklist_defaults(id) FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
 
   const users = {
     owner: { id: id(), name: "김원장", email: "owner@khcenter.test", role: "owner", pw: "Owner1234!" },
@@ -630,6 +635,131 @@ try {
        (tenant_id, staff_id, period_id, event_id, body, status)
      VALUES ($1, $2, $3, $4, '박서준 회기 노쇼 건이 당일 보호자 연락 지연으로 대기 40분 진행되어 확인 요청드립니다.(가짜)', 'open')`,
     [TENANT_A, users.therapist1.id, currPeriodId, currNoShowId],
+  );
+
+  // M2.5 지도점검·감사 원스톱 가짜 시드 (실데이터 금지)
+  await db.query(
+    `INSERT INTO org_profile
+       (tenant_id, org_name, representative_name, business_reg_no, provider_reg_no,
+        designated_municipality, address, phone, email, opened_on, designation_expires_on,
+        facility_area_sqm, therapy_room_count, liability_insurance_carrier,
+        liability_insurance_policy_no, liability_insurance_expires_on,
+        next_inspection_on, quality_eval_on, designated_services, history, rules_docs, updated_by)
+     VALUES (
+       $1, '경희언어심리지원센터 (데모)', '김원장', '000-00-00000', 'JEJU-DEMO-2026-001',
+       '제주특별자치도 제주시', '제주특별자치도 제주시 테스트로 214, 3층(가짜)', '064-000-0000', 'demo@khcenter.test',
+       DATE '2021-03-01', (current_date + interval '240 days')::date,
+       132.50, 5, '테스트손해보험(가짜)', 'POL-DEMO-2026-01', (current_date + interval '18 days')::date,
+       (current_date + interval '45 days')::date, DATE '2027-06-30',
+       '["발달재활","영유아발달지원","교육청 바우처","아동·청소년 심리지원","일반 자비","학교지원"]'::jsonb,
+       '[{"date":"2021-03-01","event":"센터 개원 (가짜 시드)"},{"date":"2021-04-15","event":"발달재활·지역사회서비스 제공기관 지정 (가짜)"},{"date":"2026-01-01","event":"사업 프로필 6종 체계 정비 (가짜)"}]'::jsonb,
+       '[{"version":"v1.0","effectiveFrom":"2021-03-01","title":"기관 운영규정 제정(가짜)","summary":"조직·인사·급여·회계·물품 기본 규정"},{"version":"v2.0","effectiveFrom":"2026-01-01","title":"기관 운영규정 개정(가짜)","summary":"분리 회계·감사 대비·개인정보 파기 조항 보강"}]'::jsonb,
+       $2
+     )`,
+    [TENANT_A, users.owner.id],
+  );
+
+  await db.query(
+    `INSERT INTO staff_hr_documents
+       (tenant_id, staff_id, doc_type, title, issuer, document_no, issued_on, expires_on,
+        status, pii_masked_confirmed, verified_by, verified_at, memo, created_by)
+     VALUES
+       ($1, $2, 'hr_card', '김원장 인사카드 (가짜)', '자체 작성', 'HR-001', DATE '2026-01-02', NULL, 'verified', true, $2, now(), '가짜 시드', $2),
+       ($1, $2, 'liability_insurance', '기관장 배상책임보험 증권 (가짜)', '테스트손해보험', 'LI-2026-01', DATE '2025-12-20', (current_date + interval '18 days')::date, 'verified', true, $2, now(), '만료 D-30 경고 확인용(가짜)', $2),
+       ($1, $3, 'employment_contract', '이실장 근로계약서 (가짜)', '센터', 'EC-002', DATE '2026-01-02', DATE '2026-12-31', 'verified', true, $2, now(), '가짜 시드', $2),
+       ($1, $4, 'license', '박치료 언어재활사 1급 자격증 (가짜)', '보건복지부', 'LIC-DEMO-101', DATE '2020-02-20', NULL, 'verified', true, $2, now(), '주민번호 뒷자리 마스킹 완료(가짜)', $2),
+       ($1, $4, 'employment_contract', '박치료 근로계약서 (가짜)', '센터', 'EC-003', DATE '2026-01-02', DATE '2026-12-31', 'verified', true, $2, now(), '가짜 시드', $2),
+       ($1, $4, 'social_insurance', '박치료 4대보험 가입확인서 (가짜)', '국민건강보험공단', 'SI-DEMO-101', DATE '2026-01-10', (current_date + interval '120 days')::date, 'verified', true, $2, now(), '가짜 시드', $2),
+       ($1, $4, 'training', '박치료 2026 보수교육 이수증 (가짜)', '언어재활사협회', 'TR-DEMO-101', DATE '2026-03-15', (current_date + interval '6 days')::date, 'verified', true, $2, now(), '만료 D-7 임박 테스트(가짜)', $2),
+       ($1, $5, 'license', '최치료 언어재활사 2급 자격증 (가짜)', '보건복지부', 'LIC-DEMO-102', DATE '2022-02-20', NULL, 'pending', true, NULL, NULL, '치료사 제출 확인 대기(가짜)', $5)`,
+    [TENANT_A, users.owner.id, users.manager.id, users.therapist1.id, users.therapist2.id],
+  );
+
+  await db.query(
+    `INSERT INTO facility_safety_logs
+       (tenant_id, category, title, inspected_on, cycle_days, next_due_on, inspector_id,
+        inspector_name, result, findings, corrective_action, created_by)
+     VALUES
+       ($1, 'fire_safety', '2026 하반기 소방시설·소화기 정기점검 (가짜)', (current_date - interval '25 days')::date, 180,
+        (current_date + interval '155 days')::date, $2, '이실장', 'pass', '소화기 압력·비상구 유도등 정상', '', $2),
+       ($1, 'facility_inspection', '치료실 모서리 보호대 및 잠금장치 점검 (가짜)', (current_date - interval '10 days')::date, 180,
+        (current_date + interval '170 days')::date, $2, '이실장', 'fix_needed', '2층 감각실 출입문 완충재 교체 필요', '완충재 발주 완료, 주중 부착 예정', $2)`,
+    [TENANT_A, users.manager.id],
+  );
+
+  await db.query(
+    `INSERT INTO case_meetings
+       (tenant_id, client_id, client_ids, meeting_type, held_at, duration_minutes, location, title,
+        chair_user_id, participant_user_ids, participant_names, agenda, discussion_summary,
+        decisions, follow_up_plan, status, approved_by, approved_at, created_by, updated_by)
+     VALUES
+       ($1, $2, ARRAY[$2, $3]::uuid[], 'regular_case', ${daysAgo(5, 17, 30)}, 60, '3층 회의실',
+        '12월 정기 사례회의 — 언어·감각 연계 목표 점검 (가짜)',
+        $4, ARRAY[$4, $5, $6]::uuid[], ARRAY['김원장', '박치료', '최치료'],
+        '김하늘·박서준 6개월 평가 대비 목표 조정',
+        '두 단어 조합 자발 산출 빈도 증가 확인. 가정 연계 5분 놀이 미션 적용 논의.(가짜)',
+        '다음 회기부터 의문사 질문 목표 추가, 보호자 월간 피드백 공유',
+        '차기 회의 시 6개월 평가표 초안 검토',
+        'approved', $4, now(), $5, $4),
+       ($1, $3, ARRAY[$3]::uuid[], 'individual_case', ${daysAgo(1, 18, 0)}, 40, '1층 언어실',
+        '박서준 개별 사례 검토 초안 (가짜)',
+        $5, ARRAY[$5]::uuid[], ARRAY['박치료'],
+        '결석 후 보강 회기 집중도 보완',
+        '보강 일정 조정 및 보호자 상담 내용 정리 초안.(가짜)',
+        '원장 검토 요청', '', 'draft', NULL, NULL, $5, $5)`,
+    [TENANT_A, clients.haneul, clients.seojun, users.owner.id, users.therapist1.id, users.therapist2.id],
+  );
+
+  await db.query(
+    `INSERT INTO satisfaction_surveys
+       (tenant_id, survey_period, survey_title, target, service_type_id, client_id, guardian_id,
+        is_anonymous, channel, responded_on, sent_count, responded_count, overall_score,
+        positive_feedback, improvement_request, action_taken, action_recorded_by, action_recorded_at, created_by)
+     VALUES
+       ($1, '2026-H2', '2026 하반기 보호자 만족도 조사 (가짜)', 'guardian', $2, NULL, NULL,
+        true, 'online', (current_date - interval '7 days')::date, 20, 16, 4.75,
+        '치료 후 피드백이 친절하고 이해하기 쉽습니다.(가짜)',
+        '대기 공간 의자 추가 요청', '대기 공간 접이식 의자 2개 비치 완료(가짜)', $3, now(), $3),
+       ($1, '2026-H2', '2026 하반기 제공인력 만족도 조사 (가짜)', 'staff', NULL, NULL, NULL,
+        true, 'paper', (current_date - interval '5 days')::date, 5, 5, 4.50,
+        '음성 메모 초안으로 일지 작성 부담이 줄었습니다.(가짜)',
+        '사례회의 시간 사전 공지 희망', '매월 1주차 월요일 고정 공지 반영(가짜)', $3, now(), $3)`,
+    [TENANT_A, serviceTypes.dev_rehab, users.owner.id],
+  );
+
+  await db.query(
+    `INSERT INTO retro_payment_cases
+       (tenant_id, client_id, appointment_id, service_registration_id, service_date, payment_date,
+        is_cancel_repay, amount, approval_no, reason_code, reason_detail, evidence_summary,
+        session_note_linked, status, requested_by, guard_snapshot)
+     VALUES
+       ($1, $2, $3, $4, (current_date - interval '2 days')::date, current_date,
+        false, 32500, 'DEMO-RETRO-001', 'card_not_brought',
+        '회기 당일 보호자 국민행복카드 미지참으로 2일 뒤 소급결제 진행(가짜 시드)',
+        '보호자 확인 완료, 제공기록지 승인 대기', false, 'pending', $5,
+        '{"ruleCode":"retro_payment","daysDelayed":2,"flagInPackage":true}'::jsonb)`,
+    [TENANT_A, clients.haneul, appointments.m1, registrations["haneul:dev_rehab"], users.manager.id],
+  );
+
+  await db.query(
+    `INSERT INTO cashbook_entries
+       (tenant_id, service_type_id, entry_date, fiscal_month, entry_no, direction, account_type,
+        category, summary, counterparty, amount, voucher_doc_no, status, memo, created_by)
+     VALUES
+       ($1, $2, current_date, $6, 1, 'in', 'evoucher', 'gov_claim', '발달재활 1차 구간 바우처 정산 입금(가짜)', '사회보장정보원', 520000, 'EV-2026-12-01', 'posted', '가짜 시드', $5),
+       ($1, $2, current_date, $6, 2, 'in', 'card', 'copay', '김하늘 발달재활 본인부담금 수납(가짜)', '김보호', 10000, 'CP-2026-12-01', 'posted', '가짜 시드', $5),
+       ($1, $3, current_date, $6, 3, 'in', 'evoucher', 'gov_claim', '영유아발달지원 1차 구간 바우처 정산 입금(가짜)', '제주지원단', 240000, 'EV-2026-12-02', 'posted', '가짜 시드', $5),
+       ($1, $4, current_date, $6, 4, 'in', 'card', 'private', '이지우 자비 회기 수납(가짜)', '이보호', 70000, 'PV-2026-12-01', 'posted', '가짜 시드', $5),
+       ($1, $2, current_date, $6, 5, 'out', 'bank', 'payroll', '발달재활 치료사 급여 지급(가짜)', '박치료', 250000, 'PR-2026-12-01', 'posted', '가짜 시드', $5),
+       ($1, NULL, current_date, $6, 6, 'out', 'bank', 'operating', '센터 공통 교구·소독용품 구입(가짜)', '테스트상사', 85000, 'OP-2026-12-01', 'posted', '공통 운영비(가짜)', $5)`,
+    [
+      TENANT_A,
+      serviceTypes.dev_rehab,
+      serviceTypes.infant_dev,
+      serviceTypes.private,
+      users.manager.id,
+      monthDates.curr_month,
+    ],
   );
 
   await db.query("COMMIT");

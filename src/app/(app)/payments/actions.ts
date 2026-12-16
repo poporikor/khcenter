@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { writeAudit } from "@/lib/audit";
+import { evaluatePaymentGuardsInTx } from "@/lib/audit-package";
 import { isMonthKey, monthBounds } from "@/lib/billing-rules";
 import { withSession } from "@/lib/db";
 import { formatMessage } from "@/lib/i18n";
@@ -28,6 +29,8 @@ export async function addPayment(_prev: FormState, formData: FormData): Promise<
   const month = text(formData, "billing_month");
   const paidOn = text(formData, "paid_on");
   const memo = text(formData, "memo");
+  const isCancelRepay = text(formData, "is_cancel_repay") === "on";
+  const retroReason = text(formData, "retro_reason");
 
   const errors: Record<string, string> = {};
   if (!isUuid(clientId)) errors.clientId = m.actions.paymentClientRequired;
@@ -42,6 +45,8 @@ export async function addPayment(_prev: FormState, formData: FormData): Promise<
   if (Object.keys(errors).length > 0) return { errors };
 
   const { start } = monthBounds(month);
+  let retroTriggered = false;
+  let guardBlockedMessage: string | null = null;
   try {
     await withSession(session, async (db) => {
       let serviceRegistrationId: string | null = null;
@@ -57,6 +62,19 @@ export async function addPayment(_prev: FormState, formData: FormData): Promise<
         if (!row) throw new Error("appointment not found");
         if (row.client_id !== clientId) throw new Error("appointment client mismatch");
         serviceRegistrationId = row.service_registration_id;
+      }
+
+      const guardEval = await evaluatePaymentGuardsInTx(db, {
+        tenantId: session.tenantId,
+        appointmentId: appointmentId || null,
+        serviceRegistrationId,
+        amount: Number(amount),
+        paidOnIso: paidOn,
+        isCancelRepay,
+      });
+      if (guardEval.blockingHit) {
+        guardBlockedMessage = guardEval.blockingHit.message;
+        return;
       }
 
       const payment = await db.query<{ id: string }>(
@@ -79,6 +97,56 @@ export async function addPayment(_prev: FormState, formData: FormData): Promise<
         ],
       );
 
+      if (guardEval.retroDetected && appointmentId) {
+        retroTriggered = true;
+        const retro = guardEval.retroDetected;
+        const retroCase = await db.query<{ id: string }>(
+          `INSERT INTO retro_payment_cases
+             (tenant_id, client_id, appointment_id, service_registration_id, payment_id,
+              service_date, payment_date, is_cancel_repay, amount, reason_code, reason_detail,
+              evidence_summary, session_note_linked, status, requested_by, guard_snapshot)
+           VALUES ($1, $2, $3, $4, $5, $6::date, $7::date, $8, $9, $10, $11, $12, $13, 'pending', $14, $15::jsonb)
+           RETURNING id`,
+          [
+            session.tenantId,
+            clientId,
+            appointmentId,
+            serviceRegistrationId,
+            payment.rows[0].id,
+            retro.serviceDateIso,
+            paidOn,
+            isCancelRepay,
+            Number(amount),
+            isCancelRepay ? "cancel_repay" : "other",
+            retroReason || "수납 입력 시 소급결제 자동 감지 — 당일 사유서 및 제공기록지 보완 필요",
+            retroReason ? `수납 메모 기재: ${retroReason}` : "",
+            retro.hasApprovedNote,
+            session.userId,
+            JSON.stringify({
+              ruleCode: "retro_payment",
+              daysDelayed: retro.daysDelayed,
+              isCancelRepay,
+              hasApprovedNote: retro.hasApprovedNote,
+              flagInPackage: retro.packageIncompleteFlag,
+            }),
+          ],
+        );
+
+        await writeAudit(db, session, {
+          action: "guard.retro_payment_detected",
+          entity: "retro_payment_case",
+          entityId: retroCase.rows[0].id,
+          summary: `AG-07 소급결제 감지(제공일 ${retro.serviceDateIso} → 결제일 ${paidOn}): 사유서·제공기록지 연결 대기`,
+          detail: {
+            paymentId: payment.rows[0].id,
+            appointmentId,
+            daysDelayed: retro.daysDelayed,
+            isCancelRepay,
+            hasApprovedNote: retro.hasApprovedNote,
+          },
+        });
+      }
+
       await writeAudit(db, session, {
         action: "payment.create",
         entity: "payment",
@@ -100,7 +168,12 @@ export async function addPayment(_prev: FormState, formData: FormData): Promise<
     return { errors: { form: m.actions.paymentSaveFailed } };
   }
 
+  if (guardBlockedMessage) {
+    return { errors: { form: guardBlockedMessage } };
+  }
+
   revalidatePath("/payments");
+  revalidatePath("/audit");
   revalidatePath("/");
-  redirect(`/payments?month=${month}&saved=payment`);
+  redirect(`/payments?month=${month}&saved=${retroTriggered ? "retro" : "payment"}`);
 }

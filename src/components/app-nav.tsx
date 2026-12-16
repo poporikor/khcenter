@@ -26,18 +26,21 @@ export function AppNav({
       { href: "/payments", label: nav.payments },
       { href: "/services", label: nav.services },
       { href: "/payroll", label: nav.payroll },
+      { href: "/audit", label: nav.audit },
     );
   } else if (role === "therapist") {
     items.push({ href: "/payroll", label: nav.payroll });
   }
   const columns = mobile
-    ? items.length >= 6
-      ? "grid-cols-6"
-      : items.length === 5
-        ? "grid-cols-5"
-        : items.length === 4
-          ? "grid-cols-4"
-          : "grid-cols-3"
+    ? items.length >= 7
+      ? "grid-cols-7"
+      : items.length === 6
+        ? "grid-cols-6"
+        : items.length === 5
+          ? "grid-cols-5"
+          : items.length === 4
+            ? "grid-cols-4"
+            : "grid-cols-3"
     : "";
 
   return (

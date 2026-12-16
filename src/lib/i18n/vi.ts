@@ -168,6 +168,7 @@ export const vi: Messages = {
     payments: "Thu tiền",
     services: "Dịch vụ",
     payroll: "Lương",
+    audit: "Kiểm tra",
   },
   common: {
     monthLabel: "Tháng {month}/{year}",
@@ -823,6 +824,10 @@ export const vi: Messages = {
     remaining: "{count} buổi",
     payrollEstimate: "Lương dự kiến tháng này",
     payrollHint: "{staff} trị liệu viên · {exceptions} ngoại lệ · xem chi tiết ở mục Lương",
+    auditTitle: "Chuẩn bị kiểm tra",
+    auditReady: "Sẵn sàng",
+    auditIncomplete: "Chưa xong {count} mục",
+    auditDdayHint: "Kiểm tra {inspection} · Đánh giá 2027 {quality}",
   },
   validation: {
     profile: {

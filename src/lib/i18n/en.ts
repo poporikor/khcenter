@@ -166,6 +166,7 @@ export const en: Messages = {
     payments: "Payments",
     services: "Services",
     payroll: "Payroll",
+    audit: "Audit",
   },
   common: {
     monthLabel: "{month}/{year}",
@@ -818,6 +819,10 @@ export const en: Messages = {
     remaining: "{count} sessions",
     payrollEstimate: "Estimated payroll this month",
     payrollHint: "{staff} therapists · {exceptions} exceptions · open payroll for details",
+    auditTitle: "Audit readiness",
+    auditReady: "Ready",
+    auditIncomplete: "{count} incomplete",
+    auditDdayHint: "Inspection {inspection} · 2027 Eval {quality}",
   },
   validation: {
     profile: {

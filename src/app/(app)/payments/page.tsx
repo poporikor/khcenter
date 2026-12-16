@@ -59,7 +59,11 @@ export default async function PaymentsPage({
   const params = await searchParams;
   const month = params.month && isMonthKey(params.month) ? params.month : currentMonthKey();
   const data = await getPaymentOverview(session, month);
-  const savedMessages: Record<string, string> = { payment: m.payments.savedPayment };
+  const savedMessages: Record<string, string> = {
+    payment: m.payments.savedPayment,
+    retro:
+      "수납을 저장했습니다. AG-07 소급결제가 감지되어 사후 서류 케이스가 생성되었습니다 — 당일 내에 [감사 > 가드·소급결제]에서 사유서와 제공기록지 연결을 완료해 주세요.",
+  };
   const message = params.saved ? savedMessages[params.saved] : undefined;
   const unpaidRows = data.summary.rows.filter((row) => row.unpaid > 0);
   const [year, monthNumber] = month.split("-");

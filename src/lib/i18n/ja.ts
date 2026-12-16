@@ -161,6 +161,7 @@ export const ja: Messages = {
     payments: "会計",
     services: "事業",
     payroll: "給与",
+    audit: "監査",
   },
   common: {
     monthLabel: "{year}年{month}月",
@@ -809,6 +810,10 @@ export const ja: Messages = {
     remaining: "{count}回",
     payrollEstimate: "今月の給与見込",
     payrollHint: "セラピスト{staff}名・例外{exceptions}件・詳細は給与画面",
+    auditTitle: "指導点検・監査対策",
+    auditReady: "準備完了",
+    auditIncomplete: "未完了 {count}件",
+    auditDdayHint: "定期点検 {inspection} · 2027 評価 {quality}",
   },
   validation: {
     profile: {

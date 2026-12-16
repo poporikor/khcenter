@@ -133,6 +133,7 @@ export type Messages = {
     payments: string;
     services: string;
     payroll: string;
+    audit: string;
   };
   common: {
     monthLabel: string;
@@ -705,6 +706,10 @@ export type Messages = {
     remaining: string;
     payrollEstimate: string;
     payrollHint: string;
+    auditTitle: string;
+    auditReady: string;
+    auditIncomplete: string;
+    auditDdayHint: string;
   };
   validation: {
     profile: {
@@ -923,6 +928,7 @@ export const ko: Messages = {
     payments: "수납",
     services: "사업",
     payroll: "급여",
+    audit: "감사",
   },
   common: {
     monthLabel: "{year}년 {month}월",
@@ -1539,6 +1545,10 @@ export const ko: Messages = {
     remaining: "{count}회",
     payrollEstimate: "이번 달 급여 예상",
     payrollHint: "치료사 {staff}명 · 예외 {exceptions}건 · 상세는 급여 화면",
+    auditTitle: "지도점검·감사 대비",
+    auditReady: "준비 완료",
+    auditIncomplete: "미완료 {count}건",
+    auditDdayHint: "정기점검 {inspection} · 2027 품질평가 {quality}",
   },
   validation: {
     profile: {
