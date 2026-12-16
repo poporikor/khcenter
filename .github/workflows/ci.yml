@@ -25,6 +25,7 @@ jobs:
           --health-retries 5
 
     env:
+      TZ: Asia/Seoul
       NODE_ENV: test
       ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
       DATABASE_URL: postgres://khcenter_app:khcenter_app@127.0.0.1:5432/khcenter_mvp
