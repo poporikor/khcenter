@@ -1001,4 +1001,33 @@ export const tl: Messages = {
     paymentMismatch: "Hindi tugma ang session sa bata o serbisyo. Tingnan muli.",
     paymentSaveFailed: "Hindi na-save ang bayad. Subukan muli.",
   },
+  reports: {
+    goalTrend: {
+      title: "Progreso ng layunin",
+      desc: "Pagbabago ng goal score sa mga aprubadong tala. (hanggang 3 na layunin)",
+      noData: "Wala pang aprubadong goal score.",
+      latest: "Pinakabago",
+      trendUp: "↑ Tumaas",
+      trendDown: "↓ Bumaba",
+      trendFlat: "→ Walang pagbabago",
+      trendNone: "Kulang ang tala",
+    },
+    weekly: {
+      title: "Lingguhang ulat ng pagpapabuti",
+      desc: "Mga sukatan ng linggong ito at tatlong hakbang sa susunod na linggo.",
+      conversionRate: "Rate ng pag-book",
+      missingNotes: "Kulang na tala",
+      outstanding: "Hindi pa nabayaran",
+      usageRate: "Rate ng paggamit ng session",
+      actionsTitle: "Tatlong hakbang sa susunod na linggo",
+      action: {
+        missing_notes: "Unang isulat at aprubahan ang kulang na tala.",
+        outstanding: "Magpaalala ng bayad sa may pinakamalaking balance.",
+        conversion: "Suriin muli ang mga konsultasyong hindi pa naging booking.",
+        usage: "Punan ang iskedyul ng mga batang may hindi nagamit na session.",
+        all_good: "Walang napalampas ngayong linggo.",
+      },
+      mockNotice: "Kalkulasyon batay sa patakaran. (AI draft · mock)",
+    },
+  },
 };

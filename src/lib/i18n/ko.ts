@@ -766,6 +766,29 @@ export type Messages = {
     paymentMismatch: string;
     paymentSaveFailed: string;
   };
+  reports: {
+    goalTrend: {
+      title: string;
+      desc: string;
+      noData: string;
+      latest: string;
+      trendUp: string;
+      trendDown: string;
+      trendFlat: string;
+      trendNone: string;
+    };
+    weekly: {
+      title: string;
+      desc: string;
+      conversionRate: string;
+      missingNotes: string;
+      outstanding: string;
+      usageRate: string;
+      actionsTitle: string;
+      action: { missing_notes: string; outstanding: string; conversion: string; usage: string; all_good: string };
+      mockNotice: string;
+    };
+  };
 };
 
 export const ko: Messages = {
@@ -1690,5 +1713,34 @@ export const ko: Messages = {
     paymentPaidOnInvalid: "수납일을 확인해 주세요.",
     paymentMismatch: "회기와 아동·사업 정보가 맞지 않습니다. 다시 확인해 주세요.",
     paymentSaveFailed: "수납을 저장하지 못했습니다. 다시 시도해 주세요.",
+  },
+  reports: {
+    goalTrend: {
+      title: "목표 달성도",
+      desc: "승인된 일지의 목표 점수 변화를 보여줍니다. (최대 3개 목표)",
+      noData: "아직 승인된 목표 점수 기록이 없습니다.",
+      latest: "최근",
+      trendUp: "↑ 상승",
+      trendDown: "↓ 하락",
+      trendFlat: "→ 변화 없음",
+      trendNone: "기록 부족",
+    },
+    weekly: {
+      title: "주간 개선 리포트",
+      desc: "이번 주 센터 운영 지표와 다음 주 조치 3가지입니다.",
+      conversionRate: "상담 전환율",
+      missingNotes: "미작성 일지",
+      outstanding: "미수금",
+      usageRate: "회기 사용률",
+      actionsTitle: "다음 주 조치 3가지",
+      action: {
+        missing_notes: "미작성 일지를 먼저 작성·승인하세요.",
+        outstanding: "미수금 상위 아동에게 수납을 요청하세요.",
+        conversion: "상담 이후 예약 전환을 다시 확인하세요.",
+        usage: "미사용 회기가 있는 아동의 일정을 채우세요.",
+        all_good: "이번 주는 놓친 항목이 없습니다.",
+      },
+      mockNotice: "규칙 기반 계산 결과입니다. (AI 초안 · mock)",
+    },
   },
 };

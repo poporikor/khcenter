@@ -960,4 +960,33 @@ export const ja: Messages = {
     paymentMismatch: "セッションとお子さま・事業情報が一致しません。もう一度確認してください。",
     paymentSaveFailed: "入金を保存できませんでした。もう一度お試しください。",
   },
+  reports: {
+    goalTrend: {
+      title: "目標達成度",
+      desc: "承認済み日誌の目標スコアの変化を表示します。(最大3目標)",
+      noData: "承認済みの目標スコア記録がまだありません。",
+      latest: "最新",
+      trendUp: "↑ 上昇",
+      trendDown: "↓ 下降",
+      trendFlat: "→ 変化なし",
+      trendNone: "記録不足",
+    },
+    weekly: {
+      title: "週次改善レポート",
+      desc: "今週のセンター指標と来週の3つの改善アクションです。",
+      conversionRate: "面談転換率",
+      missingNotes: "未作成日誌",
+      outstanding: "未回収金",
+      usageRate: "回数使用率",
+      actionsTitle: "来週の3つのアクション",
+      action: {
+        missing_notes: "未作成の日誌を先に作成・承認してください。",
+        outstanding: "未回収の上位のお子さまに支払いを依頼してください。",
+        conversion: "面談から予約に至らなかった件を再確認してください。",
+        usage: "未使用の回数があるお子さまの予定を埋めてください。",
+        all_good: "今週は見落としがありません。",
+      },
+      mockNotice: "ルールベースの計算結果です。(AI草案 · mock)",
+    },
+  },
 };

@@ -975,4 +975,33 @@ export const vi: Messages = {
     paymentMismatch: "Buổi không khớp với trẻ hoặc dịch vụ. Vui lòng kiểm tra lại.",
     paymentSaveFailed: "Không thể lưu khoản thu. Vui lòng thử lại.",
   },
+  reports: {
+    goalTrend: {
+      title: "Tiến độ mục tiêu",
+      desc: "Thay đổi điểm mục tiêu trong các nhật ký đã duyệt. (tối đa 3 mục tiêu)",
+      noData: "Chưa có điểm mục tiêu nào được duyệt.",
+      latest: "Gần nhất",
+      trendUp: "↑ Tăng",
+      trendDown: "↓ Giảm",
+      trendFlat: "→ Không đổi",
+      trendNone: "Thiếu dữ liệu",
+    },
+    weekly: {
+      title: "Báo cáo cải tiến hằng tuần",
+      desc: "Các chỉ số tuần này và ba việc cần làm tuần sau.",
+      conversionRate: "Tỷ lệ chuyển đổi tư vấn",
+      missingNotes: "Nhật ký còn thiếu",
+      outstanding: "Tiền chưa thu",
+      usageRate: "Tỷ lệ sử dụng buổi",
+      actionsTitle: "Ba việc cần làm tuần sau",
+      action: {
+        missing_notes: "Viết và duyệt các nhật ký còn thiếu trước.",
+        outstanding: "Nhắc thanh toán với trẻ có dư nợ nhiều nhất.",
+        conversion: "Kiểm tra lại các buổi tư vấn chưa thành lịch hẹn.",
+        usage: "Lấp lịch cho trẻ còn buổi chưa dùng.",
+        all_good: "Tuần này không có mục nào bị bỏ sót.",
+      },
+      mockNotice: "Kết quả tính theo quy tắc. (Bản nháp AI · mock)",
+    },
+  },
 };
