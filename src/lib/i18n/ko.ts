@@ -134,6 +134,14 @@ export type Messages = {
     services: string;
     payroll: string;
     audit: string;
+    reports: string;
+    groups: {
+      care: string;
+      manage: string;
+    };
+    more: string;
+    close: string;
+    openMenu: string;
   };
   common: {
     monthLabel: string;
@@ -952,6 +960,14 @@ export const ko: Messages = {
     services: "사업",
     payroll: "급여",
     audit: "감사",
+    reports: "리포트",
+    groups: {
+      care: "아동·일정",
+      manage: "관리",
+    },
+    more: "더보기",
+    close: "닫기",
+    openMenu: "메뉴 열기",
   },
   common: {
     monthLabel: "{year}년 {month}월",

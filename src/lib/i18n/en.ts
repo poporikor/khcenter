@@ -167,6 +167,14 @@ export const en: Messages = {
     services: "Services",
     payroll: "Payroll",
     audit: "Audit",
+    reports: "Reports",
+    groups: {
+      care: "Children & Schedule",
+      manage: "Management",
+    },
+    more: "More",
+    close: "Close",
+    openMenu: "Open menu",
   },
   common: {
     monthLabel: "{month}/{year}",

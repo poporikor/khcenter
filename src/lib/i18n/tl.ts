@@ -173,6 +173,14 @@ export const tl: Messages = {
     services: "Serbisyo",
     payroll: "Sahod",
     audit: "Audit",
+    reports: "Mga Report",
+    groups: {
+      care: "Mga bata & Iskedyul",
+      manage: "Pamamahala",
+    },
+    more: "Higit pa",
+    close: "Isara",
+    openMenu: "Buksan ang menu",
   },
   common: {
     monthLabel: "{month}/{year}",
