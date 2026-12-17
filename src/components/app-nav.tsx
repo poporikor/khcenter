@@ -21,6 +21,7 @@ export function AppNav({
     { href: "/clients", label: nav.clients },
     { href: "/schedule", label: nav.schedule },
   ];
+  items.push({ href: "/reports", label: nav.reports });
   if (role === "owner" || role === "manager") {
     items.push(
       { href: "/payments", label: nav.payments },

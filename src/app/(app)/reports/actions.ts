@@ -1,0 +1,46 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireSession } from "@/lib/auth";
+import { generateParentReportDraft, transitionReport, type ReportAction } from "@/lib/reports";
+import { isUuid, type FormState } from "@/lib/validation";
+
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+
+export async function generateReportDraftAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const session = await requireSession();
+  if (session.role === "guardian") return { errors: { form: "permission" } };
+  const clientId = text(formData, "client_id");
+  const monthKey = text(formData, "month_key");
+  const errors: Record<string, string> = {};
+  if (!isUuid(clientId)) errors.client_id = "clientRequired";
+  if (!/^\d{4}-\d{2}$/.test(monthKey)) errors.month_key = "monthInvalid";
+  if (Object.keys(errors).length > 0) return { errors };
+
+  let reportId: string;
+  try {
+    reportId = await generateParentReportDraft(session, clientId, monthKey);
+  } catch (error) {
+    if ((error as { code?: string }).code === "42501") return { errors: { form: "permission" } };
+    return { errors: { form: "saveFailed" } };
+  }
+  revalidatePath("/reports");
+  redirect(`/reports/${reportId}`);
+}
+
+export async function reportTransitionAction(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  if (session.role === "guardian") redirect("/reports");
+  const id = text(formData, "id");
+  const action = text(formData, "action") as ReportAction;
+  const rejectedReason = text(formData, "rejected_reason");
+  if (!isUuid(id)) redirect("/reports");
+  await transitionReport(session, id, action, rejectedReason || undefined);
+  revalidatePath("/reports");
+  revalidatePath(`/reports/${id}`);
+  redirect(`/reports/${id}`);
+}
