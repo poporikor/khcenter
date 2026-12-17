@@ -969,4 +969,33 @@ export const en: Messages = {
     paymentMismatch: "The session does not match the child or service. Please check again.",
     paymentSaveFailed: "Could not save the payment. Please try again.",
   },
+  reports: {
+    goalTrend: {
+      title: "Goal progress",
+      desc: "How goal scores changed across approved session notes. (up to 3 goals)",
+      noData: "No approved goal score records yet.",
+      latest: "Latest",
+      trendUp: "↑ Rising",
+      trendDown: "↓ Falling",
+      trendFlat: "→ Unchanged",
+      trendNone: "Not enough records",
+    },
+    weekly: {
+      title: "Weekly improvement report",
+      desc: "This week's center metrics and next week's three actions.",
+      conversionRate: "Consult conversion",
+      missingNotes: "Missing notes",
+      outstanding: "Outstanding payments",
+      usageRate: "Session usage rate",
+      actionsTitle: "Next week's three actions",
+      action: {
+        missing_notes: "Write and approve the missing session notes first.",
+        outstanding: "Request payment from children with outstanding fees.",
+        conversion: "Re-check consultations that have not become bookings.",
+        usage: "Fill the schedule of children with unused sessions.",
+        all_good: "Nothing was missed this week.",
+      },
+      mockNotice: "Rule-based calculation. (AI draft · mock)",
+    },
+  },
 };

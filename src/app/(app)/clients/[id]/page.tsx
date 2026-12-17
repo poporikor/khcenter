@@ -7,11 +7,41 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
-import { getClientDetail } from "@/lib/data";
+import { getClientDetail, getClientGoalProgress } from "@/lib/data";
+import { goalProgressSeries, type GoalSeries } from "@/lib/intelligence-rules";
 import { ageFromBirthDate, formatBirthDate, formatDateWithYear } from "@/lib/format";
-import { formatMessage } from "@/lib/i18n";
+import { formatMessage, type Messages } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { canManageClients } from "@/lib/validation";
+
+// AI-05 goal trend sparkline: one bar per approved note score, scaled to the series max.
+function GoalTrendBars({ series }: { series: GoalSeries }) {
+  const maxScore = Math.max(...series.points.map((point) => point.score), 1);
+  const width = 120 / series.points.length;
+  return (
+    <svg viewBox="0 0 120 24" className="h-6 w-full max-w-40" role="presentation">
+      {series.points.map((point, index) => {
+        const barHeight = Math.max((point.score / maxScore) * 20, 2);
+        return (
+          <rect
+            key={`${point.date}-${index}`}
+            x={index * width + 2}
+            y={22 - barHeight}
+            width={Math.max(width - 4, 2)}
+            height={barHeight}
+            rx={2}
+            className="fill-sage-600"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function goalTrendLabel(trend: GoalSeries["trend"], m: Messages) {
+  return m.reports.goalTrend[`trend${trend.charAt(0).toUpperCase()}${trend.slice(1)}` as keyof typeof m.reports.goalTrend];
+}
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -24,6 +54,8 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const client = await getClientDetail(session, id);
   if (!client) notFound();
+  const goalEntries = await getClientGoalProgress(session, id);
+  const goalSeries = goalProgressSeries(goalEntries);
 
   const canWriteNotes = session.role !== "guardian";
   const canManage = canManageClients(session.role);
@@ -144,6 +176,33 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
         </CardHeader>
         <CardContent>
           <AppointmentList items={client.appointments} canWriteNotes={canWriteNotes} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{m.reports.goalTrend.title}</CardTitle>
+          <CardDescription>{m.reports.goalTrend.desc}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {goalSeries.length === 0 ? (
+            <p className="py-10 text-center text-base text-ink-700">{m.reports.goalTrend.noData}</p>
+          ) : (
+            <ul className="divide-y divide-ivory-200">
+              {goalSeries.map((series) => (
+                <li key={series.goalId} className="flex flex-wrap items-center gap-3 py-3">
+                  <span className="w-24 shrink-0 font-semibold text-ink-900">{series.goalId}</span>
+                  <GoalTrendBars series={series} />
+                  <span className="text-sm text-ink-700">
+                    {m.reports.goalTrend.latest}: <span className="font-semibold tabular-nums text-ink-900">{series.latest ?? "—"}</span>
+                  </span>
+                  <Badge variant={series.trend === "up" ? "success" : series.trend === "down" ? "warning" : "neutral"}>
+                    {goalTrendLabel(series.trend, m)}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardContent>
       </Card>
 

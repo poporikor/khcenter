@@ -9,12 +9,14 @@ import { getPaymentOverview } from "@/lib/billing";
 import { currentMonthKey, formatWon } from "@/lib/billing-rules";
 import {
   countActiveClients,
+  countScheduledUpcoming,
   getMissingNotes,
   getTodayAppointments,
   listClients,
   type Appointment,
   type ClientSummary,
 } from "@/lib/data";
+import { weeklyActions, weeklyMetrics, type WeeklyMetrics } from "@/lib/intelligence-rules";
 import { formatDate, formatDateWithYear, formatTime } from "@/lib/format";
 import { formatMessage, type Messages } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -53,6 +55,49 @@ function Stat({
       </p>
       {hint ? <p className="mt-1 text-xs text-ink-700">{hint}</p> : null}
     </div>
+  );
+}
+
+function WeeklyImprovementCard({
+  metrics,
+  messages: m,
+  locale,
+}: {
+  metrics: WeeklyMetrics;
+  messages: Messages;
+  locale: string;
+}) {
+  const w = m.reports.weekly;
+  const actions = weeklyActions(metrics);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{w.title}</CardTitle>
+        <CardDescription>{w.desc}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: w.conversionRate, value: `${metrics.conversionRate}%` },
+            { label: w.missingNotes, value: metrics.missingNotes },
+            { label: w.outstanding, value: formatWon(metrics.outstandingAmount, locale) },
+            { label: w.usageRate, value: `${metrics.usageRate}%` },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-ivory-300 bg-sage-50 p-3">
+              <p className="text-xs font-medium text-ink-700">{item.label}</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-ink-900">{item.value}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-sm font-semibold text-ink-900">{w.actionsTitle}</p>
+        <ul className="mt-2 list-inside list-decimal space-y-1 text-sm text-ink-700">
+          {actions.map((action) => (
+            <li key={action.kind}>{w.action[action.kind]}</li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-ink-500">{w.mockNotice}</p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -290,7 +335,7 @@ export default async function DashboardPage() {
   const isOwner = session.role === "owner";
   const month = currentMonthKey();
 
-  const [today, missing, clientCount, ownerPayment, lowBalance, payrollEstimate, auditSummary] = await Promise.all([
+  const [today, missing, clientCount, ownerPayment, lowBalance, payrollEstimate, auditSummary, scheduledUpcoming] = await Promise.all([
     getTodayAppointments(session),
     getMissingNotes(session),
     countActiveClients(session),
@@ -298,8 +343,20 @@ export default async function DashboardPage() {
     isOwner ? listLowBalanceVouchers(session) : Promise.resolve([]),
     isOwner ? getOwnerMonthlyPayrollEstimate(session, month) : Promise.resolve(null),
     isOwner ? getOwnerAuditSummary(session) : Promise.resolve(null),
+    isOwner ? countScheduledUpcoming(session, 7) : Promise.resolve(0),
   ]);
   const clients = isGuardian ? (await listClients(session, { pageSize: 200 })).items : [];
+  const weekly = isOwner
+    ? weeklyMetrics({
+        consultScheduled: 0,
+        consultTotal: 0,
+        missingNotes: missing.length,
+        expectedAmount: ownerPayment?.summary.totalExpected ?? 0,
+        paidAmount: ownerPayment?.summary.totalPaid ?? 0,
+        activeClients: clientCount,
+        scheduledSessions: scheduledUpcoming,
+      })
+    : null;
 
   const done = today.filter((item) => item.status === "done").length;
   const scheduled = today.filter((item) => item.status === "scheduled").length;
@@ -322,6 +379,7 @@ export default async function DashboardPage() {
         />
       ) : null}
       <div className={isOwner ? "hidden space-y-8 lg:block" : "space-y-8"}>
+      {weekly ? <WeeklyImprovementCard metrics={weekly} messages={m} locale={locale} /> : null}
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-ink-700">{formatDateWithYear(new Date(), locale)}</p>
         <h1 className="font-display text-3xl font-bold text-ink-900">{m.dashboard.title}</h1>

@@ -1,4 +1,5 @@
 import type { Session } from "./auth";
+import type { GoalScoreEntry } from "./intelligence-rules";
 import { withSession } from "./db";
 import { normalizeNoteContent, type NoteContent } from "./notes";
 import type { AppointmentKind } from "./schedule";
@@ -613,5 +614,49 @@ export async function getGuardian(session: Session, guardianId: string): Promise
       [guardianId],
     );
     return result.rows[0] ?? null;
+  });
+}
+
+// M3 Slice 1 (AI-05): approved notes' goal_scores on the appointment time axis.
+export async function getClientGoalProgress(
+  session: Session,
+  clientId: string,
+): Promise<GoalScoreEntry[]> {
+  return withSession(session, async (db) => {
+    const result = await db.query<{
+      date: string;
+      goal_scores: unknown;
+    }>(
+      `SELECT to_char(a.start_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD') AS date, n.goal_scores
+       FROM session_notes n
+       JOIN appointments a ON a.id = n.appointment_id AND a.tenant_id = n.tenant_id
+       WHERE a.client_id = $1 AND n.status = 'approved'
+       ORDER BY a.start_at ASC`,
+      [clientId],
+    );
+    return result.rows.map((row) => {
+      const raw = row.goal_scores;
+      const scores: Record<string, number> = {};
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+        for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+          if (typeof value === "number") scores[key] = value;
+        }
+      }
+      return { date: row.date, scores };
+    });
+  });
+}
+
+// M3 Slice 1 (AI-10): scheduled sessions in the coming week for the usage rate.
+export async function countScheduledUpcoming(session: Session, days = 7) {
+  return withSession(session, async (db) => {
+    const result = await db.query<{ count: number }>(
+      `SELECT count(*)::int AS count FROM appointments
+       WHERE status = 'scheduled'
+         AND start_at >= now()
+         AND start_at < now() + ($1 || ' days')::interval`,
+      [String(Math.min(Math.max(days, 1), 31))],
+    );
+    return result.rows[0]?.count ?? 0;
   });
 }
