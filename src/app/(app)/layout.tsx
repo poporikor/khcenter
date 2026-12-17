@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       >
         {m.header.skipToContent}
       </a>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-ivory-300 bg-ivory-50 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-ivory-300 bg-ivory lg:block">
         <div className="flex h-16 items-center border-b border-ivory-300 px-5">
           <Link
             href="/"

@@ -133,7 +133,7 @@ function isActive(pathname: string, href: string) {
 }
 
 const itemBase =
-  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-50";
+  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
 
 function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
   return (
@@ -207,8 +207,8 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
   const [open, setOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
-  const extras = all.slice(4);
-  const primary = all.slice(0, 4);
+  const extras = all.length > 5 ? all.slice(4) : [];
+  const primary = extras.length > 0 ? all.slice(0, 4) : all;
 
   useEffect(() => {
     if (!open) return;
@@ -265,7 +265,7 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
-                active ? "text-sage-700" : "text-ink-600 hover:text-sage-700",
+                active ? "text-sage-700" : "text-ink-500 hover:text-sage-700",
               )}
             >
               <NavIcon name={item.icon} className={active ? "text-sage-600" : "text-ink-500"} />
@@ -285,7 +285,7 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
               "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
               extras.some((i) => isActive(pathname, i.href))
                 ? "text-sage-700"
-                : "text-ink-600 hover:text-sage-700",
+                : "text-ink-500 hover:text-sage-700",
             )}
           >
             <NavIcon name="more" className={extras.some((i) => isActive(pathname, i.href)) ? "text-sage-600" : "text-ink-500"} />
@@ -306,7 +306,7 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
             role="dialog"
             aria-modal="true"
             aria-label={nav.openMenu}
-            className="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-ivory-300 bg-ivory-50 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgb(43_47_51_/_0.16)]"
+            className="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-ivory-300 bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgb(43_47_51_/_0.16)]"
           >
             <div className="flex items-center justify-between px-4 pt-4">
               <p className="text-sm font-semibold text-ink-900">{nav.ariaLabel}</p>
@@ -314,7 +314,7 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
                 type="button"
                 onClick={closeSheet}
                 aria-label={nav.close}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-ink-600 transition-colors duration-150 hover:bg-sage-50 hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-ink-500 transition-colors duration-150 hover:bg-sage-50 hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
               >
                 <NavIcon name="close" />
               </button>
