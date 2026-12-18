@@ -42,9 +42,9 @@ export default async function LoginPage({
       <div className="flex justify-end">
         <LanguageSwitcher label={m.language.label} />
       </div>
-      <div className="flex flex-1 items-center justify-center py-4 sm:py-8">
+      <div className="flex flex-1 items-start justify-center py-2 sm:py-4 md:items-center md:py-8">
         <Card className="w-full max-w-4xl overflow-hidden rounded-2xl md:grid md:grid-cols-[1.1fr_1fr]">
-        <section className="flex flex-col justify-between gap-8 bg-sage-50 p-6 sm:p-10">
+        <section className="flex flex-col justify-between bg-sage-50 p-4 md:gap-8 md:p-10">
           <div>
             <Image
               src="/brand/khcenter-horizontal.png"
@@ -53,21 +53,21 @@ export default async function LoginPage({
               height={480}
               priority
               unoptimized
-              className="h-auto w-full max-w-xs sm:max-w-sm"
+              className="h-8 w-auto md:h-auto md:w-full md:max-w-sm"
             />
-            <p className="mt-5 text-sm font-semibold tracking-[-0.01em] text-sage-700">
+            <p className="mt-2 text-xs font-semibold tracking-[-0.01em] text-sage-700 md:mt-5 md:text-sm">
               {APP_FULL_NAME}
             </p>
-            <h1 className="mt-4 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
+            <h1 className="mt-4 hidden font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl md:block">
               {m.login.heroLine1}
               <br />
               {m.login.heroLine2}
             </h1>
-            <p className="mt-4 max-w-sm text-base leading-relaxed text-ink-700">
+            <p className="mt-4 hidden max-w-sm text-base leading-relaxed text-ink-700 md:block">
               {m.login.heroDescription}
             </p>
           </div>
-          <ul className="space-y-2.5 text-sm text-ink-700">
+          <ul className="hidden space-y-2.5 text-sm text-ink-700 md:block">
             {[m.login.bullet1, m.login.bullet2, m.login.bullet3].map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <span aria-hidden className="font-semibold text-sage-600">
@@ -79,16 +79,16 @@ export default async function LoginPage({
           </ul>
         </section>
 
-        <section className="flex flex-col justify-center p-6 sm:p-10">
-          <h2 className="text-xl font-semibold text-ink-900">{m.login.heading}</h2>
-          <p className="mt-1 text-sm text-ink-700">{m.login.subtitle}</p>
+        <section className="flex flex-col justify-center p-5 md:p-10">
+          <h2 className="text-lg font-semibold text-ink-900 md:text-xl">{m.login.heading}</h2>
+          <p className="mt-0.5 text-xs text-ink-700 md:mt-1 md:text-sm">{m.login.subtitle}</p>
           {errorMessage ? (
-            <StatusMessage tone="error" className="mt-4">
+            <StatusMessage tone="error" className="mt-3 md:mt-4">
               {errorMessage}
             </StatusMessage>
           ) : null}
 
-          <form action={loginAction} className="mt-6 space-y-5">
+          <form action={loginAction} className="mt-4 space-y-3.5 md:mt-6 md:space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email">{m.login.email}</Label>
               <Input
@@ -115,7 +115,7 @@ export default async function LoginPage({
             </Button>
           </form>
 
-          <details className="mt-6 rounded-xl border border-ivory-300 bg-ivory-100/80 p-4 text-sm">
+          <details open className="mt-5 rounded-xl border border-ivory-300 bg-ivory-100/80 p-4 text-sm md:mt-6">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-ink-900">
               {m.login.demoSummary}
             </summary>
