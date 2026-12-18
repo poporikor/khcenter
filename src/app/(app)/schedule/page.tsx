@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { WeekTimetable } from "@/app/(app)/schedule/week-timetable";
 import { ScheduleAppointment } from "@/components/schedule-appointment";
 import { StatusMessage } from "@/components/status-message";
@@ -55,6 +56,7 @@ export default async function SchedulePage({
   searchParams: Promise<{ view?: string; date?: string; saved?: string; error?: string }>;
 }) {
   const session = await requireSession();
+  if (session.role === "guardian") redirect("/guardian");
   const { locale, messages: m } = await getRequestMessages();
   const params = await searchParams;
   const view = params.view === "month" ? "month" : "week";
@@ -103,7 +105,7 @@ export default async function SchedulePage({
       }),
     }));
   }
-  const canRecord = session.role !== "guardian";
+  const canRecord = true;
   const weekDays = Array.from({ length: 7 }, (_, index) => addDays(rangeStart, index));
   const monthKey = anchor.slice(0, 7);
   const monthDays = Array.from({ length: 32 }, (_, index) => addDays(rangeStart, index)).filter(

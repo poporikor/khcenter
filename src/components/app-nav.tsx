@@ -149,12 +149,18 @@ type NavGroup = {
 };
 
 function useNavGroups(nav: Messages["nav"], role?: Role) {
-  const daily: NavItem[] = [
-    { href: "/", label: nav.today, icon: "home" },
-    { href: "/schedule", label: nav.schedule, icon: "schedule" },
-    { href: "/notes", label: nav.notes, icon: "notes" },
-    { href: "/clients", label: nav.clients, icon: "clients" },
-  ];
+  const daily: NavItem[] =
+    role === "guardian"
+      ? [
+          { href: "/", label: nav.today, icon: "home" },
+          { href: "/clients", label: nav.clients, icon: "clients" },
+        ]
+      : [
+          { href: "/", label: nav.today, icon: "home" },
+          { href: "/schedule", label: nav.schedule, icon: "schedule" },
+          { href: "/notes", label: nav.notes, icon: "notes" },
+          { href: "/clients", label: nav.clients, icon: "clients" },
+        ];
   const communicate: NavItem[] = [
     { href: "/reports", label: nav.reports, icon: "reports" },
     { href: "/guardian", label: nav.guardian, icon: "clients" },

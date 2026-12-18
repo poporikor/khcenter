@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NotePrintPage({ params }: { params: Promise<{ appointmentId: string }> }) {
   const session = await requireSession();
-  if (session.role === "guardian") redirect("/");
+  if (session.role === "guardian") redirect("/guardian");
 
   const { locale, messages: m } = await getRequestMessages();
   const { appointmentId } = await params;

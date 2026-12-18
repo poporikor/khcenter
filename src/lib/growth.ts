@@ -3,7 +3,13 @@
 
 import type { Session } from "./auth";
 import { withSession } from "./db";
-import { buildGrowth6mReport, growthPeriod, type Growth6mPayload } from "./growth-rules";
+import {
+  buildGrowth6mReport,
+  growthPeriod,
+  normalizeGrowthPayload,
+  type Growth6mPayload,
+} from "./growth-rules";
+export { normalizeGrowthPayload };
 import { kstTodayKey } from "./schedule";
 
 export type GrowthReportRow = {
@@ -38,7 +44,7 @@ export async function getGrowthReport(
   id: string,
 ): Promise<{ row: GrowthReportRow; payload: Growth6mPayload } | null> {
   return withSession(session, async (db) => {
-    const result = await db.query<GrowthReportRow & { payload: Growth6mPayload }>(
+    const result = await db.query<GrowthReportRow & { payload: unknown }>(
       `SELECT r.id, r.client_id, c.name AS client_name, r.period_start::text,
               r.period_end::text, r.status, r.model, r.created_at::text, r.published_at::text, r.payload
        FROM report_documents r
@@ -48,7 +54,12 @@ export async function getGrowthReport(
     );
     const row = result.rows[0];
     if (!row) return null;
-    return { row, payload: row.payload };
+    const payload = normalizeGrowthPayload(row.payload, {
+      clientName: row.client_name,
+      periodStart: row.period_start,
+      periodEnd: row.period_end,
+    });
+    return { row, payload };
   });
 }
 

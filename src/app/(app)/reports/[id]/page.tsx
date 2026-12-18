@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { requireSession } from "@/lib/auth";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getReport } from "@/lib/reports";
+import { normalizeGrowthPayload } from "@/lib/growth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,14 +21,13 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
   const report = await getReport(session, id);
   if (!report || (report.kind !== "parent_monthly" && report.kind !== "growth_6m")) notFound();
   const isGrowth = report.kind === "growth_6m";
-  const growth = isGrowth
-    ? (report.payload as unknown as {
-        clientName?: string;
-        sessionCount: number;
-        scheduledCount: number;
-        goalSeries: { goalId: string; points: { score: number }[] }[];
-      })
-    : null;
+  const normalized = normalizeGrowthPayload(report.payload, {
+    clientName: report.client_name,
+    periodStart: report.period_start,
+    periodEnd: report.period_end,
+  });
+  const growth = isGrowth ? normalized : null;
+  const sentences = normalized.sentences;
 
   const canDecide = (session.role === "owner" || session.role === "manager") && report.status !== "published";
   const canEditDraft =
@@ -38,11 +38,11 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
     <div className="space-y-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold text-ink-900">
-          {report.payload?.clientName ?? report.client_name} · {p.title}
+          {normalized.clientName || report.client_name || "—"} · {isGrowth ? m.reports.growth.title : p.title}
         </h1>
         <p className="text-sm text-ink-700">
-          {report.period_start} ~ {report.period_end} · {p.aiDraftBadge} ({report.model}) ·{" "}
-          {m.reports.status[report.status]}
+          {String(report.period_start)} ~ {String(report.period_end)} · {p.aiDraftBadge} ({report.model ?? "mock"}) ·{" "}
+          {m.reports.status[report.status] ?? report.status}
         </p>
       </header>
 
@@ -62,12 +62,12 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
         </CardHeader>
         <CardContent>
           <ul className="space-y-2">
-            {(report.payload?.sentences ?? []).map((sentence, index) => (
+            {sentences.map((sentence, index) => (
               <li key={index} className="rounded-lg border border-ivory-300 bg-ivory-50 px-4 py-2.5 text-sm text-ink-900">
                 {sentence}
               </li>
             ))}
-            {(report.payload?.sentences ?? []).length === 0 ? (
+            {sentences.length === 0 ? (
               <li className="text-sm text-ink-700">{m.reports.parent.empty}</li>
             ) : null}
           </ul>
@@ -81,13 +81,17 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
               <p className="mt-4 text-xs tabular-nums text-ink-700">
                 {m.reports.growth.sessionCount}: {growth.sessionCount} / {growth.scheduledCount}
               </p>
-              <ul className="mt-2 space-y-1 text-sm tabular-nums text-ink-900">
-                {growth.goalSeries.map((series) => (
-                  <li key={series.goalId}>
-                    {series.goalId}: {series.points.map((point) => point.score).join(" → ")}
-                  </li>
-                ))}
-              </ul>
+              {growth.goalSeries.length > 0 ? (
+                <ul className="mt-2 space-y-1 text-sm tabular-nums text-ink-900">
+                  {growth.goalSeries.map((series) => (
+                    <li key={series.goalId}>
+                      {series.goalId}: {series.points.map((point) => point.score).join(" → ")}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-ink-700">{m.reports.growth.noGoalData}</p>
+              )}
               <div className="no-print mt-4 flex flex-col items-start gap-2">
                 <Link
                   href={`/reports/growth/${report.id}/print`}

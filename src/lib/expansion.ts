@@ -4,6 +4,7 @@
 
 import { withSession } from "./db";
 import type { Session } from "./auth";
+import { currentMonthKey } from "./billing-rules";
 import {
   aggregateEduClaim,
   maskAccountNumber,
@@ -257,7 +258,7 @@ export type GuardianSummary = {
   appointments: { id: string; clientName: string; startAt: string; kind: string }[];
   reports: { id: string; kind: string; status: string; periodStart: string; periodEnd: string }[];
   missions: { id: string; title: string; status: string; clientName: string }[];
-  signature: { monthKey: string; signedAt: string | null };
+  signature: { clientId: string | null; monthKey: string; signedAt: string | null; signerName: string | null };
 };
 
 /** 보호자 앱 PWA 포털 요약: 일정·리포트·미션·전자서명 통합 뷰 (mock/로컬). */
@@ -292,9 +293,14 @@ export async function getGuardianSummary(session: Session): Promise<GuardianSumm
         ORDER BY pm.created_at DESC LIMIT 10`,
       [session.tenantId],
     );
-    const monthKey = new Date().toISOString().slice(0, 7);
-    const sig = await db.query<{ signed_at: string | Date | null }>(
-      `SELECT signed_at FROM guardian_signatures
+    const monthKey = currentMonthKey();
+    const clientRow = await db.query<{ id: string }>(
+      `SELECT id FROM clients WHERE tenant_id = $1 AND status = 'active' ORDER BY name LIMIT 1`,
+      [session.tenantId],
+    );
+    const clientId = clientRow.rows[0]?.id ?? null;
+    const sig = await db.query<{ signed_at: string | Date | null; signer_name: string | null }>(
+      `SELECT signed_at, payload->>'signerName' AS signer_name FROM guardian_signatures
         WHERE tenant_id = $1 AND month_key = $2
         ORDER BY signed_at DESC LIMIT 1`,
       [session.tenantId, monthKey],
@@ -321,8 +327,10 @@ export async function getGuardianSummary(session: Session): Promise<GuardianSumm
         clientName: mi.name,
       })),
       signature: {
+        clientId,
         monthKey,
         signedAt: sig.rows[0]?.signed_at ? iso(sig.rows[0].signed_at) : null,
+        signerName: sig.rows[0]?.signer_name ?? null,
       },
     };
   });

@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { GuardianSignatureForm } from "@/components/guardian-signature-form";
+import { StatusMessage } from "@/components/status-message";
 import { StepProcessBanner } from "@/components/step-process-banner";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { currentMonthKey } from "@/lib/billing-rules";
 import { listClients } from "@/lib/data";
+import { formatDateTime } from "@/lib/format";
 import { getGuardianPackageForGuardian } from "@/lib/guardian-package";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -24,9 +27,14 @@ const STATUS_VARIANT: Record<string, "neutral" | "success" | "warning" | "danger
   published: "success",
 };
 
-export default async function ReportsPage() {
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ signed?: string }>;
+}) {
   const session = await requireSession();
-  const { messages: m } = await getRequestMessages();
+  const { locale, messages: m } = await getRequestMessages();
+  const { signed } = await searchParams;
   const p = m.reports.parent;
   const isGuardian = session.role === "guardian";
   const reports = await listReports(session);
@@ -46,6 +54,8 @@ export default async function ReportsPage() {
         <h1 className="font-display text-3xl font-bold text-ink-900">{p.title}</h1>
         <p className="text-base text-ink-700">{p.desc}</p>
       </header>
+
+      {signed === "1" ? <StatusMessage tone="success">{s.signed}</StatusMessage> : null}
 
       {!isGuardian ? (
         <StepProcessBanner
@@ -188,15 +198,36 @@ export default async function ReportsPage() {
             <div>
               <p className="font-semibold text-ink-900">{s.title}</p>
               {pkg.signed ? (
-                <p>{s.signed}</p>
+                <div className="mt-2 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="success">{m.guardianApp.signed}</Badge>
+                    {pkg.signedAt ? (
+                      <span className="text-xs tabular-nums text-ink-700">
+                        {formatDateTime(new Date(pkg.signedAt), locale)}
+                      </span>
+                    ) : null}
+                    {pkg.signerName ? (
+                      <span className="text-xs text-ink-700">({pkg.signerName})</span>
+                    ) : null}
+                  </div>
+                  <p className="text-sm text-ink-700">{s.signed}</p>
+                </div>
               ) : (
-                <form action={signGuardianPackageAction} className="mt-2 space-y-2">
-                  <input type="hidden" name="client_id" value={pkg.clientId} />
-                  <input type="hidden" name="month_key" value={pkg.monthKey} />
-                  <button className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-sage-600 px-5 text-sm font-semibold leading-none text-white transition-all duration-150 ease-out hover:bg-sage-700 active:scale-[0.98]">
-                    {s.button}
-                  </button>
-                </form>
+                <GuardianSignatureForm
+                  clientId={pkg.clientId}
+                  monthKey={pkg.monthKey}
+                  returnTo="/reports"
+                  action={signGuardianPackageAction}
+                  labels={{
+                    signerLabel: "서명자 성명",
+                    signerPlaceholder: "보호자 성명을 입력하세요",
+                    padLabel: "전자서명 패드",
+                    padHint: "위 영역에 마우스 또는 손가락으로 서명해 주세요.",
+                    clear: "다시 쓰기",
+                    submit: s.button,
+                    requiredError: "서명자 성명과 전자서명을 모두 입력해 주세요.",
+                  }}
+                />
               )}
             </div>
           </CardContent>

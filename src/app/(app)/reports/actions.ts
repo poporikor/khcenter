@@ -70,11 +70,18 @@ export async function sendGuardianPackageAction(
 
 export async function signGuardianPackageAction(formData: FormData): Promise<void> {
   const session = await requireSession();
-  if (session.role !== "guardian") redirect("/reports");
+  const returnTo = text(formData, "return_to") === "/guardian" ? "/guardian" : "/reports";
+  if (session.role !== "guardian") redirect(returnTo);
   const clientId = text(formData, "client_id");
   const monthKey = text(formData, "month_key");
-  if (!isUuid(clientId) || !/^\d{4}-\d{2}$/.test(monthKey)) redirect("/reports");
-  await signGuardianPackage(session, clientId, monthKey);
+  const signerName = text(formData, "signer_name");
+  const signatureData = text(formData, "signature_data");
+  if (!isUuid(clientId) || !/^\d{4}-\d{2}$/.test(monthKey)) redirect(returnTo);
+  await signGuardianPackage(session, clientId, monthKey, {
+    signerName: signerName || undefined,
+    hasSignature: Boolean(signatureData),
+  });
   revalidatePath("/reports");
-  redirect("/reports?signed=1");
+  revalidatePath("/guardian");
+  redirect(`${returnTo}?signed=1`);
 }

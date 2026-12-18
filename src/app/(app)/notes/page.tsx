@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AppointmentList } from "@/components/appointment-list";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
@@ -17,6 +18,7 @@ export default async function NotesPage({
   searchParams: Promise<{ missing?: string }>;
 }) {
   const session = await requireSession();
+  if (session.role === "guardian") redirect("/guardian");
   const { messages: m } = await getRequestMessages();
   const params = await searchParams;
   const missingOnly = params.missing === "1";
@@ -57,7 +59,7 @@ export default async function NotesPage({
         <CardContent>
           <AppointmentList
             items={items}
-            canWriteNotes={session.role !== "guardian"}
+            canWriteNotes
             showDate
             emptyMessage={missingOnly ? m.notes.noMissing : m.notes.noRecent}
           />

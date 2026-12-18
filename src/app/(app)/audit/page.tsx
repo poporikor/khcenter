@@ -257,7 +257,7 @@ export default async function AuditPackagePage({
               읽기전용 화면 미리보기
             </Link>
             <Link
-              href={`/api/audit/share/${params.token}`}
+              href={`/api/audit/share/${params.token}?format=json`}
               className="font-semibold text-sage-700 underline"
               target="_blank"
             >
