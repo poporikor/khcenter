@@ -145,7 +145,8 @@
 
   .animate-backdrop-in,
   .animate-sheet-up,
-  .animate-content-enter {
+  .animate-content-enter,
+  .animate-brand-gradient {
     animation: none !important;
     transform: none !important;
   }
@@ -192,6 +193,20 @@
 
 .animate-content-enter {
   animation: kh-content-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes kh-brand-gradient {
+  0% {
+    transform: translateX(-64px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+.animate-brand-gradient {
+  animation: kh-brand-gradient 1.8s linear infinite;
+  will-change: transform;
 }
 
 /* Printable sheets (/notes/:id/print): drop app chrome and the on-screen toolbar. */
