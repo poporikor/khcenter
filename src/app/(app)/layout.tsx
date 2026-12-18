@@ -66,16 +66,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               />
             </Link>
           </div>
-          <div className="hidden min-w-0 items-center gap-3 lg:flex">
-            <Image
-              src="/brand/wordmark-horizontal-light.png"
-              alt={APP_NAME}
-              width={2060}
-              height={715}
-              unoptimized
-              className="h-8 w-auto"
-            />
-          </div>
+          <div className="hidden lg:block" aria-hidden="true" />
 
           <div className="flex shrink-0 items-center gap-2">
             <div className="hidden items-center gap-2 sm:flex">

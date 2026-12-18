@@ -37,6 +37,7 @@ try {
     ["retro_payment_cases", "retro_payment_cases_guard"],
     ["cashbook_entries", "cashbook_entries_guard"],
     ["audit_export_packages", "audit_export_packages_guard"],
+    ["report_documents", "report_documents_guard"],
   ];
   for (const [table, trigger] of appendOnlyTables) {
     const exists = await db.query("SELECT to_regclass($1) AS name", [`public.${table}`]);
@@ -45,6 +46,8 @@ try {
     await db.query(`DELETE FROM ${table} WHERE tenant_id = ANY($1)`, [[TENANT_A, TENANT_B]]);
     await db.query(`ALTER TABLE ${table} ENABLE TRIGGER ${trigger}`);
   }
+  await db.query("DELETE FROM play_missions WHERE tenant_id = ANY($1)", [[TENANT_A, TENANT_B]]);
+  await db.query("DELETE FROM guardian_signatures WHERE tenant_id = ANY($1)", [[TENANT_A, TENANT_B]]);
   await db.query("DELETE FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
 
   await db.query(
@@ -761,6 +764,36 @@ try {
       monthDates.curr_month,
     ],
   );
+
+  // 데모 리포트·가정 놀이 미션 가짜 시드 (실데이터 금지)
+  await db.query("ALTER TABLE report_documents DISABLE TRIGGER report_documents_guard");
+  await db.query(
+    `INSERT INTO report_documents
+       (tenant_id, client_id, kind, period_start, period_end, payload, status, approved_by, approved_at, published_at, created_by)
+     VALUES
+       ($1, $2, 'parent_monthly', date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date,
+        '{"summary":"두 단어 조합 자발 발화가 안정적으로 증가하고 있습니다.(가짜 시드)","strengths":["그림 카드 명명 반응이 빠름","순서 지키기 규칙 이해"],"nextFocus":"의문사(무엇·어디) 자발 질문 유도","homeTip":"식사 전 선택 질문 2회 연습"}'::jsonb,
+        'published', $4, now() - interval '2 days', now() - interval '1 day', $5),
+       ($1, $2, 'growth_6m', (date_trunc('month', current_date) - interval '5 months')::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date,
+        '{"summary":"6개월 누적 언어표현 목표 달성률 82%(가짜 시드)","sessionsCount":24,"trend":"up"}'::jsonb,
+        'published', $4, now() - interval '3 days', now() - interval '2 days', $5),
+       ($1, $3, 'parent_monthly', date_trunc('month', current_date)::date, (date_trunc('month', current_date) + interval '1 month - 1 day')::date,
+        '{"summary":"감각통합 활동 후 착석 유지 시간이 15분으로 늘었습니다.(가짜 시드)","strengths":["촉각 탐색 거부감 완화"],"nextFocus":"시각 단서 없이 2단계 지시 따르기"}'::jsonb,
+        'draft', NULL, NULL, NULL, $5)`,
+    [TENANT_A, clients.haneul, clients.seojun, users.owner.id, users.therapist1.id],
+  );
+  await db.query("ALTER TABLE report_documents ENABLE TRIGGER report_documents_guard");
+
+  await db.query("ALTER TABLE play_missions DISABLE TRIGGER play_missions_guard");
+  await db.query(
+    `INSERT INTO play_missions
+       (tenant_id, client_id, appointment_id, title, instruction, domain, duration_minutes, status, approved_by, approved_at, created_by)
+     VALUES
+       ($1, $2, $3, '그림책 보며 누가/무엇을 찾기 (가짜)', '잠자기 전 5분 동안 그림책 한 장을 고르고 아이가 먼저 말할 때까지 3초 기다려 주세요.(가짜)', '언어표현', 5, 'sent', $5, now() - interval '2 days', $6),
+       ($1, $2, $4, '장난감 정리하며 색깔 말하기 (가짜)', '블록을 상자에 넣으며 빨강/파랑 두 단어로 말해보기(가짜)', '어휘확장', 3, 'done', $5, now() - interval '5 days', $6)`,
+    [TENANT_A, clients.haneul, appointments.m1, appointments.m2, users.owner.id, users.therapist1.id],
+  );
+  await db.query("ALTER TABLE play_missions ENABLE TRIGGER play_missions_guard");
 
   await db.query("COMMIT");
   console.log("seed ready");
