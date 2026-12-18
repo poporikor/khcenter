@@ -126,11 +126,22 @@ export default async function LoginPage({
             </summary>
             <ul className="space-y-2 text-ink-700">
               {DEMO_ACCOUNTS.map(([role, email, password]) => (
-                <li key={email} className="flex flex-col gap-0.5">
-                  <span className="font-medium text-ink-900">{m.roles[role]}</span>
-                  <code className="break-all text-xs">
-                    {email} / {password}
-                  </code>
+                <li key={email} className="flex items-center justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block font-medium text-ink-900">{m.roles[role]}</span>
+                    <code className="block break-all text-xs">{email}</code>
+                  </span>
+                  <form action={loginAction}>
+                    <input type="hidden" name="email" value={email} />
+                    <input type="hidden" name="password" value={password} />
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      className="min-h-11 shrink-0 px-3 text-xs"
+                    >
+                      {m.login.demoQuick}
+                    </Button>
+                  </form>
                 </li>
               ))}
             </ul>

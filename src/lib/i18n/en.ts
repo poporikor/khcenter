@@ -25,6 +25,7 @@ export const en: Messages = {
     errorInvalid: "The email or password is incorrect.",
     errorEmpty: "Please enter both your email and password.",
     demoSummary: "View demo accounts",
+    demoQuick: "Quick demo login",
     demoNote: "All data is fake, for testing only.",
   },
   consentTypes: {

@@ -25,6 +25,7 @@ export const tl: Messages = {
     errorInvalid: "Mali ang email o password.",
     errorEmpty: "Pakilagay ang email at password.",
     demoSummary: "Tingnan ang demo accounts",
+    demoQuick: "Mabilis na demo login",
     demoNote: "Pawang pekeng datos para sa pagsubok.",
   },
   consentTypes: {

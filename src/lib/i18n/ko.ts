@@ -18,6 +18,7 @@ export type Messages = {
     errorInvalid: string;
     errorEmpty: string;
     demoSummary: string;
+    demoQuick: string;
     demoNote: string;
   };
   consentTypes: {
@@ -1012,6 +1013,7 @@ export const ko: Messages = {
     errorInvalid: "이메일 또는 비밀번호가 맞지 않습니다.",
     errorEmpty: "이메일과 비밀번호를 모두 입력해 주세요.",
     demoSummary: "데모 계정 보기",
+    demoQuick: "바로 로그인",
     demoNote: "모두 시험용 가짜 데이터입니다.",
   },
   consentTypes: {

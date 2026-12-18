@@ -25,6 +25,7 @@ export const ja: Messages = {
     errorInvalid: "メールアドレスまたはパスワードが正しくありません。",
     errorEmpty: "メールアドレスとパスワードを両方入力してください。",
     demoSummary: "デモアカウントを見る",
+    demoQuick: "デモでログイン",
     demoNote: "すべてテスト用のダミーデータです。",
   },
   consentTypes: {
