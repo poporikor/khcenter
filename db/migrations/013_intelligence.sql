@@ -145,6 +145,43 @@ CREATE TRIGGER report_documents_publish_enqueue
 AFTER UPDATE OF status ON report_documents
 FOR EACH ROW EXECUTE FUNCTION app.enqueue_parent_report_notifications();
 
+-- CH-16: guardian_package 발행 시 미서명이면 보호자 알림 대기 행을 쌓는다 (stub, 무료).
+CREATE OR REPLACE FUNCTION app.enqueue_guardian_package_reminders() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app AS $$
+DECLARE
+  v_signed boolean;
+BEGIN
+  IF NEW.status = 'published' AND OLD.status IS DISTINCT FROM 'published'
+     AND NEW.kind = 'guardian_package' AND NEW.client_id IS NOT NULL THEN
+    SELECT EXISTS (
+      SELECT 1 FROM guardian_signatures gs
+      WHERE gs.client_id = NEW.client_id
+        AND gs.tenant_id = NEW.tenant_id
+        AND gs.month_key = to_char(NEW.period_start, 'YYYY-MM')
+    ) INTO v_signed;
+    IF NOT v_signed THEN
+      INSERT INTO notification_outbox
+        (tenant_id, recipient_guardian_id, channel, category, dedupe_key, payload, status)
+      SELECT
+        NEW.tenant_id, cg.guardian_id, 'sms', 'guardian_package_unsigned',
+        'guardian_package_unsigned:' || NEW.client_id::text || ':' || to_char(NEW.period_start, 'YYYY-MM') || ':' || cg.guardian_id::text,
+        jsonb_build_object('clientId', NEW.client_id, 'monthKey', to_char(NEW.period_start, 'YYYY-MM'), 'channelHint', 'sms|kakao'),
+        'pending'
+      FROM client_guardians cg
+      WHERE cg.client_id = NEW.client_id
+        AND cg.tenant_id = NEW.tenant_id
+        AND cg.can_view_report = true
+      ON CONFLICT (tenant_id, dedupe_key) DO NOTHING;
+    END IF;
+  END IF;
+  RETURN NULL;
+END $$;
+
+DROP TRIGGER IF EXISTS report_documents_package_reminders ON report_documents;
+CREATE TRIGGER report_documents_package_reminders
+AFTER UPDATE OF status ON report_documents
+FOR EACH ROW EXECUTE FUNCTION app.enqueue_guardian_package_reminders();
+
 -- ---------------------------------------------------------------------------
 -- 2. play_missions (AI-11 — 이번 슬라이스는 스키마만)
 -- ---------------------------------------------------------------------------
@@ -332,6 +369,7 @@ CREATE POLICY guardian_signatures_insert ON guardian_signatures FOR INSERT
   WITH CHECK (
     tenant_id = app.current_tenant_id()
     AND client_id IS NOT NULL
+    AND app.current_role() = 'guardian'
     AND app.can_access_client(client_id)
   );
 
@@ -352,4 +390,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON play_missions TO khcenter_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON guardian_signatures TO khcenter_app;
 GRANT EXECUTE ON FUNCTION app.guard_report_document() TO khcenter_app;
 GRANT EXECUTE ON FUNCTION app.enqueue_parent_report_notifications() TO khcenter_app;
+GRANT EXECUTE ON FUNCTION app.enqueue_guardian_package_reminders() TO khcenter_app;
 GRANT EXECUTE ON FUNCTION app.guard_play_mission() TO khcenter_app;

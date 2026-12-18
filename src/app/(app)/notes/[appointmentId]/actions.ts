@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { withSession } from "@/lib/db";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { createMission, transitionMission, type MissionAction } from "@/lib/missions";
 import { NOTE_CONTENT_KEYS, type NoteContent } from "@/lib/notes";
 import type { FormState } from "@/lib/validation";
 
@@ -76,4 +77,54 @@ export async function saveNote(
   revalidatePath("/");
   revalidatePath("/clients", "layout");
   redirect(`/notes/${appointmentId}?saved=1`);
+}
+
+export async function createMissionAction(
+  appointmentId: string,
+  clientId: string,
+  formData: FormData,
+): Promise<void> {
+  const session = await requireSession();
+  if (session.role === "guardian") redirect("/");
+  const title = String(formData.get("title") ?? "").trim();
+  const instruction = String(formData.get("instruction") ?? "").trim();
+  const domain = String(formData.get("domain") ?? "").trim();
+  const durationMinutes = Number(formData.get("duration_minutes") ?? 5);
+  await createMission(session, {
+    appointmentId,
+    clientId,
+    title,
+    instruction,
+    domain,
+    durationMinutes: Number.isInteger(durationMinutes) ? durationMinutes : 5,
+  });
+  revalidatePath(`/notes/${appointmentId}`);
+}
+
+export async function missionTransitionAction(
+  appointmentId: string,
+  missionId: string,
+  action: MissionAction,
+): Promise<void> {
+  const session = await requireSession();
+  if (session.role === "guardian") redirect("/");
+  let linkedNoteId: string | undefined;
+  if (action === "done") {
+    // 다음 회기 노트 연계: 같은 아동의 이후 첫 회기에 저장된 노트를 찾아 연결.
+    linkedNoteId = await withSession(session, async (db) => {
+      const result = await db.query<{ note_id: string }>(
+        `SELECT n.id AS note_id
+         FROM appointments a
+         JOIN session_notes n ON n.appointment_id = a.id AND n.tenant_id = a.tenant_id
+         WHERE a.client_id = (SELECT client_id FROM appointments WHERE id = $1)
+           AND a.start_at > (SELECT start_at FROM appointments WHERE id = $1)
+         ORDER BY a.start_at
+         LIMIT 1`,
+        [appointmentId],
+      );
+      return result.rows[0]?.note_id;
+    });
+  }
+  await transitionMission(session, missionId, action, linkedNoteId);
+  revalidatePath(`/notes/${appointmentId}`);
 }
