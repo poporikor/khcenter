@@ -160,6 +160,12 @@ export const vi: Messages = {
     missingDesc: "Ghi chú chưa lưu trong 2 tuần gần đây.",
     noMissing: "Không có ghi chú trễ.",
     missingBadge: "Còn thiếu",
+    actionSectionTitle: "Việc cần làm ngay",
+    summarySectionTitle: "Tóm tắt trung tâm",
+    summarySectionGuardianTitle: "Tóm tắt của tôi",
+    summarySectionDesc: "Chỉ số và tóm tắt cuối tháng, tách riêng khỏi danh sách hành động.",
+    weeklyReportToggle: "Xem báo cáo cải thiện tuần",
+    viewAllMissing: "Xem tất cả chưa viết",
   },
 
   workflow: {
@@ -171,21 +177,38 @@ export const vi: Messages = {
     signed: "Đã ký",
     unsigned: "Cần ký",
     auditLink: "Kiểm toán",
+    shortcut: "Mở",
     owner: {
       schedule: "Lịch & điểm danh hôm nay",
       notes: "Kiểm tra & duyệt ghi chú",
       payments: "Thu phí & voucher",
       reportsAudit: "Báo cáo & kiểm toán",
     },
+    ownerDesc: {
+      schedule: "Kiểm tra điểm danh và tiến độ hôm nay",
+      notes: "Xem ghi chú còn thiếu và bản nháp",
+      payments: "Kiểm tra chưa thu & voucher sắp hết",
+      reportsAudit: "Xem báo cáo tháng & hồ sơ kiểm toán",
+    },
     therapist: {
       schedule: "Buổi của tôi hôm nay",
       notes: "Viết ghi chú",
       missions: "Nhiệm vụ vui chơi",
     },
+    therapistDesc: {
+      schedule: "Xem các buổi phụ trách hôm nay",
+      notes: "Viết ghi chú cho buổi đã hoàn thành",
+      missions: "Kiểm tra nhiệm vụ vui chơi tại nhà",
+    },
     guardian: {
       reports: "Báo cáo tháng này",
       missions: "Nhiệm vụ vui chơi",
       signature: "Chữ ký điện tử",
+    },
+    guardianDesc: {
+      reports: "Đọc báo cáo phát triển tháng này",
+      missions: "Thực hiện nhiệm vụ vui chơi tại nhà",
+      signature: "Ký điện tử đồng ý & báo cáo",
     },
   },
 
@@ -248,6 +271,7 @@ export const vi: Messages = {
     today: "Hôm nay",
     clients: "Trẻ",
     schedule: "Lịch",
+    notes: "Ghi chú",
     payments: "Thu tiền",
     services: "Dịch vụ",
     payroll: "Lương",
@@ -256,8 +280,10 @@ export const vi: Messages = {
     onboarding: "Onboarding",
     reports: "Báo cáo",
     groups: {
-      care: "Trẻ & Lịch",
-      manage: "Quản lý",
+      daily: "Công việc hằng ngày",
+      communicate: "Báo cáo & Kết nối",
+      operations: "Cuối tháng & Vận hành",
+      settings: "Cài đặt trung tâm",
     },
     more: "Thêm",
     close: "Đóng",

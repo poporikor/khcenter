@@ -164,6 +164,12 @@ export const tl: Messages = {
     missingDesc: "Mga talang hindi pa na-save sa huling dalawang linggo.",
     noMissing: "Walang naantalang tala.",
     missingBadge: "Kulang",
+    actionSectionTitle: "Gagawin ngayon",
+    summarySectionTitle: "Buod ng sentro",
+    summarySectionGuardianTitle: "Aking buod",
+    summarySectionDesc: "Mga sukatan at buod ng sentro, nakahiwalay sa mga gawain.",
+    weeklyReportToggle: "Tingnan ang lingguhang ulat",
+    viewAllMissing: "Tingnan lahat ng kulang",
   },
 
   workflow: {
@@ -175,21 +181,38 @@ export const tl: Messages = {
     signed: "May lagda",
     unsigned: "Kailangan ng lagda",
     auditLink: "Audit",
+    shortcut: "Buksan",
     owner: {
       schedule: "Schedule at attendance ngayon",
       notes: "Suriin at aprubahan ang tala",
       payments: "Bayad at voucher",
       reportsAudit: "Mga ulat at audit",
     },
+    ownerDesc: {
+      schedule: "Tingnan ang attendance at progreso ngayon",
+      notes: "Suriin ang kulang at draft na tala",
+      payments: "Tingnan ang hindi bayad at mababang voucher",
+      reportsAudit: "Suriin ang buwanang ulat at dokumento",
+    },
     therapist: {
       schedule: "Mga session ko ngayon",
       notes: "Sumulat ng tala",
       missions: "Mga misyon sa paglalaro",
     },
+    therapistDesc: {
+      schedule: "Tingnan ang naka-schedule kong session",
+      notes: "Sumulat ng tala para sa tapos na session",
+      missions: "Tingnan ang misyon sa paglalaro sa bahay",
+    },
     guardian: {
       reports: "Ulat ngayong buwan",
       missions: "Mga misyon sa paglalaro",
       signature: "E-signature",
+    },
+    guardianDesc: {
+      reports: "Basahin ang ulat ng pag-unlad ngayong buwan",
+      missions: "Gawin ang misyon sa paglalaro sa bahay",
+      signature: "Pirmahan ang pahintulot at mga ulat",
     },
   },
 
@@ -252,6 +275,7 @@ export const tl: Messages = {
     today: "Ngayon",
     clients: "Mga bata",
     schedule: "Schedule",
+    notes: "Mga tala",
     payments: "Bayad",
     services: "Serbisyo",
     payroll: "Sahod",
@@ -260,8 +284,10 @@ export const tl: Messages = {
     onboarding: "Onboarding",
     reports: "Mga Report",
     groups: {
-      care: "Mga bata & Iskedyul",
-      manage: "Pamamahala",
+      daily: "Araw-araw na gawain",
+      communicate: "Mga ulat at ugnayan",
+      operations: "Buwanan at Operasyon",
+      settings: "Mga setting ng sentro",
     },
     more: "Higit pa",
     close: "Isara",
