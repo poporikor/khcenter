@@ -17,6 +17,7 @@ type IconName =
   | "services"
   | "payroll"
   | "audit"
+  | "billing"
   | "more"
   | "close";
 
@@ -93,6 +94,14 @@ function NavIcon({ name, className }: { name: IconName; className?: string }) {
           <path d="m9 11.5 2 2 4-4" />
         </svg>
       );
+    case "billing":
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+          <path d="M7 9.5h4M7 12.5h2.5" />
+          <circle cx="16" cy="12" r="2" />
+        </svg>
+      );
     case "more":
       return (
         <svg {...common}>
@@ -121,6 +130,12 @@ function useNavGroups(nav: Messages["nav"], role?: Role) {
     { href: "/services", label: nav.services, icon: "services" },
     { href: "/payroll", label: nav.payroll, icon: "payroll" },
     { href: "/audit", label: nav.audit, icon: "audit" },
+    ...(role === "owner"
+      ? [
+          { href: "/billing", label: nav.billing, icon: "billing" as const },
+          { href: "/onboarding", label: nav.onboarding, icon: "services" as const },
+        ]
+      : []),
   ];
   const home: NavItem = { href: "/", label: nav.today, icon: "home" };
   const all = [home, ...care, ...(role === "owner" || role === "manager" ? manage : role === "therapist" ? [manage[2]] : [])];
