@@ -24,7 +24,7 @@ const savedMessages = ["txn", "reconciled", "export"] as const;
 const errorMessages = ["txn_error", "export_error"] as const;
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-ivory-300 bg-white px-3 py-2 text-base text-ink-900 placeholder:text-ink-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500";
+  "min-h-11 w-full rounded-xl border border-ivory-300 bg-white px-3 py-2 text-base text-ink-900 placeholder:text-ink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500";
 
 export default async function ReconcilePage({
   searchParams,
@@ -40,7 +40,7 @@ export default async function ReconcilePage({
   const failed = params.saved && errorMessages.includes(params.saved as (typeof errorMessages)[number]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold text-ink-900">{m.reconcile.title}</h1>
@@ -66,7 +66,7 @@ export default async function ReconcilePage({
         {formatMessage(m.reconcile.summary, { matched: data.matched, unmatched: data.unmatched })}
       </p>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{m.reconcile.ingestTitle}</CardTitle>
@@ -147,7 +147,7 @@ export default async function ReconcilePage({
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle>
             {m.reconcile.ingestTitle} — {month}
           </CardTitle>

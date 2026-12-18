@@ -40,10 +40,10 @@ export default async function ReportsPage() {
   const s = m.reports.sign;
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-ink-900">{p.title}</h1>
-        <p className="text-sm text-ink-700">{p.desc}</p>
+    <div className="space-y-8">
+      <header className="space-y-1.5">
+        <h1 className="font-display text-3xl font-bold text-ink-900">{p.title}</h1>
+        <p className="text-base text-ink-700">{p.desc}</p>
       </header>
 
       {!isGuardian ? (
@@ -108,7 +108,10 @@ export default async function ReportsPage() {
               <ul className="divide-y divide-ivory-300">
                 {growthReports.map((report) => (
                   <li key={report.id} className="py-3">
-                    <Link href={`/reports/${report.id}`} className="flex flex-wrap items-center gap-2 hover:underline">
+                    <Link
+                    href={`/reports/${report.id}`}
+                    className="-mx-2 flex flex-wrap items-center gap-2 rounded-lg px-2 py-1 transition-all duration-150 hover:-translate-y-0.5 hover:bg-ivory-100/70"
+                  >
                       <span className="tabular-nums text-sm text-ink-700">
                         {report.period_start} ~ {report.period_end}
                       </span>
@@ -182,7 +185,7 @@ export default async function ReportsPage() {
                 <form action={signGuardianPackageAction} className="mt-2 space-y-2">
                   <input type="hidden" name="client_id" value={pkg.clientId} />
                   <input type="hidden" name="month_key" value={pkg.monthKey} />
-                  <button className="min-h-11 rounded-lg bg-sage-600 px-4 text-sm font-semibold text-white">
+                  <button className="min-h-11 cursor-pointer rounded-full bg-sage-600 px-5 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-sage-700 active:scale-[0.98]">
                     {s.button}
                   </button>
                 </form>
@@ -235,7 +238,10 @@ export default async function ReportsPage() {
             <ul className="divide-y divide-ivory-300">
               {reports.map((report) => (
                 <li key={report.id} className="py-3">
-                  <Link href={`/reports/${report.id}`} className="flex flex-wrap items-center gap-2 hover:underline">
+                  <Link
+                    href={`/reports/${report.id}`}
+                    className="-mx-2 flex flex-wrap items-center gap-2 rounded-lg px-2 py-1 transition-all duration-150 hover:-translate-y-0.5 hover:bg-ivory-100/70"
+                  >
                     <span className="font-medium text-ink-900">{report.client_name ?? "—"}</span>
                     <span className="text-sm text-ink-700">
                       {report.period_start} ~ {report.period_end}

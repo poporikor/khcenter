@@ -6,8 +6,8 @@
   --font-display: "Gowun Batang", "Noto Sans KR", serif;
 
   /* Body copy must stay readable for non-technical staff and guardians. */
-  --text-sm: 1rem;
-  --text-sm--line-height: 1.6;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
 
@@ -98,9 +98,17 @@
     color: var(--color-ink-900);
     font-family: var(--font-sans);
     line-height: 1.65;
+    letter-spacing: -0.015em;
     word-break: keep-all;
     overflow-wrap: anywhere;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+    word-break: keep-all;
   }
 
   h1,

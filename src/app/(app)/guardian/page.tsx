@@ -17,14 +17,14 @@ export default async function GuardianPage() {
   const data = await getGuardianSummary(session);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-ink-900">{m.guardianApp.title}</h1>
-        <p className="mt-1 text-base text-ink-700">{m.guardianApp.intro}</p>
+        <p className="mt-1.5 text-base text-ink-700">{m.guardianApp.intro}</p>
         <p className="mt-2 text-sm text-ink-700">{m.guardianApp.pwaHint}</p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{m.guardianApp.scheduleTitle}</CardTitle>
@@ -35,7 +35,7 @@ export default async function GuardianPage() {
             ) : (
               <ul className="divide-y divide-ivory-200">
                 {data.appointments.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-3 py-3">
+                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                     <span className="font-medium text-ink-900">{a.clientName}</span>
                     <span className="text-sm tabular-nums text-ink-700">
                       {formatDateTime(new Date(a.startAt), locale)}
@@ -57,7 +57,7 @@ export default async function GuardianPage() {
             ) : (
               <ul className="divide-y divide-ivory-200">
                 {data.reports.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-3 py-3">
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                     <span className="text-sm text-ink-700">
                       {formatDateOnly(r.periodStart, locale)} – {formatDateOnly(r.periodEnd, locale)}
                     </span>
@@ -79,7 +79,7 @@ export default async function GuardianPage() {
             ) : (
               <ul className="divide-y divide-ivory-200">
                 {data.missions.map((mi) => (
-                  <li key={mi.id} className="flex items-center justify-between gap-3 py-3">
+                  <li key={mi.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                     <span className="font-medium text-ink-900">{mi.title}</span>
                     <span className="text-sm text-ink-700">
                       {mi.clientName} · <Badge variant={mi.status === "done" ? "success" : "neutral"}>{mi.status}</Badge>
