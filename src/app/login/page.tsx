@@ -135,7 +135,8 @@ export default async function LoginPage({
                     <Button
                       type="submit"
                       variant="outline"
-                      className="min-h-11 shrink-0 px-3 text-xs"
+                      size="sm"
+                      className="shrink-0"
                     >
                       {m.login.demoQuick}
                     </Button>

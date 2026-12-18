@@ -19,22 +19,33 @@ export function LanguageSwitcher({ label, className }: { label: string; classNam
   const id = useId();
 
   return (
-    <select
-      id={id}
-      aria-label={label}
-      title={label}
-      value={locale}
-      onChange={(event) => setLocale(event.target.value as Locale)}
-      className={cn(
-        "min-h-11 rounded-full border border-line bg-white px-2.5 text-sm font-medium text-ink-900 focus-visible:border-sage-600 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ivory",
-        className,
-      )}
-    >
-      {locales.map((value) => (
-        <option key={value} value={value}>
-          {LABELS[value]}
-        </option>
-      ))}
-    </select>
+    <div className={cn("relative inline-flex h-9 items-center", className)}>
+      <select
+        id={id}
+        aria-label={label}
+        title={label}
+        value={locale}
+        onChange={(event) => setLocale(event.target.value as Locale)}
+        className="h-full w-full cursor-pointer appearance-none rounded-full border border-line bg-white pl-3.5 pr-8 text-xs font-medium leading-none text-ink-900 focus-visible:border-sage-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+      >
+        {locales.map((value) => (
+          <option key={value} value={value}>
+            {LABELS[value]}
+          </option>
+        ))}
+      </select>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="pointer-events-none absolute right-2.5 size-3.5 text-ink-600"
+      >
+        <path d="M4 6l4 4 4-4" />
+      </svg>
+    </div>
   );
 }

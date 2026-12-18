@@ -169,7 +169,7 @@ export default async function SchedulePage({
               <Link
                 href={href("week", anchor)}
                 aria-current={view === "week" ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-full px-5 text-base font-semibold ${
+                className={`inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold leading-none ${
                   view === "week" ? "bg-white text-sage-700 shadow-soft" : "text-ink-700"
                 }`}
               >
@@ -178,7 +178,7 @@ export default async function SchedulePage({
               <Link
                 href={href("month", anchor)}
                 aria-current={view === "month" ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-full px-5 text-base font-semibold ${
+                className={`inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold leading-none ${
                   view === "month" ? "bg-white text-sage-700 shadow-soft" : "text-ink-700"
                 }`}
               >

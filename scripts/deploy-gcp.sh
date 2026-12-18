@@ -96,9 +96,21 @@ step db-migrations
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='khcenter_app'" | grep -qx 1 \
   || sudo -u postgres psql -c "CREATE ROLE khcenter_app NOLOGIN"
 cd /opt/voucherlog
+sudo -u postgres psql -v ON_ERROR_STOP=1 -q -d voucherlog -c \
+  "CREATE TABLE IF NOT EXISTS schema_migrations (filename text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
+MIG_COL=$(sudo -u postgres psql -tAc \
+  "SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='schema_migrations' AND column_name IN ('filename','version') LIMIT 1" \
+  -d voucherlog)
 for f in db/migrations/*.sql; do
+  fname=$(basename "$f")
+  if sudo -u postgres psql -tAc "SELECT 1 FROM schema_migrations WHERE $MIG_COL = '$fname'" -d voucherlog | grep -qx 1; then
+    echo "[deploy-remote] == $f (already applied, skip)"
+    continue
+  fi
   echo "[deploy-remote] == $f"
   sudo -u postgres psql -v ON_ERROR_STOP=1 -q -d voucherlog -f "$f"
+  sudo -u postgres psql -v ON_ERROR_STOP=1 -q -d voucherlog -c \
+    "INSERT INTO schema_migrations ($MIG_COL) VALUES ('$fname') ON CONFLICT DO NOTHING"
 done
 sudo -u postgres psql -d voucherlog -c "GRANT khcenter_app TO voucherlog"
 

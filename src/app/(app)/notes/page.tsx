@@ -33,7 +33,7 @@ export default async function NotesPage({
         <Link
           href="/notes"
           aria-current={!missingOnly ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${
+          className={`inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold leading-none ${
             !missingOnly ? "bg-sage-100 text-sage-700" : "bg-white text-ink-700"
           }`}
         >
@@ -42,7 +42,7 @@ export default async function NotesPage({
         <Link
           href="/notes?missing=1"
           aria-current={missingOnly ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${
+          className={`inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold leading-none ${
             missingOnly ? "bg-sage-100 text-sage-700" : "bg-white text-ink-700"
           }`}
         >

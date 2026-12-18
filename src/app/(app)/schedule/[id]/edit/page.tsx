@@ -123,14 +123,14 @@ export default async function EditSchedulePage({
           {canMakeup ? (
             <Link
               href={`/schedule/makeup?from=${appointment.id}`}
-              className="inline-flex min-h-12 items-center rounded-full bg-sage-100 px-6 text-base font-medium text-sage-700 hover:bg-sage-200"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-sage-100 px-5 text-sm font-medium leading-none text-sage-700 hover:bg-sage-200"
             >
               {m.schedule.makeupLink}
             </Link>
           ) : null}
           <Link
             href={`/notes/${appointment.id}`}
-            className="inline-flex min-h-12 items-center rounded-full border border-line bg-white px-6 text-base font-medium text-sage-700 hover:bg-sage-50"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-line bg-white px-5 text-sm font-medium leading-none text-sage-700 hover:bg-sage-50"
           >
             {appointment.noteId ? m.schedule.viewNote : m.schedule.writeNote}
           </Link>

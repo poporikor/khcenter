@@ -11,7 +11,7 @@ export default async function NotFound() {
         <p className="mt-2 text-sm text-ink-700">{m.notFound.desc}</p>
         <Link
           href="/"
-          className="mt-6 inline-flex h-12 items-center rounded-lg bg-primary px-5 font-semibold text-primary-foreground"
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold leading-none text-primary-foreground"
         >
           {m.notFound.dashboard}
         </Link>

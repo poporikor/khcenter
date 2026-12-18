@@ -15,10 +15,10 @@ const buttonVariants = cva(
         subtle: "bg-sage-100 text-sage-700 hover:bg-sage-200",
       },
       size: {
-        default: "h-12 px-6",
-        sm: "h-11 px-4 text-sm",
-        lg: "h-14 px-7 text-lg",
-        icon: "h-11 w-11",
+        default: "h-10 px-5 text-sm leading-none",
+        sm: "h-9 px-3.5 text-xs leading-none",
+        lg: "h-11 px-6 text-base leading-none",
+        icon: "h-9 w-9",
       },
     },
     defaultVariants: {
