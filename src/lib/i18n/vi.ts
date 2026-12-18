@@ -162,6 +162,33 @@ export const vi: Messages = {
     missingBadge: "Còn thiếu",
   },
 
+  workflow: {
+    ariaLabel: "Hướng dẫn quy trình hôm nay",
+    title: "Quy trình hôm nay",
+    progress: "Hoàn thành {done}/{total}",
+    done: "Hoàn thành",
+    pending: "Kiểm tra",
+    signed: "Đã ký",
+    unsigned: "Cần ký",
+    auditLink: "Kiểm toán",
+    owner: {
+      schedule: "Lịch & điểm danh hôm nay",
+      notes: "Kiểm tra & duyệt ghi chú",
+      payments: "Thu phí & voucher",
+      reportsAudit: "Báo cáo & kiểm toán",
+    },
+    therapist: {
+      schedule: "Buổi của tôi hôm nay",
+      notes: "Viết ghi chú",
+      missions: "Nhiệm vụ vui chơi",
+    },
+    guardian: {
+      reports: "Báo cáo tháng này",
+      missions: "Nhiệm vụ vui chơi",
+      signature: "Chữ ký điện tử",
+    },
+  },
+
   billing: {
     title: "Gói đăng ký",
     intro: "Xem trạng thái đăng ký và giới hạn sử dụng của trung tâm, chuyển gói. Thanh toán chỉ dùng nhà cung cấp mock.",

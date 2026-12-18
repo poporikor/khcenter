@@ -155,6 +155,33 @@ export const ja: Messages = {
     missingBadge: "未作成",
   },
 
+  workflow: {
+    ariaLabel: "今日の業務フローガイド",
+    title: "今日の業務フロー",
+    progress: "{done}/{total} 完了",
+    done: "完了",
+    pending: "確認",
+    signed: "署名済み",
+    unsigned: "要署名",
+    auditLink: "監査",
+    owner: {
+      schedule: "今日の予定・出欠",
+      notes: "記録の確認・承認",
+      payments: "収納・バウチャー",
+      reportsAudit: "レポート・監査",
+    },
+    therapist: {
+      schedule: "今日の担当セッション",
+      notes: "記録を作成",
+      missions: "あそびミッション",
+    },
+    guardian: {
+      reports: "今月のレポート",
+      missions: "あそびミッション",
+      signature: "電子署名",
+    },
+  },
+
   billing: {
     title: "サブスクリプション・プラン",
     intro: "センターの契約状態と使用制限を確認し、プランを変更します。決済はmockプロバイダーのみ使用します。",

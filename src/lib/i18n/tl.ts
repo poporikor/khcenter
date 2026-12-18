@@ -166,6 +166,33 @@ export const tl: Messages = {
     missingBadge: "Kulang",
   },
 
+  workflow: {
+    ariaLabel: "Gabay sa daloy ng gawain ngayon",
+    title: "Daloy ng gawain ngayon",
+    progress: "{done}/{total} tapos",
+    done: "Tapos",
+    pending: "Suriin",
+    signed: "May lagda",
+    unsigned: "Kailangan ng lagda",
+    auditLink: "Audit",
+    owner: {
+      schedule: "Schedule at attendance ngayon",
+      notes: "Suriin at aprubahan ang tala",
+      payments: "Bayad at voucher",
+      reportsAudit: "Mga ulat at audit",
+    },
+    therapist: {
+      schedule: "Mga session ko ngayon",
+      notes: "Sumulat ng tala",
+      missions: "Mga misyon sa paglalaro",
+    },
+    guardian: {
+      reports: "Ulat ngayong buwan",
+      missions: "Mga misyon sa paglalaro",
+      signature: "E-signature",
+    },
+  },
+
   billing: {
     title: "Subscription at plano",
     intro: "Tingnan ang subscription at limitasyon ng usage ng sentro at palitan ang plano. Ginagamit lang ang mock provider sa bayad.",

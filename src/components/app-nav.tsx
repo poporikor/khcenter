@@ -148,9 +148,19 @@ function isActive(pathname: string, href: string) {
 }
 
 const itemBase =
-  "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
+  "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory";
 
-function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+function NavLink({
+  item,
+  active,
+  onNavigate,
+  className,
+}: {
+  item: NavItem;
+  active: boolean;
+  onNavigate?: () => void;
+  className?: string;
+}) {
   return (
     <Link
       href={item.href}
@@ -159,11 +169,25 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
       className={cn(
         itemBase,
         active
-          ? "bg-sage-100 text-sage-700"
-          : "text-ink-700 hover:bg-sage-50 hover:text-sage-700",
+          ? "bg-sage-100 text-sage-700 shadow-soft"
+          : "text-ink-700 hover:translate-x-0.5 hover:bg-sage-50 hover:text-sage-700",
+        className,
       )}
     >
-      <NavIcon name={item.icon} className={active ? "text-sage-600" : "text-ink-500"} />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute left-1 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-sage-600 transition-all duration-200 ease-out",
+          active ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0 group-hover:scale-y-50 group-hover:opacity-40",
+        )}
+      />
+      <NavIcon
+        name={item.icon}
+        className={cn(
+          "transition-colors duration-200",
+          active ? "text-sage-600" : "text-ink-500 group-hover:text-sage-600",
+        )}
+      />
       <span className="truncate">{item.label}</span>
     </Link>
   );
@@ -177,25 +201,21 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function PageTransition({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <div key={pathname} className="animate-content-enter">
+      {children}
+    </div>
+  );
+}
+
 export function AppSidebar({ role, nav }: { role?: Role; nav: Messages["nav"] }) {
   const pathname = usePathname();
   const { home, care, manage } = useNavGroups(nav, role);
   return (
     <nav aria-label={nav.ariaLabel} className="flex h-full flex-col overflow-y-auto px-3 pb-6">
-      <Link
-        href={home.href}
-        aria-current={isActive(pathname, home.href) ? "page" : undefined}
-        className={cn(
-          itemBase,
-          "mt-2",
-          isActive(pathname, home.href)
-            ? "bg-sage-100 text-sage-700"
-            : "text-ink-700 hover:bg-sage-50 hover:text-sage-700",
-        )}
-      >
-        <NavIcon name="home" className={isActive(pathname, home.href) ? "text-sage-600" : "text-ink-500"} />
-        <span className="truncate">{home.label}</span>
-      </Link>
+      <NavLink item={home} active={isActive(pathname, home.href)} className="mt-2" />
       <SectionLabel>{nav.groups.care}</SectionLabel>
       <div className="flex flex-col gap-0.5">
         {care.map((item) => (
@@ -279,40 +299,58 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
+                "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-all duration-150 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
                 active ? "text-sage-700" : "text-ink-500 hover:text-sage-700",
               )}
             >
-              <NavIcon name={item.icon} className={active ? "text-sage-600" : "text-ink-500"} />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-1 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-sage-600 transition-all duration-200 ease-out",
+                  active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+                )}
+              />
+              <NavIcon
+                name={item.icon}
+                className={cn("transition-colors duration-150", active ? "text-sage-600" : "text-ink-500")}
+              />
               <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
-        {extras.length > 0 && (
-          <button
-            ref={moreButtonRef}
-            type="button"
-            aria-expanded={open}
-            aria-haspopup="dialog"
-            aria-label={nav.openMenu}
-            onClick={() => setOpen(true)}
-            className={cn(
-              "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
-              extras.some((i) => isActive(pathname, i.href))
-                ? "text-sage-700"
-                : "text-ink-500 hover:text-sage-700",
-            )}
-          >
-            <NavIcon name="more" className={extras.some((i) => isActive(pathname, i.href)) ? "text-sage-600" : "text-ink-500"} />
-            <span className="truncate">{nav.more}</span>
-          </button>
-        )}
+        {extras.length > 0 && (() => {
+          const moreActive = extras.some((i) => isActive(pathname, i.href));
+          return (
+            <button
+              ref={moreButtonRef}
+              type="button"
+              aria-expanded={open}
+              aria-haspopup="dialog"
+              aria-label={nav.openMenu}
+              onClick={() => setOpen(true)}
+              className={cn(
+                "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium transition-all duration-150 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
+                moreActive ? "text-sage-700" : "text-ink-500 hover:text-sage-700",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-1 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-sage-600 transition-all duration-200 ease-out",
+                  moreActive || open ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+                )}
+              />
+              <NavIcon name="more" className={cn("transition-colors duration-150", moreActive ? "text-sage-600" : "text-ink-500")} />
+              <span className="truncate">{nav.more}</span>
+            </button>
+          );
+        })()}
       </nav>
 
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
-            className="absolute inset-0 bg-ink-900/40"
+            className="animate-backdrop-in absolute inset-0 bg-ink-900/40"
             onClick={closeSheet}
             aria-hidden="true"
           />
@@ -321,7 +359,7 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
             role="dialog"
             aria-modal="true"
             aria-label={nav.openMenu}
-            className="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-ivory-300 bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgb(43_47_51_/_0.16)]"
+            className="animate-sheet-up absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-ivory-300 bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgb(43_47_51_/_0.16)]"
           >
             <div className="flex items-center justify-between px-4 pt-4">
               <p className="text-sm font-semibold text-ink-900">{nav.ariaLabel}</p>
