@@ -125,6 +125,61 @@ export type Messages = {
     noMissing: string;
     missingBadge: string;
   };
+
+  billing: {
+    title: string;
+    intro: string;
+    savedPlan: string;
+    savedDoc: string;
+    currentPlan: string;
+    planStatus: string;
+    billingProvider: string;
+    trialEnds: string;
+    childrenUsage: string;
+    staffUsage: string;
+    aiMinutes: string;
+    limitReached: string;
+    limitOk: string;
+    changePlan: string;
+    changePlanIntro: string;
+    currentBadge: string;
+    switchTo: string;
+    securityDocs: string;
+    securityDocsIntro: string;
+    noDocs: string;
+    docConfirmed: string;
+    docPending: string;
+    docConfirm: string;
+    error_same_plan: string;
+    error_owner_only: string;
+    error_unknown_doc: string;
+    error_unknown_plan: string;
+    error_unknown: string;
+  },
+
+  onboarding: {
+    title: string;
+    intro: string;
+    formTitle: string;
+    formIntro: string;
+    centerName: string;
+    ownerName: string;
+    email: string;
+    password: string;
+    passwordHint: string;
+    submit: string;
+    doneTitle: string;
+    doneIntro: string;
+    doneTrial: string;
+    doneBusiness: string;
+    doneDocs: string;
+    goLogin: string;
+    error_invalid_name: string;
+    error_invalid_email: string;
+    error_weak_password: string;
+    error_email_taken: string;
+  },
+
   nav: {
     ariaLabel: string;
     today: string;
@@ -134,6 +189,8 @@ export type Messages = {
     services: string;
     payroll: string;
     audit: string;
+    billing: string;
+    onboarding: string;
     reports: string;
     groups: {
       care: string;
@@ -1034,6 +1091,59 @@ export const ko: Messages = {
     noMissing: "밀린 일지가 없습니다.",
     missingBadge: "미작성",
   },
+
+  billing: {
+    title: "구독·요금제",
+    intro: "센터 구독 상태와 사용량 한도를 확인하고 플랜을 전환합니다. 결제는 mock 제공자만 사용합니다.",
+    savedPlan: "플랜을 전환했습니다.",
+    savedDoc: "보안문서 확인 상태를 갱신했습니다.",
+    currentPlan: "현재 구독",
+    planStatus: "상태",
+    billingProvider: "결제 제공자",
+    trialEnds: "체험 만료",
+    childrenUsage: "아동 수",
+    staffUsage: "직원 수",
+    aiMinutes: "AI 사용 시간(분)",
+    limitReached: "요금제 한도에 도달했습니다. 플랜 업그레이드가 필요합니다.",
+    limitOk: "요금제 한도 내입니다.",
+    changePlan: "플랜 전환",
+    changePlanIntro: "실결제 없이 플랜을 즉시 전환합니다(mock).",
+    currentBadge: "현재",
+    switchTo: "이 플랜으로 전환",
+    securityDocs: "보안문서 체크리스트",
+    securityDocsIntro: "개인정보처리방침·위탁운영·접근통제 등 보안문서 확인 상태를 관리합니다.",
+    noDocs: "보안문서 항목이 없습니다.",
+    docConfirmed: "확인",
+    docPending: "미확인",
+    docConfirm: "확인 처리",
+    error_same_plan: "이미 선택된 플랜입니다.",
+    error_owner_only: "원장만 변경할 수 있습니다.",
+    error_unknown_doc: "알 수 없는 보안문서입니다.",
+    error_unknown_plan: "알 수 없는 플랜입니다.",
+    error_unknown: "요청을 처리할 수 없습니다.",
+  },
+  onboarding: {
+    title: "센터 셀프 온보딩",
+    intro: "2호 센터 정보를 입력하면 테넌트와 기본 사업 6종, 체험 구독이 즉시 생성됩니다.",
+    formTitle: "센터 등록",
+    formIntro: "원장 계정으로 사용할 이메일과 비밀번호를 설정하세요.",
+    centerName: "센터 이름",
+    ownerName: "원장 이름",
+    email: "이메일",
+    password: "비밀번호",
+    passwordHint: "8자 이상",
+    submit: "센터 만들기",
+    doneTitle: "온보딩이 완료되었습니다",
+    doneIntro: "새 센터 테넌트가 생성되었습니다.",
+    doneTrial: "starter 플랜 30일 체험 구독이 시작되었습니다.",
+    doneBusiness: "기본 사업 6종이 등록되었습니다.",
+    doneDocs: "보안문서 체크리스트가 준비되었습니다.",
+    goLogin: "로그인하러 가기",
+    error_invalid_name: "이름은 2자 이상 입력하세요.",
+    error_invalid_email: "이메일 형식이 올바르지 않습니다.",
+    error_weak_password: "비밀번호는 8자 이상이어야 합니다.",
+    error_email_taken: "이미 사용 중인 이메일입니다.",
+  },
   nav: {
     ariaLabel: "주 메뉴",
     today: "오늘",
@@ -1043,6 +1153,8 @@ export const ko: Messages = {
     services: "사업",
     payroll: "급여",
     audit: "감사",
+    billing: "구독·요금제",
+    onboarding: "온보딩",
     reports: "리포트",
     groups: {
       care: "아동·일정",
