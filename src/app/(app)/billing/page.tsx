@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusMessage } from "@/components/status-message";
+import { StepProcessBanner } from "@/components/step-process-banner";
 import { requireSession } from "@/lib/auth";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { PLAN_ORDER, PLAN_RULES, type PlanCode } from "@/lib/saas-rules";
@@ -41,6 +42,11 @@ export default async function BillingPage({
         <h1 className="font-display text-3xl font-bold text-ink-900">{t.title}</h1>
         <p className="mt-1 text-base text-ink-700">{t.intro}</p>
       </div>
+
+      <StepProcessBanner
+        ariaLabel={t.process.ariaLabel}
+        steps={[t.process.step1, t.process.step2, t.process.step3]}
+      />
 
       {params.saved === "plan" ? <StatusMessage tone="success">{t.savedPlan}</StatusMessage> : null}
       {params.saved === "doc" ? <StatusMessage tone="success">{t.savedDoc}</StatusMessage> : null}

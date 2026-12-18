@@ -245,6 +245,12 @@ export const tl: Messages = {
     error_unknown_doc: "Di-kilalang security document.",
     error_unknown_plan: "Di-kilalang plano.",
     error_unknown: "Hindi maproseso ang kahilingan.",
+    process: {
+      ariaLabel: "Mga hakbang sa plano at seguridad",
+      step1: "Suriin ang plano at limitasyon",
+      step2: "Palitan ang plano (mock)",
+      step3: "Suriin ang 5 dokumentong pangseguridad",
+    },
   },
 
   onboarding: {
@@ -326,6 +332,12 @@ export const tl: Messages = {
     backToPayments: "Bumalik sa mga bayad",
     savedDone: "Na-save.",
     savedError: "Hindi na-save. Suriin ang input.",
+    process: {
+      ariaLabel: "Mga hakbang sa pagtutugma ng Open Banking",
+      step1: "Magpasok ng mock na transaksyon",
+      step2: "Patakbuhin ang auto-reconciliation",
+      step3: "I-print ang pormularyo ng edukasyon",
+    },
   },
   guardianApp: {
     metaTitle: "App ng tagapag-alaga",
@@ -361,6 +373,7 @@ export const tl: Messages = {
     relation: "Relasyon",
     noItems: "Walang maipapakitang item.",
     edit: "I-edit",
+    nextStep: "Susunod na hakbang",
   },
   status: {
     appointment: {
@@ -630,6 +643,7 @@ export const tl: Messages = {
     makeupLink: "Gumawa ng make-up na iskedyul",
     viewNote: "Tingnan ang tala",
     writeNote: "Sumulat ng tala",
+    writeSessionNoteNow: "Isulat ang tala ng sesyon",
     makeupMeta: "Make-up na iskedyul",
     makeupTitle: "Make-up na iskedyul",
     makeupEligibleIntro:
@@ -697,6 +711,10 @@ export const tl: Messages = {
     historyDesc: "Ang dating nilalaman ay mababasa lang.",
     noHistory: "Wala pang dating bersyon.",
     fieldArea: "Larangan",
+    nextStepTitle: "Magpatuloy sa susunod na hakbang",
+    nextStepDesc: "Naaprubahan na ang tala ng sesyon. Maaari kang magmungkahi ng misyon o gumawa ng ulat ng magulang.",
+    nextStepMission: "Magmungkahi ng misyon",
+    nextStepReport: "Gumawa ng ulat ng magulang",
   },
   noteForm: {
     domain: "Larangan",
@@ -963,6 +981,9 @@ export const tl: Messages = {
     copay: "Co-pay",
     m2Note:
       "Ang pag-detect ng anomalya, triple reconciliation, payroll, at statement ay sa susunod na yugto (M2). Sa ngayon, input at simpleng kabuuan lamang.",
+    nextStepTitle: "Pagtutugma ng Open Banking · Pormularyo",
+    nextStepDesc: "Pagkatapos suriin ang bayad, patakbuhin ang auto-reconciliation at i-print ang pormularyo.",
+    nextStepAction: "Pagtutugma at pormularyo",
   },
   paymentForm: {
     client: "Bata",
@@ -1170,6 +1191,12 @@ export const tl: Messages = {
     paymentSaveFailed: "Hindi na-save ang bayad. Subukan muli.",
   },
   reports: {
+    process: {
+      ariaLabel: "Mga hakbang sa paggawa ng ulat",
+      step1: "Piliin ang bata at buwan",
+      step2: "Gumawa at suriin ang draft",
+      step3: "Aprubahan at ilathala sa tagapag-alaga",
+    },
     goalTrend: {
       title: "Progreso ng layunin",
       desc: "Pagbabago ng goal score sa mga aprubadong tala. (hanggang 3 na layunin)",

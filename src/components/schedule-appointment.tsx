@@ -4,8 +4,9 @@ import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-bad
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Appointment } from "@/lib/data";
-import { formatTime } from "@/lib/format";
+import { formatTime, kstDateKey } from "@/lib/format";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { kstTodayKey } from "@/lib/schedule";
 
 export async function ScheduleAppointment({
   appointment,
@@ -19,8 +20,11 @@ export async function ScheduleAppointment({
   compact?: boolean;
 }) {
   const { locale, messages: m } = await getRequestMessages();
+  const isToday = kstDateKey(appointment.startAt) === kstTodayKey();
   const missingNote =
     canRecord && appointment.status === "done" && appointment.noteId === null;
+  const prioritizeNoteCta =
+    canRecord && !appointment.noteId && (appointment.status === "done" || isToday);
   const canMakeup =
     canManage && (appointment.status === "no_show" || appointment.status === "canceled");
   const hasActions = canRecord || canMakeup || canManage;
@@ -104,9 +108,13 @@ export async function ScheduleAppointment({
           )}
           <div className="flex flex-wrap gap-2">
             {canRecord ? (
-              <Button asChild size="sm" variant="outline">
+              <Button asChild size="sm" variant={prioritizeNoteCta ? "default" : "outline"}>
                 <Link href={`/notes/${appointment.id}`}>
-                  {appointment.noteId ? m.schedule.viewNote : m.schedule.writeNote}
+                  {appointment.noteId
+                    ? m.schedule.viewNote
+                    : prioritizeNoteCta
+                      ? m.schedule.writeSessionNoteNow
+                      : m.schedule.writeNote}
                 </Link>
               </Button>
             ) : null}

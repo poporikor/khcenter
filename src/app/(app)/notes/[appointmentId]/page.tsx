@@ -6,6 +6,7 @@ import { NoteForm } from "./note-form";
 import { VoiceMemo } from "./voice-memo";
 import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-badge";
 import { StatusMessage } from "@/components/status-message";
+import { NextStepBanner } from "@/components/step-process-banner";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
@@ -88,12 +89,23 @@ export default async function NotePage({
       {saved === "1" ? <StatusMessage tone="success">{m.noteDetail.saved}</StatusMessage> : null}
 
       {detail.note?.status === "approved" ? (
-        <Link
-          href={`/notes/${detail.appointment.id}/print`}
-          className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
-        >
-          {m.noteDetail.printLink}
-        </Link>
+        <div className="space-y-3">
+          <NextStepBanner
+            badge={m.common.nextStep}
+            title={m.noteDetail.nextStepTitle}
+            description={m.noteDetail.nextStepDesc}
+            actions={[
+              { label: m.noteDetail.nextStepMission, href: "#missions", variant: "outline" },
+              { label: m.noteDetail.nextStepReport, href: "/reports", variant: "default" },
+            ]}
+          />
+          <Link
+            href={`/notes/${detail.appointment.id}/print`}
+            className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
+          >
+            {m.noteDetail.printLink}
+          </Link>
+        </div>
       ) : null}
 
       <VoiceMemo appointmentId={detail.appointment.id} drafts={drafts} />
@@ -122,14 +134,16 @@ export default async function NotePage({
         </section>
       ) : null}
 
-      <MissionPanel
-        appointmentId={detail.appointment.id}
-        clientId={detail.appointment.clientId}
-        canApprove={session.role === "owner" || session.role === "manager"}
-        missions={missions}
-        suggestions={suggestions}
-        m={m}
-      />
+      <div id="missions">
+        <MissionPanel
+          appointmentId={detail.appointment.id}
+          clientId={detail.appointment.clientId}
+          canApprove={session.role === "owner" || session.role === "manager"}
+          missions={missions}
+          suggestions={suggestions}
+          m={m}
+        />
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Card>
@@ -207,6 +221,18 @@ export default async function NotePage({
           </CardContent>
         </Card>
       </div>
+
+      {detail.note?.status === "approved" ? (
+        <NextStepBanner
+          badge={m.common.nextStep}
+          title={m.noteDetail.nextStepTitle}
+          description={m.noteDetail.nextStepDesc}
+          actions={[
+            { label: m.noteDetail.nextStepMission, href: "#missions", variant: "outline" },
+            { label: m.noteDetail.nextStepReport, href: "/reports", variant: "default" },
+          ]}
+        />
+      ) : null}
     </div>
   );
 }

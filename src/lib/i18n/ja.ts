@@ -234,6 +234,12 @@ export const ja: Messages = {
     error_unknown_doc: "不明なセキュリティ文書です。",
     error_unknown_plan: "不明なプランです。",
     error_unknown: "リクエストを処理できません。",
+    process: {
+      ariaLabel: "契約・セキュリティ点検の手順",
+      step1: "現在のプラン・上限を確認",
+      step2: "プラン変更(mock)",
+      step3: "セキュリティ文書5種を点検",
+    },
   },
 
   onboarding: {
@@ -315,6 +321,12 @@ export const ja: Messages = {
     backToPayments: "支払いに戻る",
     savedDone: "保存しました。",
     savedError: "保存できませんでした。入力を確認してください。",
+    process: {
+      ariaLabel: "オープンバンキング照合の手順",
+      step1: "mock取引を取り込み",
+      step2: "自動照合を実行",
+      step3: "教育庁請求書式を出力",
+    },
   },
   guardianApp: {
     metaTitle: "保護者アプリ",
@@ -350,6 +362,7 @@ export const ja: Messages = {
     relation: "関係",
     noItems: "表示する予定がありません。",
     edit: "編集",
+    nextStep: "次のステップ",
   },
   status: {
     appointment: {
@@ -612,6 +625,7 @@ export const ja: Messages = {
     makeupLink: "振替予定を作成",
     viewNote: "記録を見る",
     writeNote: "記録を書く",
+    writeSessionNoteNow: "この回の記録をすぐ書く",
     makeupMeta: "振替予定",
     makeupTitle: "振替予定",
     makeupEligibleIntro: "欠席またはキャンセルされたセッションのみ振替予定を作成できます。",
@@ -675,6 +689,10 @@ export const ja: Messages = {
     historyDesc: "以前の内容は閲覧のみできます。",
     noHistory: "まだ以前のバージョンがありません。",
     fieldArea: "領域",
+    nextStepTitle: "次のステップへ進みましょう",
+    nextStepDesc: "承認済みの回期記録です。遊びミッションの提案や保護者レポートの作成ができます。",
+    nextStepMission: "遊びミッションを提案",
+    nextStepReport: "保護者レポートを作成",
   },
   noteForm: {
     domain: "領域",
@@ -935,6 +953,9 @@ export const ja: Messages = {
     copay: "自己負担",
     m2Note:
       "不正検知・三重照合・給与・明細書は次の段階（M2）です。今は入力と簡易集計のみです。",
+    nextStepTitle: "オープンバンキング照合・教育庁書式",
+    nextStepDesc: "収納内容を確認したあと、入金取引の自動照合と教育庁請求書式の出力を行います。",
+    nextStepAction: "入金照合・書式確認",
   },
   paymentForm: {
     client: "お子さま",
@@ -1129,6 +1150,12 @@ export const ja: Messages = {
     paymentSaveFailed: "入金を保存できませんでした。もう一度お試しください。",
   },
   reports: {
+    process: {
+      ariaLabel: "レポート作成の手順",
+      step1: "対象児童・月を選択",
+      step2: "下書き生成・確認",
+      step3: "承認後に保護者へ公開",
+    },
     goalTrend: {
       title: "目標達成度",
       desc: "承認済み日誌の目標スコアの変化を表示します。(最大3目標)",
