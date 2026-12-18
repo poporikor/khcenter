@@ -242,7 +242,7 @@ export function WorkflowGuide({
                 {step.secondaryLink ? (
                   <Link
                     href={step.secondaryLink.href}
-                    className="inline-flex min-h-7 items-center rounded-full border border-ivory-300 bg-white px-2.5 text-xs font-medium text-ink-700 transition-colors hover:border-sage-300 hover:bg-sage-50 hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
+                    className="inline-flex h-7 items-center justify-center rounded-full border border-ivory-300 bg-white px-2.5 text-xs font-medium leading-none text-ink-700 transition-colors hover:border-sage-300 hover:bg-sage-50 hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
                   >
                     {step.secondaryLink.label}
                   </Link>
@@ -250,7 +250,7 @@ export function WorkflowGuide({
                 <Link
                   href={step.href}
                   className={cn(
-                    "inline-flex min-h-7 items-center rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
+                    "inline-flex h-7 items-center justify-center rounded-full px-3 text-xs font-semibold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
                     step.completed
                       ? "bg-white text-sage-700 border border-sage-200 hover:bg-sage-50"
                       : "bg-primary text-primary-foreground hover:bg-sage-700",

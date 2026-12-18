@@ -193,7 +193,7 @@ export default async function ReportsPage() {
                 <form action={signGuardianPackageAction} className="mt-2 space-y-2">
                   <input type="hidden" name="client_id" value={pkg.clientId} />
                   <input type="hidden" name="month_key" value={pkg.monthKey} />
-                  <button className="min-h-11 cursor-pointer rounded-full bg-sage-600 px-5 text-sm font-semibold text-white transition-all duration-150 ease-out hover:bg-sage-700 active:scale-[0.98]">
+                  <button className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-sage-600 px-5 text-sm font-semibold leading-none text-white transition-all duration-150 ease-out hover:bg-sage-700 active:scale-[0.98]">
                     {s.button}
                   </button>
                 </form>

@@ -70,7 +70,7 @@ export function NextStepBanner({
     >
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-sage-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+          <span className="inline-flex items-center justify-center rounded-full bg-sage-600 px-2.5 py-1 text-xs font-semibold leading-none text-white">
             {badge}
           </span>
           <h2 className="text-base font-semibold text-ink-900">{title}</h2>
