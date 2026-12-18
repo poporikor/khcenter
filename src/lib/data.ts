@@ -12,7 +12,7 @@ export type RecurrenceRule = {
   until: string;
 };
 
-type RawAppointment = {
+export type RawAppointment = {
   id: string;
   start_at: Date;
   end_at: Date;
@@ -60,7 +60,7 @@ export const APPOINTMENT_SELECT = `
   LEFT JOIN session_notes n ON n.appointment_id = a.id AND n.tenant_id = a.tenant_id
 `;
 
-const mapAppointment = (row: RawAppointment): Appointment => ({
+export const mapAppointment = (row: RawAppointment): Appointment => ({
   id: row.id,
   startAt: row.start_at,
   endAt: row.end_at,

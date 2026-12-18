@@ -857,6 +857,28 @@ export type Messages = {
       score: string;
     };
     sign: { title: string; signed: string; button: string };
+    matching: { title: string; desc: string; noCandidate: string; useSlot: string; mockNotice: string };
+    growth: {
+      title: string;
+      desc: string;
+      open: string;
+      dueTitle: string;
+      dueDesc: string;
+      noDue: string;
+      d30: string;
+      generate: string;
+      mockNotice: string;
+      sessionCount: string;
+      child: string;
+      period: string;
+      goalTrendTitle: string;
+      noGoalData: string;
+      summaryTitle: string;
+      printTitle: string;
+      back: string;
+      signatureCenter: string;
+      signatureGuardian: string;
+    };
   };
 };
 
@@ -1889,6 +1911,34 @@ export const ko: Messages = {
       title: "③ [서식 11호] 부모 확인 전자서명",
       signed: "서명이 기록되었습니다.",
       button: "서명하기",
+    },
+    matching: {
+      title: "노쇼 회기 보강 추천",
+      desc: "결석한 회기마다 같은 치료사의 빈 시간에 보강 후보 3개를 제안합니다. 확정은 기존 보강 일정 등록으로 진행됩니다.",
+      noCandidate: "2주 안에 비어 있는 후보 시간이 없습니다. 일정을 직접 등록해 주세요.",
+      useSlot: "이 시간으로 보강",
+      mockNotice: "제약 기반 추천입니다. (AI 추천 · 규칙 · LLM 없음)",
+    },
+    growth: {
+      title: "6개월 성장 리포트",
+      desc: "첫 회기부터 6개월마다 회기 수·목표 점수 추이·변화 요약을 모아 보호자와 함께 봅니다. [서식 11-1호]로 인쇄할 수 있습니다.",
+      open: "성장 리포트 화면 열기",
+      dueTitle: "6개월 도래 아동",
+      dueDesc: "6개월 주기가 D-30에 들어온 아동입니다. 초안을 만들면 원장 승인 후 발행할 수 있습니다.",
+      noDue: "지금 작성이 필요한 6개월 도래 아동이 없습니다.",
+      d30: "D-30 도래 ({date})",
+      generate: "초안 생성",
+      mockNotice: "규칙 기반 계산 결과입니다. (AI 초안 · mock · 유료 LLM 호출 없음)",
+      sessionCount: "참여 회기",
+      child: "아동",
+      period: "기간",
+      goalTrendTitle: "목표 점수 추이",
+      noGoalData: "이 기간의 목표 점수 기록이 없습니다.",
+      summaryTitle: "변화 요약",
+      printTitle: "[서식 11-1호] 6개월 성장 리포트 인쇄",
+      back: "리포트로 돌아가기",
+      signatureCenter: "센터 (원장)",
+      signatureGuardian: "보호자",
     },
   },
 };

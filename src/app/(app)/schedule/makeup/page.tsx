@@ -9,7 +9,7 @@ import { requireManager } from "@/lib/auth";
 import { getAppointmentById, listRoomOptions, listStaff } from "@/lib/data";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
-import { addDays, kstTimeKey, kstTodayKey } from "@/lib/schedule";
+import { addDays, isDateOnly, isTimeOnly, kstTimeKey, kstTodayKey } from "@/lib/schedule";
 import { kstDateKey, formatDateWithYear, formatTime } from "@/lib/format";
 import { isUuid } from "@/lib/validation";
 
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MakeupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; date?: string; time?: string }>;
 }) {
   const session = await requireManager();
   const { locale, messages: m } = await getRequestMessages();
@@ -61,6 +61,9 @@ export default async function MakeupPage({
     10,
     Math.round((source.endAt.getTime() - source.startAt.getTime()) / 60000),
   );
+  // AI-06 추천 후보로 진입한 경우 해당 날짜·시각을 미리 채운다.
+  const suggestedDate = params.date && isDateOnly(params.date) ? params.date : addDays(kstTodayKey(), 1);
+  const suggestedTime = params.time && isTimeOnly(params.time) ? params.time : kstTimeKey(source.startAt);
 
   return (
     <div className="space-y-8">
@@ -97,8 +100,8 @@ export default async function MakeupPage({
               clientName: source.clientName,
               staffId: source.staffId,
               room: source.room ?? "",
-              date: addDays(kstTodayKey(), 1),
-              startTime: kstTimeKey(source.startAt),
+              date: suggestedDate,
+              startTime: suggestedTime,
               durationMinutes,
               seriesId: null,
               makeupForId: source.id,
