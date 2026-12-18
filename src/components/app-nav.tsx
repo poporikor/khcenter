@@ -8,7 +8,6 @@ import type { Messages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string; icon: IconName };
-
 type IconName =
   | "home"
   | "clients"

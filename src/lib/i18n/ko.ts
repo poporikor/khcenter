@@ -796,6 +796,34 @@ export type Messages = {
       action: { missing_notes: string; outstanding: string; conversion: string; usage: string; all_good: string };
       mockNotice: string;
     };
+    status: { draft: string; review: string; approved: string; rejected: string; published: string };
+    parent: {
+      title: string;
+      desc: string;
+      generateTitle: string;
+      generateDesc: string;
+      client: string;
+      clientPlaceholder: string;
+      month: string;
+      generate: string;
+      clientRequired: string;
+      monthInvalid: string;
+      saveFailed: string;
+      noClients: string;
+      listTitle: string;
+      empty: string;
+      aiDraftBadge: string;
+      rejectedReason: string;
+      previewTitle: string;
+      previewDesc: string;
+      sessionCount: string;
+      submitReview: string;
+      decisionTitle: string;
+      approve: string;
+      reject: string;
+      publish: string;
+      publishNote: string;
+    };
   };
 };
 
@@ -1757,6 +1785,40 @@ export const ko: Messages = {
         all_good: "이번 주는 놓친 항목이 없습니다.",
       },
       mockNotice: "규칙 기반 계산 결과입니다. (AI 초안 · mock)",
+    },
+    status: {
+      draft: "초안",
+      review: "검토 중",
+      approved: "승인",
+      rejected: "반려",
+      published: "발행",
+    },
+    parent: {
+      title: "부모 리포트",
+      desc: "승인된 일지를 바탕으로 보호자용 월간 리포트를 만듭니다. 전문용어는 생활언어로 바꾸고 진단·예후 표현은 넣지 않습니다.",
+      generateTitle: "리포트 초안 만들기",
+      generateDesc: "아동과 월을 고르면 승인된 일지로 AI 초안(규칙 기반 mock)을 만듭니다.",
+      client: "아동",
+      clientPlaceholder: "아동을 선택하세요",
+      month: "월",
+      generate: "초안 생성",
+      clientRequired: "아동을 선택해 주세요.",
+      monthInvalid: "월 형식이 올바르지 않습니다.",
+      saveFailed: "저장에 실패했습니다.",
+      noClients: "먼저 아동을 등록해 주세요.",
+      listTitle: "리포트 목록",
+      empty: "리포트가 없습니다.",
+      aiDraftBadge: "AI 초안",
+      rejectedReason: "반려 사유",
+      previewTitle: "보호자 화면 미리보기",
+      previewDesc: "실제 보호자에게 보이는 문장입니다.",
+      sessionCount: "참여 회기",
+      submitReview: "검토 요청",
+      decisionTitle: "승인·반려·발행",
+      approve: "승인",
+      reject: "반려",
+      publish: "발행",
+      publishNote: "발행하면 보호자 링크에서 열리고, 보호자에게 문자·알림톡 발송이 대기열(notification_outbox)에 등록됩니다. 실제 문자 발송은 다음 단계에서 연결됩니다.",
     },
   },
 };
