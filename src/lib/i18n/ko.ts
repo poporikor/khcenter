@@ -244,6 +244,7 @@ export type Messages = {
     audit: string;
     billing: string;
     onboarding: string;
+    settings: string;
     reports: string;
     guardian: string;
     groups: {
@@ -1052,6 +1053,44 @@ export type Messages = {
       signatureGuardian: string;
     };
   };
+  settingsPage: {
+    metaTitle: string;
+    title: string;
+    intro: string;
+    accessibilityTitle: string;
+    accessibilityDesc: string;
+    pinchZoomLabel: string;
+    pinchZoomDesc: string;
+    pinchZoomStatusOn: string;
+    pinchZoomStatusOff: string;
+    pinchZoomNotice: string;
+    pinchZoomSavedOn: string;
+    pinchZoomSavedOff: string;
+    languageLabel: string;
+    languageDesc: string;
+    operationsTitle: string;
+    operationsDesc: string;
+    openLink: string;
+    servicesTitle: string;
+    servicesDesc: string;
+    servicesStatus: string;
+    payrollTitle: string;
+    payrollDesc: string;
+    payrollStatus: string;
+    billingTitle: string;
+    billingDesc: string;
+    billingStatus: string;
+    billingDocsStatus: string;
+    onboardingTitle: string;
+    onboardingDesc: string;
+    onboardingStatus: string;
+    payModes: {
+      per_session: string;
+      revenue_share: string;
+      hourly: string;
+      mixed: string;
+    };
+  };
 };
 
 export const ko: Messages = {
@@ -1328,6 +1367,7 @@ export const ko: Messages = {
     audit: "감사",
     billing: "구독·요금제",
     onboarding: "온보딩",
+    settings: "설정",
     reports: "리포트",
     groups: {
       daily: "매일 쓰는 업무",
@@ -2296,6 +2336,45 @@ export const ko: Messages = {
       back: "리포트로 돌아가기",
       signatureCenter: "센터 (원장)",
       signatureGuardian: "보호자",
+    },
+  },
+  settingsPage: {
+    metaTitle: "설정",
+    title: "설정",
+    intro: "화면·웹 접근성 환경과 센터 운영 설정을 한곳에서 관리합니다.",
+    accessibilityTitle: "화면·웹 접근성",
+    accessibilityDesc: "모든 사용자가 기기 환경에 맞게 화면 확대·축소와 언어를 설정할 수 있습니다.",
+    pinchZoomLabel: "핀치줌 확대/축소 허용",
+    pinchZoomDesc: "두 손가락 핀치 제스처로 화면을 확대·축소할 수 있도록 허용합니다.",
+    pinchZoomStatusOn: "허용 (웹 접근성)",
+    pinchZoomStatusOff: "기본 차단",
+    pinchZoomNotice:
+      "기본값(OFF)에서는 일정·일지 터치 입력 중 의도치 않은 화면 확대를 방지합니다. 저시력·확대 보기가 필요한 경우 ON으로 켜면 즉시 반영됩니다.",
+    pinchZoomSavedOn: "핀치줌 확대/축소를 허용했습니다. 지금부터 두 손가락 확대가 동작합니다.",
+    pinchZoomSavedOff: "핀치줌 기본 차단을 적용했습니다.",
+    languageLabel: "표시 언어",
+    languageDesc: "상단 헤더와 동일한 언어를 여기서도 바로 변경할 수 있습니다.",
+    operationsTitle: "센터 운영·관리 설정",
+    operationsDesc: "권한에 맞는 센터 운영 정책과 요금·온보딩 화면으로 바로 이동합니다.",
+    openLink: "관리 열기",
+    servicesTitle: "사업·단가·등급",
+    servicesDesc: "바우처·일반 사업 유형과 회기 단가, 급여 등급 기준을 관리합니다.",
+    servicesStatus: "등록 {count}건",
+    payrollTitle: "급여 정책",
+    payrollDesc: "급여 방식, 배분율, 당일취소·일지 승인 기준을 적용일 버전으로 관리합니다.",
+    payrollStatus: "v{version} · {mode}",
+    billingTitle: "구독·요금제·보안문서",
+    billingDesc: "현재 요금제 사용량과 플랜 변경, 보안 점검 문서 확인을 관리합니다.",
+    billingStatus: "{plan} · {status}",
+    billingDocsStatus: "보안문서 확인 {confirmed}/{total}",
+    onboardingTitle: "2호 센터 셀프 온보딩",
+    onboardingDesc: "추가 센터 개설과 14일 무료 체험을 셀프로 시작합니다.",
+    onboardingStatus: "14일 무료 체험",
+    payModes: {
+      per_session: "회기당 단가제",
+      revenue_share: "매출 배분제",
+      hourly: "시급제",
+      mixed: "혼합제",
     },
   },
 };
