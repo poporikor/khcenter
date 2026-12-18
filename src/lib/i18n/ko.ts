@@ -192,6 +192,7 @@ export type Messages = {
     billing: string;
     onboarding: string;
     reports: string;
+    guardian: string;
     groups: {
       care: string;
       manage: string;
@@ -199,6 +200,54 @@ export type Messages = {
     more: string;
     close: string;
     openMenu: string;
+  };
+  reconcile: {
+    metaTitle: string;
+    title: string;
+    intro: string;
+    ingestTitle: string;
+    ingestDescription: string;
+    fintechUseNum: string;
+    accountNumber: string;
+    txnDate: string;
+    amount: string;
+    counterparty: string;
+    ingest: string;
+    reconcileNow: string;
+    summary: string;
+    colDate: string;
+    colAccount: string;
+    colAmount: string;
+    colCounterparty: string;
+    colStatus: string;
+    statusMatched: string;
+    statusUnmatched: string;
+    noTxns: string;
+    eduTitle: string;
+    eduDescription: string;
+    officeCode: string;
+    createExport: string;
+    exportsTitle: string;
+    noExports: string;
+    print: string;
+    backToPayments: string;
+    savedDone: string;
+    savedError: string;
+  };
+  guardianApp: {
+    metaTitle: string;
+    title: string;
+    intro: string;
+    scheduleTitle: string;
+    noSchedule: string;
+    reportsTitle: string;
+    noReports: string;
+    missionsTitle: string;
+    noMissions: string;
+    signatureTitle: string;
+    signed: string;
+    notSigned: string;
+    pwaHint: string;
   };
   common: {
     monthLabel: string;
@@ -1163,6 +1212,55 @@ export const ko: Messages = {
     more: "더보기",
     close: "닫기",
     openMenu: "메뉴 열기",
+    guardian: "보호자 앱",
+  },
+  reconcile: {
+    metaTitle: "오픈뱅킹 대사·교육청 서식",
+    title: "입금 대사 · 교육청 청구",
+    intro: "오픈뱅킹 mock 거래와 결제 원장을 대사하고 교육청 청구 서식을 만듭니다. 외부 기관 실연동은 없습니다.",
+    ingestTitle: "오픈뱅킹 mock 거래 적재",
+    ingestDescription: "거래 내역을 직접 입력해 적재합니다(가짜 데이터). 계좌번호는 자동 마스킹됩니다.",
+    fintechUseNum: "핀테크 이용번호",
+    accountNumber: "계좌번호",
+    txnDate: "거래일",
+    amount: "금액",
+    counterparty: "거래자 메모",
+    ingest: "거래 적재",
+    reconcileNow: "자동 대사 실행",
+    summary: "{matched}건 대사 · {unmatched}건 미대사",
+    colDate: "거래일",
+    colAccount: "계좌",
+    colAmount: "금액",
+    colCounterparty: "거래자",
+    colStatus: "상태",
+    statusMatched: "대사 완료",
+    statusUnmatched: "미대사",
+    noTxns: "이번 달 적재된 mock 거래가 없습니다.",
+    eduTitle: "교육청 청구 서식",
+    eduDescription: "사업코드와 청구월을 지정해 서식을 집계·저장합니다. 인쇄 버튼으로 제출용 서식을 출력할 수 있습니다.",
+    officeCode: "교육청 사업코드",
+    createExport: "서식 생성",
+    exportsTitle: "제출 이력",
+    noExports: "제출 이력이 없습니다.",
+    print: "인쇄",
+    backToPayments: "수납으로 돌아가기",
+    savedDone: "저장했습니다.",
+    savedError: "저장하지 못했습니다. 입력을 확인하세요.",
+  },
+  guardianApp: {
+    metaTitle: "보호자 앱",
+    title: "보호자 포털",
+    intro: "일정·리포트·미션·전자서명을 한 화면에서 확인합니다.",
+    scheduleTitle: "이번 주 일정",
+    noSchedule: "예정된 일정이 없습니다.",
+    reportsTitle: "리포트",
+    noReports: "공개된 리포트가 없습니다.",
+    missionsTitle: "놀이 미션",
+    noMissions: "미션이 없습니다.",
+    signatureTitle: "이번 달 전자서명",
+    signed: "서명 완료",
+    notSigned: "미서명",
+    pwaHint: "브라우저 '홈 화면에 추가'로 앱처럼 사용할 수 있습니다.",
   },
   common: {
     monthLabel: "{year}년 {month}월",

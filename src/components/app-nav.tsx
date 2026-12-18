@@ -124,6 +124,7 @@ function useNavGroups(nav: Messages["nav"], role?: Role) {
     { href: "/clients", label: nav.clients, icon: "clients" },
     { href: "/schedule", label: nav.schedule, icon: "schedule" },
     { href: "/reports", label: nav.reports, icon: "reports" },
+    { href: "/guardian", label: nav.guardian, icon: "clients" },
   ];
   const manage: NavItem[] = [
     { href: "/payments", label: nav.payments, icon: "payments" },
@@ -358,5 +359,5 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
 }
 
 function careHref(href: string) {
-  return href === "/clients" || href === "/schedule" || href === "/reports";
+  return href === "/clients" || href === "/schedule" || href === "/reports" || href === "/guardian";
 }
