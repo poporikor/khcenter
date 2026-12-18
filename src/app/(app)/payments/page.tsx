@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth";
 import { StatusMessage } from "@/components/status-message";
+import { NextStepBanner } from "@/components/step-process-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -92,6 +93,19 @@ export default async function PaymentsPage({
       </div>
 
       {message ? <StatusMessage tone="success">{message}</StatusMessage> : null}
+
+      <NextStepBanner
+        badge={m.common.nextStep}
+        title={m.payments.nextStepTitle}
+        description={m.payments.nextStepDesc}
+        actions={[
+          {
+            label: m.payments.nextStepAction,
+            href: `/payments/reconcile?month=${month}`,
+            variant: "default",
+          },
+        ]}
+      />
 
       <p className="text-lg font-semibold text-ink-900">{monthText}</p>
 

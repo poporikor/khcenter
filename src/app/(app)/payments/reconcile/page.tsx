@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireManager } from "@/lib/auth";
 import { StatusMessage } from "@/components/status-message";
+import { StepProcessBanner } from "@/components/step-process-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,6 +62,11 @@ export default async function ReconcilePage({
 
       {saved ? <StatusMessage tone="success">{m.reconcile.savedDone}</StatusMessage> : null}
       {failed ? <StatusMessage tone="error">{m.reconcile.savedError}</StatusMessage> : null}
+
+      <StepProcessBanner
+        ariaLabel={m.reconcile.process.ariaLabel}
+        steps={[m.reconcile.process.step1, m.reconcile.process.step2, m.reconcile.process.step3]}
+      />
 
       <p className="text-lg font-semibold text-ink-900">
         {formatMessage(m.reconcile.summary, { matched: data.matched, unmatched: data.unmatched })}

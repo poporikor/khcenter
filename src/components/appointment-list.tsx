@@ -3,8 +3,9 @@ import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-bad
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Appointment, NoteStatus } from "@/lib/data";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime, kstDateKey } from "@/lib/format";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { kstTodayKey } from "@/lib/schedule";
 
 export async function AppointmentList({
   items,
@@ -22,10 +23,15 @@ export async function AppointmentList({
     return <p className="py-10 text-center text-base text-ink-700">{emptyMessage ?? m.common.noItems}</p>;
   }
 
+  const today = kstTodayKey();
+
   return (
     <ul className="divide-y divide-ivory-200">
       {items.map((item) => {
+        const isToday = kstDateKey(item.startAt) === today;
         const missingNote = canWriteNotes && item.status === "done" && !item.noteStatus;
+        const prioritizeNoteCta =
+          canWriteNotes && !item.noteId && (item.status === "done" || isToday);
         return (
           <li key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
             <div className="shrink-0 text-base font-semibold leading-snug tabular-nums text-ink-900 sm:w-28">
@@ -56,7 +62,11 @@ export async function AppointmentList({
               {canWriteNotes ? (
                 <Button asChild size="sm" variant={item.noteId ? "outline" : "default"}>
                   <Link href={`/notes/${item.id}`}>
-                    {item.noteId ? m.schedule.viewNote : m.schedule.writeNote}
+                    {item.noteId
+                      ? m.schedule.viewNote
+                      : prioritizeNoteCta
+                        ? m.schedule.writeSessionNoteNow
+                        : m.schedule.writeNote}
                   </Link>
                 </Button>
               ) : null}

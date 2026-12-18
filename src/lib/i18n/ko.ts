@@ -206,6 +206,7 @@ export type Messages = {
     error_unknown_doc: string;
     error_unknown_plan: string;
     error_unknown: string;
+    process: { ariaLabel: string; step1: string; step2: string; step3: string };
   },
 
   onboarding: {
@@ -287,6 +288,7 @@ export type Messages = {
     backToPayments: string;
     savedDone: string;
     savedError: string;
+    process: { ariaLabel: string; step1: string; step2: string; step3: string };
   };
   guardianApp: {
     metaTitle: string;
@@ -322,6 +324,7 @@ export type Messages = {
     relation: string;
     noItems: string;
     edit: string;
+    nextStep: string;
   };
   status: {
     appointment: Record<"scheduled" | "done" | "no_show" | "canceled", string>;
@@ -546,6 +549,7 @@ export type Messages = {
     makeupLink: string;
     viewNote: string;
     writeNote: string;
+    writeSessionNoteNow: string;
     makeupMeta: string;
     makeupTitle: string;
     makeupEligibleIntro: string;
@@ -607,6 +611,10 @@ export type Messages = {
     historyDesc: string;
     noHistory: string;
     fieldArea: string;
+    nextStepTitle: string;
+    nextStepDesc: string;
+    nextStepMission: string;
+    nextStepReport: string;
   };
   noteForm: {
     domain: string;
@@ -831,6 +839,9 @@ export type Messages = {
     private: string;
     copay: string;
     m2Note: string;
+    nextStepTitle: string;
+    nextStepDesc: string;
+    nextStepAction: string;
   };
   paymentForm: {
     client: string;
@@ -935,6 +946,7 @@ export type Messages = {
     paymentSaveFailed: string;
   };
   reports: {
+    process: { ariaLabel: string; step1: string; step2: string; step3: string };
     goalTrend: {
       title: string;
       desc: string;
@@ -1275,6 +1287,12 @@ export const ko: Messages = {
     error_unknown_doc: "알 수 없는 보안문서입니다.",
     error_unknown_plan: "알 수 없는 플랜입니다.",
     error_unknown: "요청을 처리할 수 없습니다.",
+    process: {
+      ariaLabel: "구독·보안 점검 절차",
+      step1: "현재 요금제·한도 확인",
+      step2: "플랜 변경(mock)",
+      step3: "보안문서 5종 점검",
+    },
   },
   onboarding: {
     title: "센터 셀프 온보딩",
@@ -1354,6 +1372,12 @@ export const ko: Messages = {
     backToPayments: "수납으로 돌아가기",
     savedDone: "저장했습니다.",
     savedError: "저장하지 못했습니다. 입력을 확인하세요.",
+    process: {
+      ariaLabel: "오픈뱅킹 대사 절차",
+      step1: "mock 거래 적재",
+      step2: "자동 대사 매칭",
+      step3: "교육청 청구 서식 출력",
+    },
   },
   guardianApp: {
     metaTitle: "보호자 앱",
@@ -1389,6 +1413,7 @@ export const ko: Messages = {
     relation: "관계",
     noItems: "표시할 일정이 없습니다.",
     edit: "수정",
+    nextStep: "다음 단계",
   },
   status: {
     appointment: { scheduled: "예정", done: "완료", no_show: "결석", canceled: "취소" },
@@ -1626,6 +1651,7 @@ export const ko: Messages = {
     makeupLink: "보강 일정 만들기",
     viewNote: "일지 보기",
     writeNote: "일지 작성",
+    writeSessionNoteNow: "이 회기 일지 바로 작성",
     makeupMeta: "보강 일정",
     makeupTitle: "보강 일정",
     makeupEligibleIntro: "결석하거나 취소된 회기만 보강 일정을 만들 수 있습니다.",
@@ -1688,6 +1714,10 @@ export const ko: Messages = {
     historyDesc: "이전 내용은 읽기만 할 수 있습니다.",
     noHistory: "아직 이전 버전이 없습니다.",
     fieldArea: "영역",
+    nextStepTitle: "다음 단계로 이어서 진행하세요",
+    nextStepDesc: "승인된 회기 일지입니다. 놀이 미션을 제안하거나 보호자 리포트를 생성할 수 있습니다.",
+    nextStepMission: "놀이 미션 제안",
+    nextStepReport: "부모 리포트 생성하기",
   },
   noteForm: {
     domain: "영역",
@@ -1942,6 +1972,9 @@ export const ko: Messages = {
     copay: "본인부담",
     m2Note:
       "이상 결제 감지·3중 대사·급여·명세서는 다음 단계(M2)입니다. 지금은 입력과 간이 집계만 합니다.",
+    nextStepTitle: "오픈뱅킹 대사 · 교육청 서식 확인",
+    nextStepDesc: "수납 내역을 확인한 뒤 입금 거래 자동 대사와 교육청 청구 서식을 출력하세요.",
+    nextStepAction: "오픈뱅킹 대사 · 서식 확인",
   },
   paymentForm: {
     client: "아동",
@@ -2132,6 +2165,12 @@ export const ko: Messages = {
     paymentSaveFailed: "수납을 저장하지 못했습니다. 다시 시도해 주세요.",
   },
   reports: {
+    process: {
+      ariaLabel: "리포트 작성 절차",
+      step1: "대상 아동·월 선택",
+      step2: "초안 생성·검토",
+      step3: "승인 후 보호자 발행",
+    },
     goalTrend: {
       title: "목표 달성도",
       desc: "승인된 일지의 목표 점수 변화를 보여줍니다. (최대 3개 목표)",

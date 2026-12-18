@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StepProcessBanner } from "@/components/step-process-banner";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
@@ -45,6 +46,13 @@ export default async function ReportsPage() {
         <h1 className="font-display text-3xl font-bold text-ink-900">{p.title}</h1>
         <p className="text-base text-ink-700">{p.desc}</p>
       </header>
+
+      {!isGuardian ? (
+        <StepProcessBanner
+          ariaLabel={m.reports.process.ariaLabel}
+          steps={[m.reports.process.step1, m.reports.process.step2, m.reports.process.step3]}
+        />
+      ) : null}
 
       {!isGuardian ? (
         <Card>

@@ -241,6 +241,12 @@ export const vi: Messages = {
     error_unknown_doc: "Tài liệu bảo mật không xác định.",
     error_unknown_plan: "Gói không xác định.",
     error_unknown: "Không thể xử lý yêu cầu.",
+    process: {
+      ariaLabel: "Quy trình gói dịch vụ và bảo mật",
+      step1: "Kiểm tra gói & hạn mức",
+      step2: "Đổi gói (mock)",
+      step3: "Kiểm tra 5 tài liệu bảo mật",
+    },
   },
 
   onboarding: {
@@ -322,6 +328,12 @@ export const vi: Messages = {
     backToPayments: "Về trang thanh toán",
     savedDone: "Đã lưu.",
     savedError: "Không lưu được. Vui lòng kiểm tra lại.",
+    process: {
+      ariaLabel: "Quy trình đối soát Open Banking",
+      step1: "Nạp giao dịch mock",
+      step2: "Đối soát tự động",
+      step3: "Xuất biểu mẫu sở giáo dục",
+    },
   },
   guardianApp: {
     metaTitle: "Ứng dụng phụ huynh",
@@ -357,6 +369,7 @@ export const vi: Messages = {
     relation: "Quan hệ",
     noItems: "Không có mục nào để hiển thị.",
     edit: "Chỉnh sửa",
+    nextStep: "Bước tiếp theo",
   },
   status: {
     appointment: {
@@ -620,6 +633,7 @@ export const vi: Messages = {
     makeupLink: "Tạo lịch dạy bù",
     viewNote: "Xem ghi chú",
     writeNote: "Viết ghi chú",
+    writeSessionNoteNow: "Viết ghi chú buổi này",
     makeupMeta: "Lịch dạy bù",
     makeupTitle: "Lịch dạy bù",
     makeupEligibleIntro: "Chỉ buổi vắng hoặc đã hủy mới có thể tạo lịch dạy bù.",
@@ -685,6 +699,10 @@ export const vi: Messages = {
     historyDesc: "Nội dung trước chỉ có thể đọc.",
     noHistory: "Chưa có phiên bản trước.",
     fieldArea: "Lĩnh vực",
+    nextStepTitle: "Tiếp tục bước tiếp theo",
+    nextStepDesc: "Ghi chú buổi học đã được duyệt. Bạn có thể gợi ý nhiệm vụ chơi hoặc tạo báo cáo phụ huynh.",
+    nextStepMission: "Gợi ý nhiệm vụ chơi",
+    nextStepReport: "Tạo báo cáo phụ huynh",
   },
   noteForm: {
     domain: "Lĩnh vực",
@@ -948,6 +966,9 @@ export const vi: Messages = {
     copay: "Đồng chi trả",
     m2Note:
       "Phát hiện thanh toán bất thường, đối soát ba lớp, lương và bảng kê thuộc giai đoạn sau (M2). Hiện chỉ nhập và tổng hợp đơn giản.",
+    nextStepTitle: "Đối soát Open Banking · Biểu mẫu sở giáo dục",
+    nextStepDesc: "Sau khi kiểm tra thu phí, hãy đối soát giao dịch tự động và in biểu mẫu yêu cầu thanh toán.",
+    nextStepAction: "Đối soát & biểu mẫu",
   },
   paymentForm: {
     client: "Trẻ",
@@ -1144,6 +1165,12 @@ export const vi: Messages = {
     paymentSaveFailed: "Không thể lưu khoản thu. Vui lòng thử lại.",
   },
   reports: {
+    process: {
+      ariaLabel: "Quy trình tạo báo cáo",
+      step1: "Chọn trẻ & tháng",
+      step2: "Tạo & rà soát bản nháp",
+      step3: "Duyệt & gửi phụ huynh",
+    },
     goalTrend: {
       title: "Tiến độ mục tiêu",
       desc: "Thay đổi điểm mục tiêu trong các nhật ký đã duyệt. (tối đa 3 mục tiêu)",

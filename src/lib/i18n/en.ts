@@ -239,6 +239,12 @@ export const en: Messages = {
     error_unknown_doc: "Unknown security document.",
     error_unknown_plan: "Unknown plan.",
     error_unknown: "Unable to process the request.",
+    process: {
+      ariaLabel: "Subscription and security checklist steps",
+      step1: "Check current plan & limits",
+      step2: "Switch plan (mock)",
+      step3: "Check 5 security docs",
+    },
   },
 
   onboarding: {
@@ -320,6 +326,12 @@ export const en: Messages = {
     backToPayments: "Back to payments",
     savedDone: "Saved.",
     savedError: "Could not save. Please check your input.",
+    process: {
+      ariaLabel: "Open banking reconciliation steps",
+      step1: "Ingest mock transactions",
+      step2: "Run auto-reconciliation",
+      step3: "Export edu claim form",
+    },
   },
   guardianApp: {
     metaTitle: "Guardian app",
@@ -355,6 +367,7 @@ export const en: Messages = {
     relation: "Relationship",
     noItems: "No items to show.",
     edit: "Edit",
+    nextStep: "Next step",
   },
   status: {
     appointment: {
@@ -617,6 +630,7 @@ export const en: Messages = {
     makeupLink: "Create make-up schedule",
     viewNote: "View note",
     writeNote: "Write note",
+    writeSessionNoteNow: "Write session note",
     makeupMeta: "Make-up schedule",
     makeupTitle: "Make-up schedule",
     makeupEligibleIntro: "Only no-show or canceled sessions can get a make-up schedule.",
@@ -681,6 +695,10 @@ export const en: Messages = {
     historyDesc: "Previous content is read-only.",
     noHistory: "No previous versions yet.",
     fieldArea: "Area",
+    nextStepTitle: "Continue to the next step",
+    nextStepDesc: "This session note is approved. You can suggest play missions or create a parent report.",
+    nextStepMission: "Suggest play missions",
+    nextStepReport: "Create parent report",
   },
   noteForm: {
     domain: "Area",
@@ -944,6 +962,9 @@ export const en: Messages = {
     copay: "Copay",
     m2Note:
       "Fraud detection, triple reconciliation, payroll, and statements come in the next stage (M2). For now this only handles entry and simple totals.",
+    nextStepTitle: "Open banking reconciliation · Edu claim form",
+    nextStepDesc: "After reviewing payments, run auto-reconciliation for deposits and print the edu claim form.",
+    nextStepAction: "Reconcile & edu form",
   },
   paymentForm: {
     client: "Child",
@@ -1138,6 +1159,12 @@ export const en: Messages = {
     paymentSaveFailed: "Could not save the payment. Please try again.",
   },
   reports: {
+    process: {
+      ariaLabel: "Report creation steps",
+      step1: "Select child & month",
+      step2: "Generate & review draft",
+      step3: "Approve & publish to guardian",
+    },
     goalTrend: {
       title: "Goal progress",
       desc: "How goal scores changed across approved session notes. (up to 3 goals)",
