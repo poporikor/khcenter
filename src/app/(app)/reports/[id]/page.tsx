@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { reportTransitionAction } from "../actions";
+import { PrintButton } from "@/app/(app)/notes/[appointmentId]/print/print-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,7 +18,16 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
   const { messages: m } = await getRequestMessages();
   const p = m.reports.parent;
   const report = await getReport(session, id);
-  if (!report || report.kind !== "parent_monthly") notFound();
+  if (!report || (report.kind !== "parent_monthly" && report.kind !== "growth_6m")) notFound();
+  const isGrowth = report.kind === "growth_6m";
+  const growth = isGrowth
+    ? (report.payload as unknown as {
+        clientName?: string;
+        sessionCount: number;
+        scheduledCount: number;
+        goalSeries: { goalId: string; points: { score: number }[] }[];
+      })
+    : null;
 
   const canDecide = (session.role === "owner" || session.role === "manager") && report.status !== "published";
   const canEditDraft =
@@ -60,9 +71,34 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
               <li className="text-sm text-ink-700">{m.reports.parent.empty}</li>
             ) : null}
           </ul>
-          <p className="mt-4 text-xs text-ink-700">
-            {p.sessionCount}: {report.payload?.sessionCount ?? 0} / {report.payload?.scheduledCount ?? 0}
-          </p>
+          {!isGrowth ? (
+            <p className="mt-4 text-xs text-ink-700">
+              {p.sessionCount}: {report.payload?.sessionCount ?? 0} / {report.payload?.scheduledCount ?? 0}
+            </p>
+          ) : null}
+          {isGrowth && growth ? (
+            <>
+              <p className="mt-4 text-xs tabular-nums text-ink-700">
+                {m.reports.growth.sessionCount}: {growth.sessionCount} / {growth.scheduledCount}
+              </p>
+              <ul className="mt-2 space-y-1 text-sm tabular-nums text-ink-900">
+                {growth.goalSeries.map((series) => (
+                  <li key={series.goalId}>
+                    {series.goalId}: {series.points.map((point) => point.score).join(" → ")}
+                  </li>
+                ))}
+              </ul>
+              <div className="no-print mt-4 flex flex-col items-start gap-2">
+                <Link
+                  href={`/reports/growth/${report.id}/print`}
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
+                >
+                  {m.reports.growth.printTitle}
+                </Link>
+                <PrintButton />
+              </div>
+            </>
+          ) : null}
         </CardContent>
       </Card>
 

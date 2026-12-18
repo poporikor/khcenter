@@ -25,6 +25,9 @@ import {
   weekdayKey,
 } from "@/lib/schedule";
 import { canManageClients } from "@/lib/validation";
+import { getStaffBusySlots, listNoShowAppointments } from "@/lib/matching";
+import { suggestMakeupSlots } from "@/lib/matching-rules";
+import { NoShowPanel } from "./no-show-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -75,6 +78,31 @@ export default async function SchedulePage({
   }
 
   const canManage = canManageClients(session.role);
+  // AI-06: 노쇼 회기별 보강 후보 3개 (같은 치료사 busy 구간 제외, 제약 휴리스틱).
+  let noShowItems: { appointment: Appointment; suggestions: ReturnType<typeof suggestMakeupSlots> }[] = [];
+  if (canManage) {
+    const noShows = await listNoShowAppointments(session);
+    const busyByStaff = new Map<string, { start: Date; end: Date }[]>();
+    for (const appointment of noShows) {
+      if (!busyByStaff.has(appointment.staffId)) {
+        busyByStaff.set(appointment.staffId, await getStaffBusySlots(session, appointment.staffId, today, 14));
+      }
+    }
+    noShowItems = noShows.map((appointment) => ({
+      appointment,
+      suggestions: suggestMakeupSlots({
+        sourceStartAt: appointment.startAt,
+        durationMinutes: Math.max(
+          10,
+          Math.round((appointment.endAt.getTime() - appointment.startAt.getTime()) / 60000),
+        ),
+        busy: busyByStaff.get(appointment.staffId) ?? [],
+        fromDate: today,
+        days: 14,
+        maxCandidates: 3,
+      }),
+    }));
+  }
   const canRecord = session.role !== "guardian";
   const weekDays = Array.from({ length: 7 }, (_, index) => addDays(rangeStart, index));
   const monthKey = anchor.slice(0, 7);
@@ -120,6 +148,8 @@ export default async function SchedulePage({
 
       {savedMessage ? <StatusMessage tone="success">{savedMessage}</StatusMessage> : null}
       {errorMessage ? <StatusMessage tone="error">{errorMessage}</StatusMessage> : null}
+
+      <NoShowPanel items={noShowItems} />
 
       <Card>
         <CardContent className="space-y-5 p-4 sm:p-5">

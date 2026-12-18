@@ -8,6 +8,7 @@ import { getGuardianPackageForGuardian } from "@/lib/guardian-package";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { listReports } from "@/lib/reports";
+import { listGrowthReports } from "@/lib/growth";
 import { GenerateReportForm } from "./report-forms";
 import { generateReportDraftAction, sendGuardianPackageAction, signGuardianPackageAction } from "./actions";
 
@@ -30,6 +31,7 @@ export default async function ReportsPage() {
   const reports = await listReports(session);
   const clients = isGuardian ? [] : (await listClients(session)).items.map((c) => ({ id: c.id, name: c.name }));
   const guardianClient = isGuardian ? (await listClients(session)).items[0] : null;
+  const growthReports = await listGrowthReports(session);
   const pkg =
     isGuardian && guardianClient
       ? await getGuardianPackageForGuardian(session, guardianClient.id, currentMonthKey())
@@ -71,6 +73,52 @@ export default async function ReportsPage() {
                   permission: m.actions.permission,
                 }}
               />
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!isGuardian ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{m.reports.growth.title}</CardTitle>
+            <CardDescription>{m.reports.growth.desc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link
+              href="/reports/growth"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
+            >
+              {m.reports.growth.open}
+            </Link>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {isGuardian ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{m.reports.growth.title}</CardTitle>
+            <CardDescription>{m.reports.growth.desc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {growthReports.length === 0 ? (
+              <p className="text-sm text-ink-700">{m.reports.parent.empty}</p>
+            ) : (
+              <ul className="divide-y divide-ivory-300">
+                {growthReports.map((report) => (
+                  <li key={report.id} className="py-3">
+                    <Link href={`/reports/${report.id}`} className="flex flex-wrap items-center gap-2 hover:underline">
+                      <span className="tabular-nums text-sm text-ink-700">
+                        {report.period_start} ~ {report.period_end}
+                      </span>
+                      <Badge variant={STATUS_VARIANT[report.status] ?? "neutral"}>
+                        {m.reports.status[report.status as keyof typeof m.reports.status] ?? report.status}
+                      </Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
           </CardContent>
         </Card>
