@@ -36,7 +36,7 @@ export default async function BillingPage({
     limit === null ? `${label}: ${current} / ∞` : `${label}: ${current} / ${limit}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-ink-900">{t.title}</h1>
         <p className="mt-1 text-base text-ink-700">{t.intro}</p>
@@ -74,12 +74,17 @@ export default async function BillingPage({
           <CardDescription>{t.changePlanIntro}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {PLAN_ORDER.map((code: PlanCode) => {
               const rule = PLAN_RULES[code];
               const current = view.planCode === code;
               return (
-                <div key={code} className="rounded-xl border border-ivory-300 bg-white p-4">
+                <div
+                  key={code}
+                  className={`rounded-xl border p-5 transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-soft ${
+                    current ? "border-sage-400 bg-sage-25" : "border-ivory-300 bg-white hover:border-sage-300"
+                  }`}
+                >
                   <div className="flex items-center justify-between">
                     <p className="font-semibold text-ink-900">{code}</p>
                     {current ? <Badge variant="success">{t.currentBadge}</Badge> : null}
@@ -109,7 +114,7 @@ export default async function BillingPage({
           <ul className="divide-y divide-ivory-200">
             {view.securityDocs.length === 0 ? <li className="py-2 text-sm text-ink-700">{t.noDocs}</li> : null}
             {view.securityDocs.map((doc) => (
-              <li key={doc.docType} className="flex items-center justify-between gap-3 py-2">
+              <li key={doc.docType} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span className="text-sm font-medium text-ink-900">{DOC_LABELS[doc.docType] ?? doc.docType}</span>
                 <span className="flex items-center gap-2">
                   <Badge variant={doc.status === "confirmed" ? "success" : "neutral"}>

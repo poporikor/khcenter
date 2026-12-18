@@ -47,7 +47,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="border-b border-ivory-300 bg-ivory/95">
+      <header className="sticky top-0 z-20 border-b border-ivory-300 bg-ivory/95 backdrop-blur-sm">
         <div className="flex w-full items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-5 lg:hidden">
             <Link
@@ -66,16 +66,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
               />
             </Link>
           </div>
-          <div className="hidden min-w-0 items-center gap-3 lg:flex">
-            <Image
-              src="/brand/wordmark-horizontal-light.png"
-              alt={APP_NAME}
-              width={2060}
-              height={715}
-              unoptimized
-              className="h-8 w-auto"
-            />
-          </div>
+          <div className="hidden lg:block" aria-hidden="true" />
 
           <div className="flex shrink-0 items-center gap-2">
             <div className="hidden items-center gap-2 sm:flex">
@@ -92,7 +83,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
         {children}
       </main>
 

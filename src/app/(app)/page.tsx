@@ -48,12 +48,12 @@ function Stat({
   }[tone];
 
   return (
-    <div className={`rounded-xl border border-ivory-300 ${toneClass} p-5`}>
-      <p className="text-base font-medium text-ink-700">{label}</p>
-      <p className="mt-1 text-3xl leading-tight font-semibold tabular-nums text-ink-900 sm:text-4xl">
+    <div className={`rounded-xl border border-ivory-300/90 ${toneClass} p-5 shadow-soft`}>
+      <p className="text-sm font-medium text-ink-700">{label}</p>
+      <p className="mt-1.5 text-3xl leading-tight font-semibold tabular-nums text-ink-900 sm:text-4xl">
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-ink-700">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs text-ink-700">{hint}</p> : null}
     </div>
   );
 }
@@ -76,21 +76,21 @@ function WeeklyImprovementCard({
         <CardDescription>{w.desc}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {[
             { label: w.conversionRate, value: `${metrics.conversionRate}%` },
             { label: w.missingNotes, value: metrics.missingNotes },
             { label: w.outstanding, value: formatWon(metrics.outstandingAmount, locale) },
             { label: w.usageRate, value: `${metrics.usageRate}%` },
           ].map((item) => (
-            <div key={item.label} className="rounded-xl border border-ivory-300 bg-sage-50 p-3">
+            <div key={item.label} className="rounded-xl border border-ivory-300 bg-sage-50 p-4">
               <p className="text-xs font-medium text-ink-700">{item.label}</p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-ink-900">{item.value}</p>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-sm font-semibold text-ink-900">{w.actionsTitle}</p>
-        <ul className="mt-2 list-inside list-decimal space-y-1 text-sm text-ink-700">
+        <p className="mt-5 text-sm font-semibold text-ink-900">{w.actionsTitle}</p>
+        <ul className="mt-2 list-inside list-decimal space-y-1.5 text-sm text-ink-700">
           {actions.map((action) => (
             <li key={action.kind}>{w.action[action.kind]}</li>
           ))}
@@ -130,7 +130,7 @@ function OwnerMobileHome({
   const h = m.ownerHome;
 
   return (
-    <div className="space-y-3 lg:hidden">
+    <div className="space-y-4 lg:hidden">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-ink-700">{today}</p>
@@ -159,26 +159,38 @@ function OwnerMobileHome({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Link href={noteHref} className="rounded-xl border border-ivory-300 bg-white p-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Link
+          href={noteHref}
+          className="rounded-xl border border-ivory-300 bg-white p-4 shadow-soft transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-sage-300 active:scale-[0.98]"
+        >
           <p className="text-sm font-medium text-ink-700">{h.missingNotes}</p>
-          <p className="mt-0.5 text-2xl font-semibold tabular-nums text-warning-ink">
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-warning-ink">
             {formatMessage(m.common.cases, { count: missing.length })}
           </p>
         </Link>
-        <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
+        <Link
+          href="/payments"
+          className="rounded-xl border border-ivory-300 bg-white p-4 shadow-soft transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-sage-300 active:scale-[0.98]"
+        >
           <p className="text-sm font-medium text-ink-700">{h.unpaid}</p>
-          <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">{formatWon(unpaid, locale)}</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-ink-900">{formatWon(unpaid, locale)}</p>
         </Link>
-        <Link href="/payments" className="rounded-xl border border-ivory-300 bg-white p-3">
+        <Link
+          href="/payments"
+          className="rounded-xl border border-ivory-300 bg-white p-4 shadow-soft transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-sage-300 active:scale-[0.98]"
+        >
           <p className="text-sm font-medium text-ink-700">{h.expected}</p>
-          <p className="mt-0.5 text-xl font-semibold tabular-nums text-ink-900">
+          <p className="mt-1 text-xl font-semibold tabular-nums text-ink-900">
             {formatWon(expected, locale)}
           </p>
         </Link>
-        <Link href="/clients" className="rounded-xl border border-ivory-300 bg-white p-3">
+        <Link
+          href="/clients"
+          className="rounded-xl border border-ivory-300 bg-white p-4 shadow-soft transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-sage-300 active:scale-[0.98]"
+        >
           <p className="text-sm font-medium text-ink-700">{h.lowBalance}</p>
-          <p className="mt-0.5 text-2xl font-semibold tabular-nums text-ink-900">
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-900">
             {formatMessage(m.common.people, { count: lowBalance.length })}
           </p>
         </Link>
@@ -187,7 +199,7 @@ function OwnerMobileHome({
       {payrollEstimate ? (
         <Link
           href="/payroll"
-          className="block rounded-xl border border-ivory-300 bg-sage-50 p-4"
+          className="block rounded-xl border border-ivory-300 bg-sage-50 p-4 shadow-soft transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-sage-300 active:scale-[0.98]"
         >
           <div className="flex items-end justify-between gap-3">
             <div>
@@ -212,7 +224,7 @@ function OwnerMobileHome({
       {auditSummary ? (
         <Link
           href="/audit?tab=overview"
-          className={`block rounded-xl border border-ivory-300 p-4 ${
+          className={`block rounded-xl border border-ivory-300 p-4 shadow-soft transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-sage-300 active:scale-[0.98] ${
             auditSummary.incompleteCount > 0 ? "bg-warning-bg" : "bg-sage-50"
           }`}
         >
@@ -238,22 +250,22 @@ function OwnerMobileHome({
         </Link>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2.5">
         <Link
           href="/schedule"
-          className="flex min-h-12 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground"
+          className="flex min-h-12 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground transition-all duration-150 ease-out hover:bg-sage-700 active:scale-[0.98]"
         >
           {h.sessionAction}
         </Link>
         <Link
           href={noteHref}
-          className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700"
+          className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700 transition-all duration-150 ease-out hover:bg-sage-200 active:scale-[0.98]"
         >
           {h.noteAction}
         </Link>
         <Link
           href="/payments"
-          className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700"
+          className="flex min-h-12 items-center justify-center rounded-full bg-sage-100 text-base font-semibold text-sage-700 transition-all duration-150 ease-out hover:bg-sage-200 active:scale-[0.98]"
         >
           {h.paymentAction}
         </Link>
@@ -414,7 +426,7 @@ export default async function DashboardPage() {
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <CardHeader className="flex-row items-start justify-between gap-4">
             <div>

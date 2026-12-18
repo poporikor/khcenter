@@ -55,15 +55,10 @@ export default async function LoginPage({
               unoptimized
               className="h-auto w-full max-w-xs sm:max-w-sm"
             />
-            <Image
-              src="/brand/wordmark-horizontal-light.png"
-              alt={APP_FULL_NAME}
-              width={2060}
-              height={715}
-              unoptimized
-              className="mt-5 h-8 w-auto"
-            />
-            <h1 className="mt-2 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
+            <p className="mt-5 text-sm font-semibold tracking-[-0.01em] text-sage-700">
+              {APP_FULL_NAME}
+            </p>
+            <h1 className="mt-4 font-display text-3xl leading-tight font-bold text-brand-ink sm:text-4xl">
               {m.login.heroLine1}
               <br />
               {m.login.heroLine2}
@@ -84,7 +79,7 @@ export default async function LoginPage({
           </ul>
         </section>
 
-        <section className="p-6 sm:p-10">
+        <section className="flex flex-col justify-center p-6 sm:p-10">
           <h2 className="text-xl font-semibold text-ink-900">{m.login.heading}</h2>
           <p className="mt-1 text-sm text-ink-700">{m.login.subtitle}</p>
           {errorMessage ? (
@@ -120,13 +115,16 @@ export default async function LoginPage({
             </Button>
           </form>
 
-          <details className="mt-6 rounded-lg border border-ivory-300 bg-ivory-100 p-4 text-sm">
+          <details className="mt-6 rounded-xl border border-ivory-300 bg-ivory-100/80 p-4 text-sm">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-ink-900">
               {m.login.demoSummary}
             </summary>
-            <ul className="space-y-2 text-ink-700">
+            <ul className="mt-3 space-y-2.5 text-ink-700">
               {DEMO_ACCOUNTS.map(([role, email, password]) => (
-                <li key={email} className="flex items-center justify-between gap-3">
+                <li
+                  key={email}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-ivory-200 bg-white/80 px-3 py-2"
+                >
                   <span className="min-w-0">
                     <span className="block font-medium text-ink-900">{m.roles[role]}</span>
                     <code className="block break-all text-xs">{email}</code>
