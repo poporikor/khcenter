@@ -170,6 +170,13 @@ export const vi: Messages = {
     payroll: "Lương",
     audit: "Kiểm tra",
     reports: "Báo cáo",
+    groups: {
+      care: "Trẻ & Lịch",
+      manage: "Quản lý",
+    },
+    more: "Thêm",
+    close: "Đóng",
+    openMenu: "Mở menu",
   },
   common: {
     monthLabel: "Tháng {month}/{year}",

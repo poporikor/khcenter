@@ -163,6 +163,13 @@ export const ja: Messages = {
     payroll: "給与",
     audit: "監査",
     reports: "レポート",
+    groups: {
+      care: "利用児・予定",
+      manage: "管理",
+    },
+    more: "もっと見る",
+    close: "閉じる",
+    openMenu: "メニューを開く",
   },
   common: {
     monthLabel: "{year}年{month}月",
