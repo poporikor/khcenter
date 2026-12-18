@@ -4,6 +4,7 @@ import { ServiceBadge } from "@/components/service-badge";
 import { NoteStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import { requireSession } from "@/lib/auth";
 import { getPaymentOverview } from "@/lib/billing";
 import { currentMonthKey, formatWon } from "@/lib/billing-rules";
@@ -16,6 +17,7 @@ import {
   type Appointment,
   type ClientSummary,
 } from "@/lib/data";
+import { getGuardianSummary } from "@/lib/expansion";
 import { weeklyActions, weeklyMetrics, type WeeklyMetrics } from "@/lib/intelligence-rules";
 import { formatDate, formatDateWithYear, formatTime } from "@/lib/format";
 import { formatMessage, type Messages } from "@/lib/i18n";
@@ -345,17 +347,19 @@ export default async function DashboardPage() {
   const { locale, messages: m } = await getRequestMessages();
   const isGuardian = session.role === "guardian";
   const isOwner = session.role === "owner";
+  const isManagerOrOwner = isOwner || session.role === "manager";
   const month = currentMonthKey();
 
-  const [today, missing, clientCount, ownerPayment, lowBalance, payrollEstimate, auditSummary, scheduledUpcoming] = await Promise.all([
+  const [today, missing, clientCount, ownerPayment, lowBalance, payrollEstimate, auditSummary, scheduledUpcoming, guardianSummary] = await Promise.all([
     getTodayAppointments(session),
     getMissingNotes(session),
     countActiveClients(session),
-    isOwner ? getPaymentOverview(session, month) : Promise.resolve(null),
-    isOwner ? listLowBalanceVouchers(session) : Promise.resolve([]),
+    isManagerOrOwner ? getPaymentOverview(session, month) : Promise.resolve(null),
+    isManagerOrOwner ? listLowBalanceVouchers(session) : Promise.resolve([]),
     isOwner ? getOwnerMonthlyPayrollEstimate(session, month) : Promise.resolve(null),
-    isOwner ? getOwnerAuditSummary(session) : Promise.resolve(null),
+    isManagerOrOwner ? getOwnerAuditSummary(session) : Promise.resolve(null),
     isOwner ? countScheduledUpcoming(session, 7) : Promise.resolve(0),
+    isGuardian ? getGuardianSummary(session) : Promise.resolve(null),
   ]);
   const clients = isGuardian ? (await listClients(session, { pageSize: 200 })).items : [];
   const weekly = isOwner
@@ -373,9 +377,28 @@ export default async function DashboardPage() {
   const done = today.filter((item) => item.status === "done").length;
   const scheduled = today.filter((item) => item.status === "scheduled").length;
   const progress = today.length === 0 ? 0 : Math.round((done / today.length) * 100);
+  const unpaidCount = ownerPayment?.summary.rows.filter((row) => row.unpaid > 0).length ?? 0;
+  const guardianPendingMissions = guardianSummary?.missions.filter((mi) => mi.status !== "done").length ?? 0;
 
   return (
     <div className="space-y-8">
+      <WorkflowGuide
+        role={session.role}
+        stats={{
+          todayTotal: today.length,
+          todayScheduled: scheduled,
+          todayDone: done,
+          missingNotesCount: missing.length,
+          unpaidCount,
+          lowBalanceCount: lowBalance.length,
+          auditIncompleteCount: auditSummary ? auditSummary.incompleteCount : null,
+          guardianReportsCount: guardianSummary?.reports.length ?? 0,
+          guardianPendingMissions,
+          guardianTotalMissions: guardianSummary?.missions.length ?? 0,
+          guardianSigned: Boolean(guardianSummary?.signature.signedAt),
+        }}
+        messages={m}
+      />
       {isOwner ? (
         <OwnerMobileHome
           today={formatDate(new Date(), locale)}

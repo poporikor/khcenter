@@ -127,6 +127,33 @@ export type Messages = {
     missingBadge: string;
   };
 
+  workflow: {
+    ariaLabel: string;
+    title: string;
+    progress: string;
+    done: string;
+    pending: string;
+    signed: string;
+    unsigned: string;
+    auditLink: string;
+    owner: {
+      schedule: string;
+      notes: string;
+      payments: string;
+      reportsAudit: string;
+    };
+    therapist: {
+      schedule: string;
+      notes: string;
+      missions: string;
+    };
+    guardian: {
+      reports: string;
+      missions: string;
+      signature: string;
+    };
+  };
+
   billing: {
     title: string;
     intro: string;
@@ -1141,6 +1168,33 @@ export const ko: Messages = {
     missingDesc: "최근 2주 안에 아직 저장하지 않은 일지입니다.",
     noMissing: "밀린 일지가 없습니다.",
     missingBadge: "미작성",
+  },
+
+  workflow: {
+    ariaLabel: "오늘의 업무 플로우 가이드",
+    title: "오늘의 업무 플로우",
+    progress: "{done}/{total} 완료",
+    done: "완료",
+    pending: "확인",
+    signed: "서명 완료",
+    unsigned: "서명 필요",
+    auditLink: "감사",
+    owner: {
+      schedule: "오늘 일정·출결",
+      notes: "일지 확인·승인",
+      payments: "수납·바우처",
+      reportsAudit: "리포트·감사",
+    },
+    therapist: {
+      schedule: "오늘 내 회기",
+      notes: "일지 작성",
+      missions: "놀이 미션",
+    },
+    guardian: {
+      reports: "이번 달 리포트",
+      missions: "놀이 미션",
+      signature: "전자서명",
+    },
   },
 
   billing: {

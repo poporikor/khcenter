@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { logoutAction } from "@/app/login/actions";
-import { AppSidebar, MobileNav } from "@/components/app-nav";
+import { AppSidebar, MobileNav, PageTransition } from "@/components/app-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -84,7 +84,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
 
       <div

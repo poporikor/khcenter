@@ -160,6 +160,33 @@ export const en: Messages = {
     missingBadge: "Missing",
   },
 
+  workflow: {
+    ariaLabel: "Today's workflow guide",
+    title: "Today's workflow",
+    progress: "{done}/{total} done",
+    done: "Done",
+    pending: "Review",
+    signed: "Signed",
+    unsigned: "Needs signature",
+    auditLink: "Audit",
+    owner: {
+      schedule: "Today's schedule & attendance",
+      notes: "Review & approve notes",
+      payments: "Payments & vouchers",
+      reportsAudit: "Reports & audit",
+    },
+    therapist: {
+      schedule: "My sessions today",
+      notes: "Write session notes",
+      missions: "Play missions",
+    },
+    guardian: {
+      reports: "Monthly report",
+      missions: "Play missions",
+      signature: "E-signature",
+    },
+  },
+
   billing: {
     title: "Subscription & plans",
     intro: "Review your center's subscription and usage limits and switch plans. Billing uses the mock provider only.",
