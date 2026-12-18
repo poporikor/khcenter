@@ -824,6 +824,39 @@ export type Messages = {
       publish: string;
       publishNote: string;
     };
+    mission: {
+      title: string;
+      desc: string;
+      status: { draft: string; approved: string; sent: string; done: string; skipped: string };
+      minutes: string;
+      approve: string;
+      send: string;
+      done: string;
+      skip: string;
+      empty: string;
+      suggestTitle: string;
+      add: string;
+    };
+    guardianPackage: {
+      title: string;
+      desc: string;
+      staffDesc: string;
+      send: string;
+      voucherTitle: string;
+      remaining: string;
+      expired: string;
+      expiringSoon: string;
+      ok: string;
+      noVoucher: string;
+      missionTitle: string;
+      noMissions: string;
+      minutes: string;
+      done: string;
+      changeTitle: string;
+      sessions: string;
+      score: string;
+    };
+    sign: { title: string; signed: string; button: string };
   };
 };
 
@@ -1818,7 +1851,44 @@ export const ko: Messages = {
       approve: "승인",
       reject: "반려",
       publish: "발행",
-      publishNote: "발행하면 보호자 링크에서 열리고, 보호자에게 문자·알림톡 발송이 대기열(notification_outbox)에 등록됩니다. 실제 문자 발송은 다음 단계에서 연결됩니다.",
+      publishNote: "발행하면 보호자 링크에서 열람할 수 있고 알림 발송 대기 행이 쌓입니다. 실제 문자 발송은 다음 단계에서 연결됩니다.",
+    },
+    mission: {
+      title: "5분 놀이 미션",
+      desc: "이번 회기 영역에서 집에서 5분 이하로 할 수 있는 놀이 미션을 제안합니다.",
+      status: { draft: "초안", approved: "승인", sent: "발송", done: "완료", skipped: "보류" },
+      minutes: "{count}분",
+      approve: "승인",
+      send: "발송",
+      done: "완료 체크",
+      skip: "보류",
+      empty: "아직 미션이 없습니다.",
+      suggestTitle: "미션 제안",
+      add: "미션 추가",
+    },
+    guardianPackage: {
+      title: "보호자 리포트 패키지",
+      desc: "소멸 예정 잔여 횟수, 놀이 미션, 서식 11호 전자서명, 지난달 대비 변화를 한 화면에서 확인합니다.",
+      staffDesc: "아동과 월을 고르면 패키지를 발행하고, 미서명 보호자에게 원장 알림을 등록합니다.",
+      send: "패키지 발행",
+      voucherTitle: "① 소멸 예정 잔여 횟수",
+      remaining: "잔여 {count}회",
+      expired: "소멸됨",
+      expiringSoon: "소멸 임박",
+      ok: "이용 가능",
+      noVoucher: "등록된 바우처가 없습니다.",
+      missionTitle: "② 집에서 이어가는 놀이 미션",
+      noMissions: "발송된 미션이 아직 없습니다.",
+      minutes: "{count}분",
+      done: "완료",
+      changeTitle: "④ 지난달 대비 변화",
+      sessions: "이번 달 {thisMonth}회 (지난달 {prevMonth}회)",
+      score: "목표 점수 {diff}",
+    },
+    sign: {
+      title: "③ [서식 11호] 부모 확인 전자서명",
+      signed: "서명이 기록되었습니다.",
+      button: "서명하기",
     },
   },
 };

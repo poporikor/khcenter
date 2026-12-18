@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
+import { sendGuardianPackage, signGuardianPackage } from "@/lib/guardian-package";
 import { generateParentReportDraft, transitionReport, type ReportAction } from "@/lib/reports";
 import { isUuid, type FormState } from "@/lib/validation";
 
@@ -43,4 +44,37 @@ export async function reportTransitionAction(formData: FormData): Promise<void> 
   revalidatePath("/reports");
   revalidatePath(`/reports/${id}`);
   redirect(`/reports/${id}`);
+}
+
+export async function sendGuardianPackageAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const session = await requireSession();
+  if (session.role === "guardian") return { errors: { form: "permission" } };
+  const clientId = text(formData, "client_id");
+  const monthKey = text(formData, "month_key");
+  const errors: Record<string, string> = {};
+  if (!isUuid(clientId)) errors.client_id = "clientRequired";
+  if (!/^\d{4}-\d{2}$/.test(monthKey)) errors.month_key = "monthInvalid";
+  if (Object.keys(errors).length > 0) return { errors };
+
+  const result = await sendGuardianPackage(session, clientId, monthKey);
+  if (!result.ok) {
+    if (result.error === "permission") return { errors: { form: "permission" } };
+    return { errors: { form: "saveFailed" } };
+  }
+  revalidatePath("/reports");
+  return { errors: {} };
+}
+
+export async function signGuardianPackageAction(formData: FormData): Promise<void> {
+  const session = await requireSession();
+  if (session.role !== "guardian") redirect("/reports");
+  const clientId = text(formData, "client_id");
+  const monthKey = text(formData, "month_key");
+  if (!isUuid(clientId) || !/^\d{4}-\d{2}$/.test(monthKey)) redirect("/reports");
+  await signGuardianPackage(session, clientId, monthKey);
+  revalidatePath("/reports");
+  redirect("/reports?signed=1");
 }

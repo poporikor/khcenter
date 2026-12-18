@@ -4,10 +4,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requireSession } from "@/lib/auth";
 import { currentMonthKey } from "@/lib/billing-rules";
 import { listClients } from "@/lib/data";
+import { getGuardianPackageForGuardian } from "@/lib/guardian-package";
+import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { listReports } from "@/lib/reports";
 import { GenerateReportForm } from "./report-forms";
-import { generateReportDraftAction } from "./actions";
+import { generateReportDraftAction, sendGuardianPackageAction, signGuardianPackageAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "리포트" };
@@ -27,6 +29,13 @@ export default async function ReportsPage() {
   const isGuardian = session.role === "guardian";
   const reports = await listReports(session);
   const clients = isGuardian ? [] : (await listClients(session)).items.map((c) => ({ id: c.id, name: c.name }));
+  const guardianClient = isGuardian ? (await listClients(session)).items[0] : null;
+  const pkg =
+    isGuardian && guardianClient
+      ? await getGuardianPackageForGuardian(session, guardianClient.id, currentMonthKey())
+      : null;
+  const g = m.reports.guardianPackage;
+  const s = m.reports.sign;
 
   return (
     <div className="space-y-6">
@@ -56,6 +65,106 @@ export default async function ReportsPage() {
                   clientPlaceholder: p.clientPlaceholder,
                   month: p.month,
                   submit: p.generate,
+                  clientRequired: p.clientRequired,
+                  monthInvalid: p.monthInvalid,
+                  saveFailed: p.saveFailed,
+                  permission: m.actions.permission,
+                }}
+              />
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {isGuardian && pkg ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{g.title}</CardTitle>
+            <CardDescription>{g.desc}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm text-ink-700">
+            <div>
+              <p className="font-semibold text-ink-900">{g.voucherTitle}</p>
+              {pkg.voucher ? (
+                <p>
+                  {pkg.voucher.gradeLabel} · {formatMessage(g.remaining, { count: pkg.voucher.remainingSessions })}
+                  {" · "}
+                  {pkg.voucher.expiryState === "expired"
+                    ? g.expired
+                    : pkg.voucher.expiryState === "soon"
+                      ? g.expiringSoon
+                      : g.ok}
+                </p>
+              ) : (
+                <p>{g.noVoucher}</p>
+              )}
+            </div>
+            <div>
+              <p className="font-semibold text-ink-900">{g.missionTitle}</p>
+              {pkg.missions.length === 0 ? (
+                <p>{g.noMissions}</p>
+              ) : (
+                <ul className="list-disc pl-5">
+                  {pkg.missions.map((mission) => (
+                    <li key={mission.id}>
+                      {mission.title} ({formatMessage(g.minutes, { count: mission.durationMinutes })})
+                      {mission.status === "done" ? ` · ${g.done}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <p className="font-semibold text-ink-900">{g.changeTitle}</p>
+              <p>
+                {formatMessage(g.sessions, {
+                  thisMonth: pkg.sessionsThisMonth,
+                  prevMonth: pkg.sessionsPrevMonth,
+                })}
+                {pkg.latestScore !== null && pkg.prevLatestScore !== null
+                  ? ` · ${formatMessage(g.score, { diff: pkg.latestScore - pkg.prevLatestScore })}`
+                  : ""}
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold text-ink-900">{s.title}</p>
+              {pkg.signed ? (
+                <p>{s.signed}</p>
+              ) : (
+                <form action={signGuardianPackageAction} className="mt-2 space-y-2">
+                  <input type="hidden" name="client_id" value={pkg.clientId} />
+                  <input type="hidden" name="month_key" value={pkg.monthKey} />
+                  <button className="min-h-11 rounded-lg bg-sage-600 px-4 text-sm font-semibold text-white">
+                    {s.button}
+                  </button>
+                </form>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!isGuardian ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{g.title}</CardTitle>
+            <CardDescription>{g.staffDesc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {clients.length === 0 ? (
+              <p className="text-sm text-ink-700">{p.noClients}</p>
+            ) : (
+              <GenerateReportForm
+                action={sendGuardianPackageAction}
+                clients={clients}
+                monthKey={currentMonthKey()}
+                labels={{
+                  title: g.title,
+                  desc: g.staffDesc,
+                  client: p.client,
+                  clientPlaceholder: p.clientPlaceholder,
+                  month: p.month,
+                  submit: g.send,
                   clientRequired: p.clientRequired,
                   monthInvalid: p.monthInvalid,
                   saveFailed: p.saveFailed,

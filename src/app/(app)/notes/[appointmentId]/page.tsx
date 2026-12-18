@@ -13,8 +13,11 @@ import { getNoteDetail, listAudioAssets, listVoiceDrafts } from "@/lib/data";
 import { formatDateWithYear, formatTime } from "@/lib/format";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { suggestMissions } from "@/lib/mission-rules";
+import { listMissionsForAppointment } from "@/lib/missions";
 import { EMPTY_NOTE_CONTENT, NOTE_TEXT_FIELDS } from "@/lib/notes";
 import { listServiceAreas } from "@/lib/services";
+import { MissionPanel } from "./mission-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -34,17 +37,23 @@ export default async function NotePage({
   const { locale, messages: m } = await getRequestMessages();
   const { appointmentId } = await params;
   const { saved } = await searchParams;
-  const [detail, areas, drafts, audios] = await Promise.all([
+  const [detail, areas, drafts, audios, missions] = await Promise.all([
     getNoteDetail(session, appointmentId),
     listServiceAreas(session),
     listVoiceDrafts(session, appointmentId),
     listAudioAssets(session, appointmentId),
+    listMissionsForAppointment(session, appointmentId),
   ]);
   if (!detail) notFound();
 
   const content = detail.note?.content ?? EMPTY_NOTE_CONTENT;
   const areaLabel = (code: string) =>
     areas.find((area) => area.code === code)?.label ?? code;
+  const suggestions = suggestMissions(
+    content.domain === "other" ? "play" : content.domain || "play",
+    content.goal,
+    3,
+  );
 
   return (
     <div className="space-y-8">
@@ -112,6 +121,15 @@ export default async function NotePage({
           </ul>
         </section>
       ) : null}
+
+      <MissionPanel
+        appointmentId={detail.appointment.id}
+        clientId={detail.appointment.clientId}
+        canApprove={session.role === "owner" || session.role === "manager"}
+        missions={missions}
+        suggestions={suggestions}
+        m={m}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Card>
