@@ -86,6 +86,15 @@
     color-scheme: light;
   }
 
+  html[data-pinch-zoom="off"],
+  html:not([data-pinch-zoom="on"]) {
+    touch-action: pan-x pan-y;
+  }
+
+  html[data-pinch-zoom="on"] {
+    touch-action: auto;
+  }
+
   /* Keeps focused and scrolled-to content above the fixed mobile tab bar. */
   @media (width < 64rem) {
     html {

@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { AccessibilityViewportSync } from "@/components/accessibility-viewport-sync";
 import { LanguageProvider } from "@/components/language-provider";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { isPinchZoomCookieAllowed, PINCH_ZOOM_COOKIE } from "@/lib/accessibility";
 import { APP_DESCRIPTION, APP_FULL_NAME, APP_NAME } from "@/lib/app";
 import { getRequestLocale } from "@/lib/i18n/server";
 
@@ -40,17 +43,35 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#4C7460",
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
+export async function generateViewport(): Promise<Viewport> {
+  const cookieStore = await cookies();
+  const pinchZoomAllowed = isPinchZoomCookieAllowed(cookieStore.get(PINCH_ZOOM_COOKIE)?.value);
+
+  if (pinchZoomAllowed) {
+    return {
+      themeColor: "#4C7460",
+      width: "device-width",
+      initialScale: 1,
+      viewportFit: "cover",
+    };
+  }
+
+  return {
+    themeColor: "#4C7460",
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+    viewportFit: "cover",
+  };
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getRequestLocale();
+  const cookieStore = await cookies();
+  const pinchZoomAllowed = isPinchZoomCookieAllowed(cookieStore.get(PINCH_ZOOM_COOKIE)?.value);
   return (
-    <html lang={locale}>
+    <html lang={locale} data-pinch-zoom={pinchZoomAllowed ? "on" : "off"}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -62,6 +83,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
       </head>
       <body className="min-h-screen bg-ivory text-ink-900">
+        <AccessibilityViewportSync initialAllowed={pinchZoomAllowed} />
         <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
         <ServiceWorkerRegister />
       </body>
