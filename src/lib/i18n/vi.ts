@@ -25,6 +25,7 @@ export const vi: Messages = {
     errorInvalid: "Email hoặc mật khẩu không đúng.",
     errorEmpty: "Vui lòng nhập cả email và mật khẩu.",
     demoSummary: "Xem tài khoản demo",
+    demoQuick: "Đăng nhập demo nhanh",
     demoNote: "Tất cả đều là dữ liệu giả để thử nghiệm.",
   },
   consentTypes: {
