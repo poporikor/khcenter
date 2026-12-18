@@ -12,7 +12,12 @@ export async function GET(
   const wantsHtml = format !== "json" && accept.includes("text/html");
 
   if (wantsHtml && token) {
-    return NextResponse.redirect(new URL(`/audit-share/${encodeURIComponent(token)}`, request.url));
+    return new Response(null, {
+      status: 307,
+      headers: {
+        Location: `/audit-share/${encodeURIComponent(token)}`,
+      },
+    });
   }
 
   if (!token || token.length < 16 || token.length > 128) {
