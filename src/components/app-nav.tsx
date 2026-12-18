@@ -12,6 +12,7 @@ type IconName =
   | "home"
   | "clients"
   | "schedule"
+  | "notes"
   | "reports"
   | "payments"
   | "services"
@@ -19,7 +20,8 @@ type IconName =
   | "audit"
   | "billing"
   | "more"
-  | "close";
+  | "close"
+  | "chevron";
 
 function NavIcon({ name, className }: { name: IconName; className?: string }) {
   const common = {
@@ -56,6 +58,13 @@ function NavIcon({ name, className }: { name: IconName; className?: string }) {
           <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
           <path d="M3.5 10h17" />
           <path d="M8 3v4M16 3v4" />
+        </svg>
+      );
+    case "notes":
+      return (
+        <svg {...common}>
+          <rect x="4.5" y="3.5" width="15" height="17" rx="2.5" />
+          <path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" />
         </svg>
       );
     case "reports":
@@ -116,31 +125,63 @@ function NavIcon({ name, className }: { name: IconName; className?: string }) {
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
       );
+    case "chevron":
+      return (
+        <svg {...common}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      );
   }
 }
 
+type NavGroup = {
+  key: "daily" | "communicate" | "operations" | "settings";
+  label: string;
+  items: NavItem[];
+};
+
 function useNavGroups(nav: Messages["nav"], role?: Role) {
-  const care: NavItem[] = [
-    { href: "/clients", label: nav.clients, icon: "clients" },
+  const daily: NavItem[] = [
+    { href: "/", label: nav.today, icon: "home" },
     { href: "/schedule", label: nav.schedule, icon: "schedule" },
+    { href: "/notes", label: nav.notes, icon: "notes" },
+    { href: "/clients", label: nav.clients, icon: "clients" },
+  ];
+  const communicate: NavItem[] = [
     { href: "/reports", label: nav.reports, icon: "reports" },
     { href: "/guardian", label: nav.guardian, icon: "clients" },
   ];
-  const manage: NavItem[] = [
-    { href: "/payments", label: nav.payments, icon: "payments" },
-    { href: "/services", label: nav.services, icon: "services" },
-    { href: "/payroll", label: nav.payroll, icon: "payroll" },
-    { href: "/audit", label: nav.audit, icon: "audit" },
-    ...(role === "owner"
+  const operations: NavItem[] =
+    role === "owner" || role === "manager"
       ? [
-          { href: "/billing", label: nav.billing, icon: "billing" as const },
-          { href: "/onboarding", label: nav.onboarding, icon: "services" as const },
+          { href: "/payments", label: nav.payments, icon: "payments" },
+          { href: "/payroll", label: nav.payroll, icon: "payroll" },
+          { href: "/audit", label: nav.audit, icon: "audit" },
         ]
-      : []),
+      : role === "therapist"
+        ? [{ href: "/payroll", label: nav.payroll, icon: "payroll" }]
+        : [];
+  const settings: NavItem[] =
+    role === "owner"
+      ? [
+          { href: "/services", label: nav.services, icon: "services" },
+          { href: "/billing", label: nav.billing, icon: "billing" },
+          { href: "/onboarding", label: nav.onboarding, icon: "services" },
+        ]
+      : role === "manager"
+        ? [{ href: "/services", label: nav.services, icon: "services" }]
+        : [];
+
+  const allGroups: NavGroup[] = [
+    { key: "daily", label: nav.groups.daily, items: daily },
+    { key: "communicate", label: nav.groups.communicate, items: communicate },
+    { key: "operations", label: nav.groups.operations, items: operations },
+    { key: "settings", label: nav.groups.settings, items: settings },
   ];
-  const home: NavItem = { href: "/", label: nav.today, icon: "home" };
-  const all = [home, ...care, ...(role === "owner" || role === "manager" ? manage : role === "therapist" ? [manage[2]] : [])];
-  return { home, care, manage: role === "owner" || role === "manager" ? manage : role === "therapist" ? [manage[2]] : [], all };
+  const groups = allGroups.filter((g) => g.items.length > 0);
+
+  const all = groups.flatMap((g) => g.items);
+  return { groups, settings, all };
 }
 
 function isActive(pathname: string, href: string) {
@@ -212,33 +253,68 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
 export function AppSidebar({ role, nav }: { role?: Role; nav: Messages["nav"] }) {
   const pathname = usePathname();
-  const { home, care, manage } = useNavGroups(nav, role);
+  const { groups, settings } = useNavGroups(nav, role);
+  const onSettingsRoute = settings.some((item) => isActive(pathname, item.href));
+  const [settingsOpen, setSettingsOpen] = useState(onSettingsRoute);
+  const [prevOnSettings, setPrevOnSettings] = useState(onSettingsRoute);
+
+  if (onSettingsRoute !== prevOnSettings) {
+    setPrevOnSettings(onSettingsRoute);
+    if (onSettingsRoute) {
+      setSettingsOpen(true);
+    }
+  }
+
   return (
-    <nav aria-label={nav.ariaLabel} className="flex h-full flex-col overflow-y-auto px-3 pb-6">
-      <NavLink item={home} active={isActive(pathname, home.href)} className="mt-2" />
-      <SectionLabel>{nav.groups.care}</SectionLabel>
-      <div className="flex flex-col gap-0.5">
-        {care.map((item) => (
-          <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} />
-        ))}
-      </div>
-      {manage.length > 0 && (
-        <>
-          <SectionLabel>{nav.groups.manage}</SectionLabel>
-          <div className="flex flex-col gap-0.5">
-            {manage.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} />
-            ))}
+    <nav aria-label={nav.ariaLabel} className="flex h-full flex-col overflow-y-auto px-3 pb-6 pt-2">
+      {groups.map((group) => {
+        if (group.key === "settings") {
+          return (
+            <div key={group.key} className="mt-2 border-t border-ivory-200 pt-1">
+              <button
+                type="button"
+                aria-expanded={settingsOpen}
+                onClick={() => setSettingsOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between rounded-lg px-3 pb-1.5 pt-3 text-xs font-semibold uppercase tracking-wide text-ink-500 transition-colors hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
+              >
+                <span>{group.label}</span>
+                <NavIcon
+                  name="chevron"
+                  className={cn(
+                    "h-4 w-4 transition-transform duration-200",
+                    settingsOpen ? "rotate-180" : "rotate-0",
+                  )}
+                />
+              </button>
+              {settingsOpen ? (
+                <div className="flex flex-col gap-0.5">
+                  {group.items.map((item) => (
+                    <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        }
+
+        return (
+          <div key={group.key}>
+            <SectionLabel>{group.label}</SectionLabel>
+            <div className="flex flex-col gap-0.5">
+              {group.items.map((item) => (
+                <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+              ))}
+            </div>
           </div>
-        </>
-      )}
+        );
+      })}
     </nav>
   );
 }
 
 export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) {
   const pathname = usePathname();
-  const { all } = useNavGroups(nav, role);
+  const { groups, all } = useNavGroups(nav, role);
   const [open, setOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
@@ -280,10 +356,14 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
     moreButtonRef.current?.focus();
   }, []);
 
-  const moreGroups = [
-    { label: nav.groups.care, items: extras.filter((i) => careHref(i.href)) },
-    { label: nav.groups.manage, items: extras.filter((i) => !careHref(i.href)) },
-  ].filter((g) => g.items.length > 0);
+  const extraHrefs = new Set(extras.map((i) => i.href));
+  const moreGroups = groups
+    .map((group) => ({
+      key: group.key,
+      label: group.label,
+      items: group.items.filter((i) => extraHrefs.has(i.href)),
+    }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <>
@@ -374,7 +454,7 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
             </div>
             <div className="max-h-[60vh] overflow-y-auto px-3 pt-1">
               {moreGroups.map((group) => (
-                <div key={group.label}>
+                <div key={group.key}>
                   <SectionLabel>{group.label}</SectionLabel>
                   <div className="flex flex-col gap-0.5">
                     {group.items.map((item) => (
@@ -394,8 +474,4 @@ export function MobileNav({ role, nav }: { role?: Role; nav: Messages["nav"] }) 
       )}
     </>
   );
-}
-
-function careHref(href: string) {
-  return href === "/clients" || href === "/schedule" || href === "/reports" || href === "/guardian";
 }

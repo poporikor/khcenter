@@ -153,6 +153,12 @@ export const ja: Messages = {
     missingDesc: "直近2週間でまだ保存していない記録です。",
     noMissing: "滞っている記録はありません。",
     missingBadge: "未作成",
+    actionSectionTitle: "今すぐやること",
+    summarySectionTitle: "センター状況サマリー",
+    summarySectionGuardianTitle: "状況サマリー",
+    summarySectionDesc: "実行リストと分けて整理したセンター指標・月末サマリーです。",
+    weeklyReportToggle: "週間改善レポートを見る",
+    viewAllMissing: "未作成をすべて見る",
   },
 
   workflow: {
@@ -164,21 +170,38 @@ export const ja: Messages = {
     signed: "署名済み",
     unsigned: "要署名",
     auditLink: "監査",
+    shortcut: "開く",
     owner: {
       schedule: "今日の予定・出欠",
       notes: "記録の確認・承認",
       payments: "収納・バウチャー",
       reportsAudit: "レポート・監査",
     },
+    ownerDesc: {
+      schedule: "今日のセッション出欠・進行を確認",
+      notes: "未作成・下書き記録を確認",
+      payments: "未収金・残高不足バウチャーを確認",
+      reportsAudit: "月間レポート・監査書類を確認",
+    },
     therapist: {
       schedule: "今日の担当セッション",
       notes: "記録を作成",
       missions: "あそびミッション",
     },
+    therapistDesc: {
+      schedule: "今日担当するセッションを確認",
+      notes: "完了したセッションの記録を作成",
+      missions: "家庭連携あそびミッションを確認",
+    },
     guardian: {
       reports: "今月のレポート",
       missions: "あそびミッション",
       signature: "電子署名",
+    },
+    guardianDesc: {
+      reports: "今月の発達レポートを読む",
+      missions: "家庭あそびミッションに取り組む",
+      signature: "同意書・レポートに電子署名",
     },
   },
 
@@ -241,6 +264,7 @@ export const ja: Messages = {
     today: "今日",
     clients: "お子さま",
     schedule: "予定",
+    notes: "記録",
     payments: "会計",
     services: "事業",
     payroll: "給与",
@@ -249,8 +273,10 @@ export const ja: Messages = {
     onboarding: "オンボーディング",
     reports: "レポート",
     groups: {
-      care: "利用児・予定",
-      manage: "管理",
+      daily: "日々の業務",
+      communicate: "レポート・連携",
+      operations: "月末・運営管理",
+      settings: "センター設定",
     },
     more: "もっと見る",
     close: "閉じる",

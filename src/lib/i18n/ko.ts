@@ -125,6 +125,12 @@ export type Messages = {
     missingDesc: string;
     noMissing: string;
     missingBadge: string;
+    actionSectionTitle: string;
+    summarySectionTitle: string;
+    summarySectionGuardianTitle: string;
+    summarySectionDesc: string;
+    weeklyReportToggle: string;
+    viewAllMissing: string;
   };
 
   workflow: {
@@ -136,7 +142,14 @@ export type Messages = {
     signed: string;
     unsigned: string;
     auditLink: string;
+    shortcut: string;
     owner: {
+      schedule: string;
+      notes: string;
+      payments: string;
+      reportsAudit: string;
+    };
+    ownerDesc: {
       schedule: string;
       notes: string;
       payments: string;
@@ -147,7 +160,17 @@ export type Messages = {
       notes: string;
       missions: string;
     };
+    therapistDesc: {
+      schedule: string;
+      notes: string;
+      missions: string;
+    };
     guardian: {
+      reports: string;
+      missions: string;
+      signature: string;
+    };
+    guardianDesc: {
       reports: string;
       missions: string;
       signature: string;
@@ -213,6 +236,7 @@ export type Messages = {
     today: string;
     clients: string;
     schedule: string;
+    notes: string;
     payments: string;
     services: string;
     payroll: string;
@@ -222,8 +246,10 @@ export type Messages = {
     reports: string;
     guardian: string;
     groups: {
-      care: string;
-      manage: string;
+      daily: string;
+      communicate: string;
+      operations: string;
+      settings: string;
     };
     more: string;
     close: string;
@@ -1168,6 +1194,12 @@ export const ko: Messages = {
     missingDesc: "최근 2주 안에 아직 저장하지 않은 일지입니다.",
     noMissing: "밀린 일지가 없습니다.",
     missingBadge: "미작성",
+    actionSectionTitle: "지금 해야 할 일",
+    summarySectionTitle: "센터 현황 요약",
+    summarySectionGuardianTitle: "내 현황 요약",
+    summarySectionDesc: "오늘 실행 목록과 분리된 센터 지표·월말 요약입니다.",
+    weeklyReportToggle: "주간 개선 리포트 보기",
+    viewAllMissing: "미작성 전체 보기",
   },
 
   workflow: {
@@ -1179,21 +1211,38 @@ export const ko: Messages = {
     signed: "서명 완료",
     unsigned: "서명 필요",
     auditLink: "감사",
+    shortcut: "바로가기",
     owner: {
       schedule: "오늘 일정·출결",
       notes: "일지 확인·승인",
       payments: "수납·바우처",
       reportsAudit: "리포트·감사",
     },
+    ownerDesc: {
+      schedule: "오늘 회기 출결 및 진행 확인",
+      notes: "미작성·임시 일지 확인",
+      payments: "미수금·잔여 부족 바우처 확인",
+      reportsAudit: "월간 리포트·점검 서류 확인",
+    },
     therapist: {
       schedule: "오늘 내 회기",
       notes: "일지 작성",
       missions: "놀이 미션",
     },
+    therapistDesc: {
+      schedule: "오늘 진행할 내 회기 확인",
+      notes: "완료된 회기 일지 바로 작성",
+      missions: "가정 연계 놀이 미션 확인",
+    },
     guardian: {
       reports: "이번 달 리포트",
       missions: "놀이 미션",
       signature: "전자서명",
+    },
+    guardianDesc: {
+      reports: "이번 달 발달 리포트 읽기",
+      missions: "가정 놀이 미션 수행하기",
+      signature: "동의서·리포트 전자서명",
     },
   },
 
@@ -1254,6 +1303,7 @@ export const ko: Messages = {
     today: "오늘",
     clients: "아동",
     schedule: "일정",
+    notes: "일지",
     payments: "수납",
     services: "사업",
     payroll: "급여",
@@ -1262,8 +1312,10 @@ export const ko: Messages = {
     onboarding: "온보딩",
     reports: "리포트",
     groups: {
-      care: "아동·일정",
-      manage: "관리",
+      daily: "매일 쓰는 업무",
+      communicate: "리포트·소통",
+      operations: "월말·운영 관리",
+      settings: "센터 설정",
     },
     more: "더보기",
     close: "닫기",

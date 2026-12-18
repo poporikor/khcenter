@@ -8,6 +8,7 @@ export type WorkflowStep = {
   key: string;
   href: string;
   label: string;
+  description: string;
   badgeText: string;
   badgeVariant: "success" | "warning" | "info" | "neutral";
   completed: boolean;
@@ -45,6 +46,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
         key: "schedule",
         href: "/schedule",
         label: wf.owner.schedule,
+        description: wf.ownerDesc.schedule,
         badgeText: scheduleDone ? wf.done : cases(stats.todayTotal),
         badgeVariant: scheduleDone ? "success" : stats.todayScheduled > 0 ? "info" : "neutral",
         completed: scheduleDone,
@@ -53,6 +55,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
         key: "notes",
         href: stats.missingNotesCount > 0 ? "/notes?missing=1" : "/notes",
         label: wf.owner.notes,
+        description: wf.ownerDesc.notes,
         badgeText: notesDone ? wf.done : cases(stats.missingNotesCount),
         badgeVariant: notesDone ? "success" : "warning",
         completed: notesDone,
@@ -61,6 +64,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
         key: "payments",
         href: "/payments",
         label: wf.owner.payments,
+        description: wf.ownerDesc.payments,
         badgeText: paymentsDone ? wf.done : cases(paymentPending),
         badgeVariant: paymentsDone ? "success" : "warning",
         completed: paymentsDone,
@@ -69,6 +73,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
         key: "reports-audit",
         href: "/reports",
         label: wf.owner.reportsAudit,
+        description: wf.ownerDesc.reportsAudit,
         badgeText: auditDone ? wf.done : stats.auditIncompleteCount !== null ? cases(auditPending) : wf.pending,
         badgeVariant: auditDone ? "success" : auditPending > 0 ? "warning" : "neutral",
         completed: auditDone,
@@ -87,6 +92,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
         key: "schedule",
         href: "/schedule",
         label: wf.therapist.schedule,
+        description: wf.therapistDesc.schedule,
         badgeText: scheduleDone ? wf.done : cases(stats.todayTotal),
         badgeVariant: scheduleDone ? "success" : stats.todayScheduled > 0 ? "info" : "neutral",
         completed: scheduleDone,
@@ -95,6 +101,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
         key: "notes",
         href: stats.missingNotesCount > 0 ? "/notes?missing=1" : "/notes",
         label: wf.therapist.notes,
+        description: wf.therapistDesc.notes,
         badgeText: notesDone ? wf.done : cases(stats.missingNotesCount),
         badgeVariant: notesDone ? "success" : "warning",
         completed: notesDone,
@@ -103,6 +110,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
         key: "missions",
         href: "/reports",
         label: wf.therapist.missions,
+        description: wf.therapistDesc.missions,
         badgeText: missionsDone ? wf.done : wf.pending,
         badgeVariant: missionsDone ? "success" : "neutral",
         completed: missionsDone,
@@ -118,6 +126,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
       key: "reports",
       href: "/reports",
       label: wf.guardian.reports,
+      description: wf.guardianDesc.reports,
       badgeText: reportsDone ? cases(stats.guardianReportsCount) : cases(0),
       badgeVariant: reportsDone ? "success" : "neutral",
       completed: reportsDone,
@@ -126,6 +135,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
       key: "missions",
       href: "/guardian",
       label: wf.guardian.missions,
+      description: wf.guardianDesc.missions,
       badgeText: missionsDone ? wf.done : cases(stats.guardianPendingMissions),
       badgeVariant: missionsDone ? "success" : stats.guardianPendingMissions > 0 ? "info" : "neutral",
       completed: missionsDone,
@@ -134,6 +144,7 @@ function buildSteps(role: Role, stats: WorkflowStats, m: Messages): WorkflowStep
       key: "signature",
       href: "/guardian",
       label: wf.guardian.signature,
+      description: wf.guardianDesc.signature,
       badgeText: stats.guardianSigned ? wf.signed : wf.unsigned,
       badgeVariant: stats.guardianSigned ? "success" : "warning",
       completed: stats.guardianSigned,
@@ -196,44 +207,57 @@ export function WorkflowGuide({
           <li key={step.key} className="min-w-0">
             <div
               className={cn(
-                "group relative flex min-h-12 items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-all duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99]",
+                "flex h-full flex-col justify-between gap-2.5 rounded-xl border p-3 transition-colors duration-150",
                 step.completed
-                  ? "border-sage-200 bg-sage-50/80 hover:border-sage-300"
-                  : "border-ivory-300 bg-ivory/70 hover:border-sage-300 hover:bg-sage-50/50",
+                  ? "border-sage-200 bg-sage-50/80"
+                  : "border-ivory-300 bg-ivory/70 hover:border-sage-300",
               )}
             >
-              <Link
-                href={step.href}
-                className="flex min-w-0 flex-1 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:rounded-lg"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors duration-150",
-                    step.completed
-                      ? "bg-sage-600 text-white"
-                      : "bg-sage-100 text-sage-700 group-hover:bg-sage-200",
-                  )}
-                >
-                  {step.completed ? <CheckIcon /> : index + 1}
-                </span>
-                <span className="text-sm font-medium leading-snug text-ink-900 group-hover:text-sage-800">
-                  {step.label}
-                </span>
-              </Link>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums",
+                        step.completed
+                          ? "bg-sage-600 text-white"
+                          : "bg-sage-100 text-sage-700",
+                      )}
+                    >
+                      {step.completed ? <CheckIcon /> : index + 1}
+                    </span>
+                    <span className="truncate text-sm font-semibold text-ink-900">
+                      {step.label}
+                    </span>
+                  </div>
+                  <Badge variant={step.badgeVariant} className="shrink-0 tabular-nums">
+                    {step.badgeText}
+                  </Badge>
+                </div>
+                <p className="truncate pl-8 text-xs text-ink-600">{step.description}</p>
+              </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex items-center justify-end gap-1.5 pl-8">
                 {step.secondaryLink ? (
                   <Link
                     href={step.secondaryLink.href}
-                    className="inline-flex min-h-6 items-center rounded-full border border-ivory-300 bg-white px-2 py-0.5 text-xs font-medium text-ink-700 transition-colors hover:border-sage-300 hover:bg-sage-50 hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
+                    className="inline-flex min-h-7 items-center rounded-full border border-ivory-300 bg-white px-2.5 text-xs font-medium text-ink-700 transition-colors hover:border-sage-300 hover:bg-sage-50 hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500"
                   >
                     {step.secondaryLink.label}
                   </Link>
                 ) : null}
-                <Badge variant={step.badgeVariant} className="tabular-nums">
-                  {step.badgeText}
-                </Badge>
+                <Link
+                  href={step.href}
+                  className={cn(
+                    "inline-flex min-h-7 items-center rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500",
+                    step.completed
+                      ? "bg-white text-sage-700 border border-sage-200 hover:bg-sage-50"
+                      : "bg-primary text-primary-foreground hover:bg-sage-700",
+                  )}
+                >
+                  {m.workflow.shortcut}
+                </Link>
               </div>
             </div>
           </li>

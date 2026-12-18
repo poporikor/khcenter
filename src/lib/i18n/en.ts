@@ -158,6 +158,12 @@ export const en: Messages = {
     missingDesc: "Notes not yet saved in the last two weeks.",
     noMissing: "No overdue notes.",
     missingBadge: "Missing",
+    actionSectionTitle: "To Do Now",
+    summarySectionTitle: "Center Summary",
+    summarySectionGuardianTitle: "My Summary",
+    summarySectionDesc: "Center metrics and monthly summaries, separated from daily actions.",
+    weeklyReportToggle: "View Weekly Improvement Report",
+    viewAllMissing: "View all missing",
   },
 
   workflow: {
@@ -169,21 +175,38 @@ export const en: Messages = {
     signed: "Signed",
     unsigned: "Needs signature",
     auditLink: "Audit",
+    shortcut: "Go",
     owner: {
       schedule: "Today's schedule & attendance",
       notes: "Review & approve notes",
       payments: "Payments & vouchers",
       reportsAudit: "Reports & audit",
     },
+    ownerDesc: {
+      schedule: "Check today's sessions & attendance",
+      notes: "Review missing & draft notes",
+      payments: "Check unpaid & low-balance vouchers",
+      reportsAudit: "Review monthly reports & audit docs",
+    },
     therapist: {
       schedule: "My sessions today",
       notes: "Write session notes",
       missions: "Play missions",
     },
+    therapistDesc: {
+      schedule: "Check your scheduled sessions today",
+      notes: "Write notes for completed sessions",
+      missions: "Check home play missions",
+    },
     guardian: {
       reports: "Monthly report",
       missions: "Play missions",
       signature: "E-signature",
+    },
+    guardianDesc: {
+      reports: "Read this month's progress report",
+      missions: "Complete home play missions",
+      signature: "Sign consent & reports",
     },
   },
 
@@ -246,6 +269,7 @@ export const en: Messages = {
     today: "Today",
     clients: "Children",
     schedule: "Schedule",
+    notes: "Notes",
     payments: "Payments",
     services: "Services",
     payroll: "Payroll",
@@ -254,8 +278,10 @@ export const en: Messages = {
     onboarding: "Onboarding",
     reports: "Reports",
     groups: {
-      care: "Children & Schedule",
-      manage: "Management",
+      daily: "Daily Work",
+      communicate: "Reports & Care",
+      operations: "Monthly & Ops",
+      settings: "Center Settings",
     },
     more: "More",
     close: "Close",
