@@ -147,3 +147,15 @@ test("buildGrowth6mReport counts sessions, trends goal scores, and stays mock", 
     assert.ok(!/진단|예후|완치/.test(sentence));
   }
 });
+
+test("normalizeGrowthPayload safely handles legacy/seed payloads without goalSeries or sentences", () => {
+  const normalized = growth.normalizeGrowthPayload(
+    { summary: "6개월 누적 언어표현 목표 달성률 82%(가짜 시드)", sessionsCount: 24, trend: "up" },
+    { clientName: "하늘", periodStart: "2026-06-01", periodEnd: "2026-11-30" },
+  );
+  assert.equal(normalized.clientName, "하늘");
+  assert.equal(normalized.sessionCount, 24);
+  assert.equal(normalized.scheduledCount, 24);
+  assert.deepEqual(normalized.goalSeries, []);
+  assert.deepEqual(normalized.sentences, ["6개월 누적 언어표현 목표 달성률 82%(가짜 시드)"]);
+});

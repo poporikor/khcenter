@@ -109,3 +109,63 @@ export function buildGrowth6mReport(input: {
     model: report.model,
   };
 }
+
+export function normalizeGrowthPayload(
+  raw: unknown,
+  fallback?: { clientName?: string | null; periodStart?: string; periodEnd?: string },
+): Growth6mPayload {
+  const p = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const rawSentences = Array.isArray(p.sentences)
+    ? p.sentences.map((item) => String(item ?? "")).filter(Boolean)
+    : [];
+  if (rawSentences.length === 0) {
+    if (typeof p.summary === "string" && p.summary.trim()) rawSentences.push(p.summary.trim());
+    if (Array.isArray(p.strengths)) {
+      for (const s of p.strengths) {
+        if (typeof s === "string" && s.trim()) rawSentences.push(s.trim());
+      }
+    }
+    if (typeof p.nextFocus === "string" && p.nextFocus.trim()) rawSentences.push(p.nextFocus.trim());
+    if (typeof p.homeTip === "string" && p.homeTip.trim()) rawSentences.push(p.homeTip.trim());
+  }
+
+  const sessionCount =
+    typeof p.sessionCount === "number"
+      ? p.sessionCount
+      : typeof p.sessionsCount === "number"
+        ? p.sessionsCount
+        : 0;
+  const scheduledCount = typeof p.scheduledCount === "number" ? p.scheduledCount : sessionCount;
+  const rawSeries = Array.isArray(p.goalSeries) ? p.goalSeries : [];
+  const goalSeries: Growth6mPayload["goalSeries"] = rawSeries.map((entry) => {
+    const item = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
+    const rawPoints = Array.isArray(item.points) ? item.points : [];
+    const points = rawPoints.map((pt) => {
+      const point = (pt && typeof pt === "object" ? pt : {}) as Record<string, unknown>;
+      return {
+        date: typeof point.date === "string" ? point.date : String(point.date ?? ""),
+        score: typeof point.score === "number" ? point.score : Number(point.score ?? 0),
+      };
+    });
+    const trend = item.trend === "up" || item.trend === "down" || item.trend === "flat" ? item.trend : "flat";
+    return {
+      goalId: typeof item.goalId === "string" ? item.goalId : String(item.goalId ?? ""),
+      points,
+      latest: typeof item.latest === "number" ? item.latest : (points[points.length - 1]?.score ?? 0),
+      trend,
+    };
+  });
+
+  return {
+    clientName: typeof p.clientName === "string" ? p.clientName : (fallback?.clientName ?? ""),
+    periodStart: typeof p.periodStart === "string" ? p.periodStart : (fallback?.periodStart ?? ""),
+    periodEnd: typeof p.periodEnd === "string" ? p.periodEnd : (fallback?.periodEnd ?? ""),
+    cycle: typeof p.cycle === "number" ? p.cycle : 1,
+    sessionCount,
+    scheduledCount,
+    goalSeries,
+    sentences: rawSentences,
+    sourceNoteIds: Array.isArray(p.sourceNoteIds) ? p.sourceNoteIds.map(String) : [],
+    model: "mock",
+  };
+}

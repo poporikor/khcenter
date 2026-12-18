@@ -3,10 +3,18 @@ import { lookupAuditShareLink } from "@/lib/audit-package";
 
 // AU-10: Read-only inspector link API. Expired or revoked tokens strictly return 403.
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   ctx: { params: Promise<{ token: string }> },
 ) {
   const { token } = await ctx.params;
+  const format = request.nextUrl.searchParams.get("format");
+  const accept = request.headers.get("accept") ?? "";
+  const wantsHtml = format !== "json" && accept.includes("text/html");
+
+  if (wantsHtml && token) {
+    return NextResponse.redirect(new URL(`/audit-share/${encodeURIComponent(token)}`, request.url));
+  }
+
   if (!token || token.length < 16 || token.length > 128) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }

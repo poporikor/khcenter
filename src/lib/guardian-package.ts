@@ -31,6 +31,7 @@ export type GuardianPackage = {
   missions: GuardianPackageMission[];
   signed: boolean;
   signedAt: string | null;
+  signerName?: string | null;
   sessionsThisMonth: number;
   sessionsPrevMonth: number;
   latestScore: number | null;
@@ -189,8 +190,8 @@ export async function getGuardianPackageForGuardian(
        LIMIT 1`,
       [clientId],
     );
-    const signature = await db.query<{ signed_at: string }>(
-      "SELECT signed_at::text FROM guardian_signatures WHERE client_id = $1 AND month_key = $2",
+    const signature = await db.query<{ signed_at: string; signer_name: string | null }>(
+      "SELECT signed_at::text, payload->>'signerName' AS signer_name FROM guardian_signatures WHERE client_id = $1 AND month_key = $2",
       [clientId, monthKey],
     );
     return {
@@ -209,6 +210,7 @@ export async function getGuardianPackageForGuardian(
         : null,
       signed: signature.rowCount! > 0,
       signedAt: signature.rows[0]?.signed_at ?? null,
+      signerName: signature.rows[0]?.signer_name ?? null,
     };
   });
 }
@@ -261,15 +263,20 @@ export async function signGuardianPackage(
   session: Session,
   clientId: string,
   monthKey: string,
+  meta?: { signerName?: string; hasSignature?: boolean },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (session.role !== "guardian") return { ok: false, error: "permission" };
   if (!/^\d{4}-\d{2}$/.test(monthKey)) return { ok: false, error: "invalid_month" };
+  const payload = {
+    signerName: meta?.signerName?.trim() || null,
+    hasSignature: Boolean(meta?.hasSignature),
+  };
   return withSession(session, async (db) => {
     try {
       await db.query(
-        `INSERT INTO guardian_signatures (tenant_id, client_id, month_key, doc_version)
-         VALUES ($1, $2, $3, '11ho-v1')`,
-        [session.tenantId, clientId, monthKey],
+        `INSERT INTO guardian_signatures (tenant_id, client_id, month_key, doc_version, payload)
+         VALUES ($1, $2, $3, '11ho-v1', $4::jsonb)`,
+        [session.tenantId, clientId, monthKey, JSON.stringify(payload)],
       );
       return { ok: true };
     } catch (error) {
