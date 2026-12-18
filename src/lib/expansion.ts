@@ -4,7 +4,6 @@
 
 import { withSession } from "./db";
 import type { Session } from "./auth";
-import { currentMonthKey } from "./billing-rules";
 import {
   aggregateEduClaim,
   maskAccountNumber,
@@ -293,7 +292,7 @@ export async function getGuardianSummary(session: Session): Promise<GuardianSumm
         ORDER BY pm.created_at DESC LIMIT 10`,
       [session.tenantId],
     );
-    const monthKey = currentMonthKey();
+    const monthKey = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 7);
     const clientRow = await db.query<{ id: string }>(
       `SELECT id FROM clients WHERE tenant_id = $1 AND status = 'active' ORDER BY name LIMIT 1`,
       [session.tenantId],
