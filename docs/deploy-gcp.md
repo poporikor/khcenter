@@ -24,13 +24,13 @@ npm run build
 
 ## 2. 패키징
 
-`.git`, `node_modules`, `docs/screenshots`, `.env*`, 로그, `.next/cache`, `.next/dev`, `android` 는 제외한다.
+`.git`, `node_modules`, `docs/screenshots`, `.env*`, 로그, `.next/cache`, `.next/dev`, `android`, `storage`(로컬 업로드 파일) 는 제외한다.
 
 ```sh
 tar -czf /tmp/voucherlog-deploy.tar.gz \
   --exclude=./.git --exclude=./node_modules --exclude=./docs/screenshots \
   --exclude=./.env --exclude=./.env.local --exclude='*.log' \
-  --exclude=./.next/cache --exclude=./.next/dev --exclude=./android .
+  --exclude=./.next/cache --exclude=./.next/dev --exclude=./android --exclude=./storage .
 ```
 
 ## 3. 업로드와 설치
@@ -86,6 +86,21 @@ sudo -u postgres psql -d voucherlog -c "GRANT khcenter_app TO voucherlog"
 sudo systemctl restart voucherlog
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3100/login   # 200
 ```
+
+## 업로드 파일 저장 위치
+
+배포가 `/opt/voucherlog` 를 통째로 교체하므로 업로드 파일은 앱 폴더 밖에 둔다. env 에 두 변수가 없으면 `/opt/voucherlog/storage` 에 저장되어 다음다음 배포에서 삭제된다.
+
+새 VM 에서는 처음 한 번 설정한다(운영 VM 은 설정 완료). env 는 수정 전에 백업하고, 기존 값은 바꾸지 않는다.
+
+```sh
+sudo install -d -o voucherlog -g voucherlog -m 700 /var/lib/voucherlog /var/lib/voucherlog/audio /var/lib/voucherlog/audit-exports
+sudo cp -p /etc/voucherlog/voucherlog.env /etc/voucherlog/voucherlog.env.bak-$(date +%Y%m%d%H%M%S)
+printf 'AUDIO_DIR=/var/lib/voucherlog/audio\nAUDIT_EXPORT_DIR=/var/lib/voucherlog/audit-exports\n' | sudo tee -a /etc/voucherlog/voucherlog.env >/dev/null
+sudo systemctl restart voucherlog
+```
+
+`npm run audio:purge` 를 서버에서 직접 실행할 때도 같은 `AUDIO_DIR` 를 넘겨야 한다. 이 폴더는 자동 백업되지 않는다.
 
 ## 롤백
 
