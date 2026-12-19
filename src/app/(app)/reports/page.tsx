@@ -108,12 +108,18 @@ export default async function ReportsPage({
             <CardTitle>{m.reports.growth.title}</CardTitle>
             <CardDescription>{m.reports.growth.desc}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-wrap items-center gap-4">
             <Link
               href="/reports/growth"
               className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
             >
               {m.reports.growth.open}
+            </Link>
+            <Link
+              href="/notes/print"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-700 underline underline-offset-4"
+            >
+              {m.notes.monthlyPrintButton}
             </Link>
           </CardContent>
         </Card>

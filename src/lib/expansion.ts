@@ -195,6 +195,107 @@ export async function getReconcileView(session: Session, month: string): Promise
   });
 }
 
+export type EduClaimExportDetail = {
+  id: string;
+  officeCode: string;
+  periodMonth: string;
+  itemCount: number;
+  totalSessions: number;
+  totalAmount: number;
+  createdAt: string;
+  rows: EduClaimRow[];
+  orgName: string;
+  representativeName: string;
+  providerRegNo: string;
+  businessRegNo: string;
+  address: string;
+};
+
+/** 교육청 청구 서식 단건 상세 조회 (전용 인쇄 뷰용). owner/manager 전용. */
+export async function getEduClaimExportDetail(
+  session: Session,
+  id: string,
+): Promise<EduClaimExportDetail | null> {
+  if (session.role !== "owner" && session.role !== "manager") return null;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+
+  return withSession(session, async (db) => {
+    const [expRes, orgRes, tenantRes] = await Promise.all([
+      db.query<{
+        id: string;
+        office_code: string;
+        period_month: string | Date;
+        item_count: number;
+        total_sessions: number;
+        total_amount: number;
+        payload: { rows?: unknown[] } | null;
+        created_at: string | Date;
+      }>(
+        `SELECT id, office_code, period_month, item_count, total_sessions, total_amount, payload, created_at
+         FROM edu_claim_exports
+         WHERE tenant_id = $1 AND id = $2
+         LIMIT 1`,
+        [session.tenantId, id],
+      ),
+      db.query<{
+        org_name: string | null;
+        representative_name: string | null;
+        provider_reg_no: string | null;
+        business_reg_no: string | null;
+        address: string | null;
+      }>(
+        `SELECT org_name, representative_name, provider_reg_no, business_reg_no, address
+         FROM org_profile
+         WHERE tenant_id = $1
+         LIMIT 1`,
+        [session.tenantId],
+      ),
+      db.query<{ name: string }>(
+        `SELECT name FROM tenants WHERE id = $1 LIMIT 1`,
+        [session.tenantId],
+      ),
+    ]);
+
+    const row = expRes.rows[0];
+    if (!row) return null;
+
+    const rawRows = Array.isArray(row.payload?.rows) ? row.payload.rows : [];
+    const periodMonth =
+      typeof row.period_month === "string"
+        ? row.period_month.slice(0, 7)
+        : new Date(row.period_month).toISOString().slice(0, 7);
+
+    const rows: EduClaimRow[] = rawRows
+      .filter((r): r is Record<string, unknown> => Boolean(r && typeof r === "object"))
+      .map((r) => ({
+        officeCode: typeof r.officeCode === "string" ? r.officeCode : row.office_code,
+        periodMonth: typeof r.periodMonth === "string" ? r.periodMonth : periodMonth,
+        clientName: typeof r.clientName === "string" ? r.clientName : "—",
+        sessions: Number(r.sessions ?? 0),
+        amount: Number(r.amount ?? 0),
+      }));
+
+    const org = orgRes.rows[0];
+    const tenantName = tenantRes.rows[0]?.name?.trim() || "제공기관";
+
+    return {
+      id: row.id,
+      officeCode: row.office_code,
+      periodMonth,
+      itemCount: row.item_count,
+      totalSessions: row.total_sessions,
+      totalAmount: row.total_amount,
+      createdAt: new Date(row.created_at).toISOString(),
+      rows,
+      orgName: org?.org_name?.trim() || tenantName,
+      representativeName: org?.representative_name?.trim() || "",
+      providerRegNo: org?.provider_reg_no?.trim() || "",
+      businessRegNo: org?.business_reg_no?.trim() || "",
+      address: org?.address?.trim() || "",
+    };
+  });
+}
+
 /** 교육청 청구 서식 생성(mock): 결제 원장을 교육청 바우처 사업 기준으로 집계해 제출 이력으로 저장. */
 export async function createEduExport(
   session: Session,

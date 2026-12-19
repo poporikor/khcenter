@@ -1,8 +1,27 @@
 import type { Session } from "./auth";
+import {
+  DEFAULT_AUDIT_TEMPLATE_CODE,
+  getAuditTemplate,
+  isAuditTemplateCode,
+  type AuditMunicipalityTemplate,
+  type AuditTemplateCode,
+} from "./audit-templates";
+import {
+  buildMonthlyRangeUtcBounds,
+  calcDurationMinutes,
+  summarizeMonthlySessions,
+  type MonthlyForm11Summary,
+} from "./form11";
 import type { GoalScoreEntry } from "./intelligence-rules";
 import { withSession } from "./db";
 import { normalizeNoteContent, type NoteContent } from "./notes";
 import type { AppointmentKind } from "./schedule";
+import type {
+  SessionSignatureMethod,
+  SessionSignaturePair,
+  SessionSignatureRow,
+  SessionSignerKind,
+} from "./session-signatures";
 
 export type AppointmentStatus = "scheduled" | "done" | "no_show" | "canceled";
 export type NoteStatus = "draft" | "review" | "approved";
@@ -25,7 +44,11 @@ export type RawAppointment = {
   makeup_for_id: string | null;
   client_id: string;
   client_name: string;
+  client_birth_date: string | null;
   therapist_name: string;
+  therapist_birth_date: string | null;
+  service_code: string | null;
+  service_name: string | null;
   note_id: string | null;
   note_status: NoteStatus | null;
 };
@@ -43,7 +66,11 @@ export type Appointment = {
   makeupForId: string | null;
   clientId: string;
   clientName: string;
+  clientBirthDate: string | null;
   therapistName: string;
+  therapistBirthDate: string | null;
+  serviceCode: string | null;
+  serviceName: string | null;
   noteId: string | null;
   noteStatus: NoteStatus | null;
 };
@@ -53,10 +80,18 @@ export const APPOINTMENT_SELECT = `
     a.id, a.start_at, a.end_at, a.status, a.room, a.kind, a.staff_id, a.series_id,
     a.recurrence_rule, a.makeup_for_id,
     c.id AS client_id, c.name AS client_name,
+    to_char(c.birth_date, 'YYYY-MM-DD') AS client_birth_date,
     app.therapist_name_for_appointment(a.id) AS therapist_name,
+    to_char(stf.birth_date, 'YYYY-MM-DD') AS therapist_birth_date,
+    st.code AS service_code,
+    st.name AS service_name,
     n.id AS note_id, n.status AS note_status
   FROM appointments a
   JOIN clients c ON c.id = a.client_id AND c.tenant_id = a.tenant_id
+  LEFT JOIN staff stf ON stf.id = a.staff_id AND stf.tenant_id = a.tenant_id
+  LEFT JOIN client_service_registrations csr
+    ON csr.id = a.service_registration_id AND csr.tenant_id = a.tenant_id
+  LEFT JOIN service_types st ON st.id = csr.service_type_id AND st.tenant_id = a.tenant_id
   LEFT JOIN session_notes n ON n.appointment_id = a.id AND n.tenant_id = a.tenant_id
 `;
 
@@ -73,7 +108,11 @@ export const mapAppointment = (row: RawAppointment): Appointment => ({
   makeupForId: row.makeup_for_id,
   clientId: row.client_id,
   clientName: row.client_name,
+  clientBirthDate: row.client_birth_date ?? null,
   therapistName: row.therapist_name,
+  therapistBirthDate: row.therapist_birth_date ?? null,
+  serviceCode: row.service_code ?? null,
+  serviceName: row.service_name ?? null,
   noteId: row.note_id,
   noteStatus: row.note_status,
 });
@@ -385,7 +424,50 @@ export type NoteDetail = {
     status: NoteStatus;
     createdAt: Date;
   }[];
+  signatures: SessionSignaturePair;
 };
+
+type RawSessionSigRow = {
+  id: string;
+  appointment_id: string;
+  session_note_id: string | null;
+  client_id: string;
+  signer_kind: SessionSignerKind;
+  signer_role: string;
+  signer_name: string;
+  method: SessionSignatureMethod;
+  signature_data_url: string;
+  signature_sha256: string;
+  content_sha256: string;
+  doc_version: string;
+  version: number;
+  signed_at: string | Date;
+  ip: string | null;
+  user_agent: string | null;
+  supersedes_id: string | null;
+};
+
+function mapSessionSigRow(row: RawSessionSigRow): SessionSignatureRow {
+  return {
+    id: row.id,
+    appointmentId: row.appointment_id,
+    sessionNoteId: row.session_note_id,
+    clientId: row.client_id,
+    signerKind: row.signer_kind,
+    signerRole: row.signer_role,
+    signerName: row.signer_name,
+    method: row.method,
+    signatureDataUrl: row.signature_data_url,
+    signatureSha256: row.signature_sha256,
+    contentSha256: row.content_sha256,
+    docVersion: row.doc_version,
+    version: row.version,
+    signedAt: new Date(row.signed_at).toISOString(),
+    ip: row.ip,
+    userAgent: row.user_agent,
+    supersedesId: row.supersedes_id,
+  };
+}
 
 export async function getNoteDetail(session: Session, appointmentId: string): Promise<NoteDetail | null> {
   return withSession(session, async (db) => {
@@ -410,23 +492,46 @@ export async function getNoteDetail(session: Session, appointmentId: string): Pr
     );
     const noteRow = note.rows[0];
 
-    const history = noteRow
-      ? await db.query<{
-          version: number;
-          content: unknown;
-          status: NoteStatus;
-          created_at: Date;
-        }>(
-          `SELECT version, content, status, created_at
-           FROM session_note_revisions
-           WHERE session_note_id = $1
-           ORDER BY version DESC`,
-          [noteRow.id],
-        )
-      : { rows: [] };
+    const [history, sigRes] = await Promise.all([
+      noteRow
+        ? db.query<{
+            version: number;
+            content: unknown;
+            status: NoteStatus;
+            created_at: Date;
+          }>(
+            `SELECT version, content, status, created_at
+             FROM session_note_revisions
+             WHERE session_note_id = $1
+             ORDER BY version DESC`,
+            [noteRow.id],
+          )
+        : Promise.resolve({ rows: [] }),
+      db.query<RawSessionSigRow>(
+        `SELECT DISTINCT ON (signer_kind)
+           id, appointment_id, session_note_id, client_id, signer_kind, signer_role,
+           signer_name, method, signature_data_url, signature_sha256, content_sha256,
+           doc_version, version, signed_at, host(ip) AS ip, user_agent, supersedes_id
+         FROM session_signatures
+         WHERE tenant_id = $1 AND appointment_id = $2
+         ORDER BY signer_kind, version DESC, signed_at DESC`,
+        [session.tenantId, appointmentId],
+      ),
+    ]);
+
+    const signatures: SessionSignaturePair = { guardian: null, provider: null };
+    for (const row of sigRes.rows) {
+      if (row.signer_kind === "guardian") signatures.guardian = mapSessionSigRow(row);
+      if (row.signer_kind === "provider") signatures.provider = mapSessionSigRow(row);
+    }
+
+    const mappedAppointment = mapAppointment(appointmentRow);
+    if (session.role === "guardian") {
+      mappedAppointment.therapistBirthDate = null;
+    }
 
     return {
-      appointment: mapAppointment(appointmentRow),
+      appointment: mappedAppointment,
       note: noteRow
         ? {
             id: noteRow.id,
@@ -443,6 +548,257 @@ export async function getNoteDetail(session: Session, appointmentId: string): Pr
         status: h.status,
         createdAt: h.created_at,
       })),
+      signatures,
+    };
+  });
+}
+
+export type OrgDisplayInfo = {
+  orgName: string;
+  representativeName: string;
+  providerRegNo: string;
+  address: string;
+  designatedMunicipality: string;
+  templateCode: AuditTemplateCode;
+  template: AuditMunicipalityTemplate;
+  requiresDualSignature: boolean;
+};
+
+export async function getOrgDisplayInfo(session: Session): Promise<OrgDisplayInfo> {
+  return withSession(session, async (db) => {
+    const tenantRes = await db.query<{ name: string }>(
+      `SELECT name FROM tenants WHERE id = $1 LIMIT 1`,
+      [session.tenantId],
+    );
+    const tenantName = tenantRes.rows[0]?.name?.trim() || "제공기관";
+
+    if (session.role === "guardian") {
+      const template = getAuditTemplate(DEFAULT_AUDIT_TEMPLATE_CODE);
+      return {
+        orgName: tenantName,
+        representativeName: "",
+        providerRegNo: "",
+        address: "",
+        designatedMunicipality: template.municipalityLabel,
+        templateCode: template.code,
+        template,
+        requiresDualSignature: template.requiresDualSignaturePerSession,
+      };
+    }
+
+    const orgRes = await db.query<{
+      org_name: string | null;
+      representative_name: string | null;
+      provider_reg_no: string | null;
+      address: string | null;
+      designated_municipality: string | null;
+      checklist_template_code: string | null;
+    }>(
+      `SELECT org_name, representative_name, provider_reg_no, address,
+              designated_municipality, checklist_template_code
+       FROM org_profile
+       WHERE tenant_id = $1
+       LIMIT 1`,
+      [session.tenantId],
+    );
+    const row = orgRes.rows[0];
+    const templateCode = isAuditTemplateCode(row?.checklist_template_code)
+      ? row.checklist_template_code
+      : DEFAULT_AUDIT_TEMPLATE_CODE;
+    const template = getAuditTemplate(templateCode);
+
+    return {
+      orgName: row?.org_name?.trim() || tenantName,
+      representativeName: row?.representative_name?.trim() || "",
+      providerRegNo: row?.provider_reg_no?.trim() || "",
+      address: row?.address?.trim() || "",
+      designatedMunicipality: row?.designated_municipality?.trim() || template.municipalityLabel,
+      templateCode,
+      template,
+      requiresDualSignature: template.requiresDualSignaturePerSession,
+    };
+  });
+}
+
+export type MonthlyForm11Session = {
+  appointmentId: string;
+  startAt: Date;
+  endAt: Date;
+  durationMinutes: number;
+  status: AppointmentStatus;
+  room: string | null;
+  therapistName: string;
+  therapistBirthDate: string | null;
+  serviceCode: string | null;
+  serviceName: string | null;
+  note: {
+    id: string;
+    content: NoteContent;
+    status: NoteStatus;
+    version: number;
+    approvedAt: Date | null;
+  } | null;
+  signatures: SessionSignaturePair;
+};
+
+export type MonthlyForm11Data = {
+  client: {
+    id: string;
+    name: string;
+    birthDate: string;
+    primaryTherapistName: string | null;
+    primaryTherapistBirthDate: string | null;
+  };
+  month: string;
+  org: OrgDisplayInfo;
+  sessions: MonthlyForm11Session[];
+  summary: MonthlyForm11Summary;
+  serviceNames: string[];
+  providers: { name: string; birthDate: string | null }[];
+};
+
+export async function getMonthlyForm11Data(
+  session: Session,
+  input: { clientId: string; month: string; includeScheduled?: boolean },
+): Promise<MonthlyForm11Data | null> {
+  const bounds = buildMonthlyRangeUtcBounds(input.month);
+  if (!bounds) return null;
+
+  const org = await getOrgDisplayInfo(session);
+
+  return withSession(session, async (db) => {
+    const clientRes = await db.query<{
+      id: string;
+      name: string;
+      birth_date: string;
+      primary_therapist_name: string | null;
+      primary_therapist_birth_date: string | null;
+    }>(
+      `SELECT c.id, c.name, to_char(c.birth_date, 'YYYY-MM-DD') AS birth_date,
+              app.therapist_name_for_client(c.id) AS primary_therapist_name,
+              to_char(stf.birth_date, 'YYYY-MM-DD') AS primary_therapist_birth_date
+       FROM clients c
+       LEFT JOIN staff stf ON stf.id = c.primary_staff_id AND stf.tenant_id = c.tenant_id
+       WHERE c.id = $1`,
+      [input.clientId],
+    );
+    const clientRow = clientRes.rows[0];
+    if (!clientRow) return null;
+
+    const statusFilter = input.includeScheduled
+      ? "a.status IN ('done', 'scheduled')"
+      : "a.status = 'done'";
+
+    const apptRes = await db.query<
+      RawAppointment & {
+        note_content: unknown;
+        note_version: number | null;
+        note_approved_at: Date | null;
+      }
+    >(
+      `SELECT
+         a.id, a.start_at, a.end_at, a.status, a.room, a.kind, a.staff_id, a.series_id,
+         a.recurrence_rule, a.makeup_for_id,
+         c.id AS client_id, c.name AS client_name,
+         to_char(c.birth_date, 'YYYY-MM-DD') AS client_birth_date,
+         app.therapist_name_for_appointment(a.id) AS therapist_name,
+         to_char(stf.birth_date, 'YYYY-MM-DD') AS therapist_birth_date,
+         st.code AS service_code,
+         st.name AS service_name,
+         n.id AS note_id, n.status AS note_status,
+         n.content AS note_content, n.version AS note_version, n.approved_at AS note_approved_at
+       FROM appointments a
+       JOIN clients c ON c.id = a.client_id AND c.tenant_id = a.tenant_id
+       LEFT JOIN staff stf ON stf.id = a.staff_id AND stf.tenant_id = a.tenant_id
+       LEFT JOIN client_service_registrations csr
+         ON csr.id = a.service_registration_id AND csr.tenant_id = a.tenant_id
+       LEFT JOIN service_types st ON st.id = csr.service_type_id AND st.tenant_id = a.tenant_id
+       LEFT JOIN session_notes n ON n.appointment_id = a.id AND n.tenant_id = a.tenant_id
+       WHERE a.client_id = $1
+         AND ${statusFilter}
+         AND a.start_at >= $2::timestamptz
+         AND a.start_at < $3::timestamptz
+       ORDER BY a.start_at ASC`,
+      [input.clientId, bounds.startIso, bounds.endIso],
+    );
+
+    const appointmentIds = apptRes.rows.map((r) => r.id);
+    const sigByAppointment = new Map<string, SessionSignaturePair>();
+
+    if (appointmentIds.length > 0) {
+      const sigRes = await db.query<RawSessionSigRow>(
+        `SELECT DISTINCT ON (appointment_id, signer_kind)
+           id, appointment_id, session_note_id, client_id, signer_kind, signer_role,
+           signer_name, method, signature_data_url, signature_sha256, content_sha256,
+           doc_version, version, signed_at, host(ip) AS ip, user_agent, supersedes_id
+         FROM session_signatures
+         WHERE tenant_id = $1 AND appointment_id = ANY($2::uuid[])
+         ORDER BY appointment_id, signer_kind, version DESC, signed_at DESC`,
+        [session.tenantId, appointmentIds],
+      );
+      for (const row of sigRes.rows) {
+        const pair = sigByAppointment.get(row.appointment_id) ?? { guardian: null, provider: null };
+        if (row.signer_kind === "guardian") pair.guardian = mapSessionSigRow(row);
+        if (row.signer_kind === "provider") pair.provider = mapSessionSigRow(row);
+        sigByAppointment.set(row.appointment_id, pair);
+      }
+    }
+
+    const hideStaffBirthDate = session.role === "guardian";
+    const sessions: MonthlyForm11Session[] = apptRes.rows.map((row) => ({
+      appointmentId: row.id,
+      startAt: row.start_at,
+      endAt: row.end_at,
+      durationMinutes: calcDurationMinutes(row.start_at, row.end_at),
+      status: row.status,
+      room: row.room,
+      therapistName: row.therapist_name,
+      therapistBirthDate: hideStaffBirthDate ? null : (row.therapist_birth_date ?? null),
+      serviceCode: row.service_code ?? null,
+      serviceName: row.service_name ?? null,
+      note: row.note_id
+        ? {
+            id: row.note_id,
+            content: normalizeNoteContent(row.note_content),
+            status: row.note_status as NoteStatus,
+            version: row.note_version ?? 1,
+            approvedAt: row.note_approved_at ?? null,
+          }
+        : null,
+      signatures: sigByAppointment.get(row.id) ?? { guardian: null, provider: null },
+    }));
+
+    const summary = summarizeMonthlySessions(sessions);
+    const serviceNames = Array.from(
+      new Set(sessions.map((s) => s.serviceName).filter((n): n is string => Boolean(n))),
+    );
+    const providerMap = new Map<string, string | null>();
+    for (const s of sessions) {
+      if (!providerMap.has(s.therapistName)) {
+        providerMap.set(s.therapistName, s.therapistBirthDate);
+      }
+    }
+    const providers = Array.from(providerMap.entries()).map(([name, birthDate]) => ({
+      name,
+      birthDate,
+    }));
+
+    return {
+      client: {
+        id: clientRow.id,
+        name: clientRow.name,
+        birthDate: clientRow.birth_date,
+        primaryTherapistName: clientRow.primary_therapist_name,
+        primaryTherapistBirthDate: hideStaffBirthDate
+          ? null
+          : (clientRow.primary_therapist_birth_date ?? null),
+      },
+      month: input.month,
+      org,
+      sessions,
+      summary,
+      serviceNames,
+      providers,
     };
   });
 }

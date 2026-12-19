@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/app/(app)/notes/[appointmentId]/print/print-button";
 import { requireSession } from "@/lib/auth";
+import { getOrgDisplayInfo } from "@/lib/data";
 import { getGrowthReport } from "@/lib/growth";
 import { getRequestMessages } from "@/lib/i18n/server";
 
@@ -17,7 +18,10 @@ export default async function GrowthReportPrintPage({ params }: { params: Promis
   const { id } = await params;
   const { messages: m } = await getRequestMessages();
   const t = m.reports.growth;
-  const detail = await getGrowthReport(session, id);
+  const [detail, org] = await Promise.all([
+    getGrowthReport(session, id),
+    getOrgDisplayInfo(session),
+  ]);
   if (!detail) notFound();
   const { row, payload } = detail;
 
@@ -37,7 +41,7 @@ export default async function GrowthReportPrintPage({ params }: { params: Promis
         aria-labelledby="growth-sheet-title"
         className="mx-auto max-w-3xl rounded-2xl border border-ivory-300 bg-white p-6 sm:p-10 print:max-w-none print:rounded-none print:border-0 print:p-0"
       >
-        <p className="text-sm font-semibold text-sage-600">경희언어심리지원센터</p>
+        <p className="text-sm font-semibold text-sage-600">{org.orgName}</p>
         <h1 id="growth-sheet-title" className="mt-1 font-display text-2xl font-bold text-ink-900">
           {t.printTitle}
         </h1>

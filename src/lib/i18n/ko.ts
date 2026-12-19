@@ -286,6 +286,7 @@ export type Messages = {
     exportsTitle: string;
     noExports: string;
     print: string;
+    printClaim: string;
     backToPayments: string;
     savedDone: string;
     savedError: string;
@@ -703,6 +704,78 @@ export type Messages = {
     signatureOwner: string;
     signSuffix: string;
     printButton: string;
+    serviceName: string;
+    clientBirthDate: string;
+    providerBirthDate: string;
+    location: string;
+    durationMinutes: string;
+    guardianSignature: string;
+    providerSignature: string;
+    blankSignature: string;
+    signedAtLabel: string;
+    hashLabel: string;
+    dualSignatureWarning: string;
+    monthlyPrintLink: string;
+    singlePrintBadge: string;
+  };
+  monthlyNotePrint: {
+    metaTitle: string;
+    title: string;
+    subtitle: string;
+    backToNotes: string;
+    backToGuardian: string;
+    selectClient: string;
+    selectMonth: string;
+    applyFilter: string;
+    noClient: string;
+    noSessions: string;
+    orgName: string;
+    targetMonth: string;
+    clientName: string;
+    clientBirthDate: string;
+    providerName: string;
+    providerBirthDate: string;
+    serviceName: string;
+    totalSessions: string;
+    minutesUnit: string;
+    dualSigWarningTitle: string;
+    dualSigWarningBody: string;
+    colDate: string;
+    colTime: string;
+    colLocation: string;
+    colContent: string;
+    colGuardianSign: string;
+    colProviderSign: string;
+    missingNote: string;
+    blankHandwritten: string;
+    unsignedShort: string;
+    hashShort: string;
+    sessionOptionPrint: string;
+    totalRowLabel: string;
+    signedBothSummary: string;
+    ownerConfirmTitle: string;
+    ownerConfirmStamp: string;
+  };
+  eduClaimPrint: {
+    metaTitle: string;
+    title: string;
+    subtitle: string;
+    back: string;
+    orgName: string;
+    regNo: string;
+    officeCode: string;
+    periodMonth: string;
+    createdAt: string;
+    summaryLabel: string;
+    colNo: string;
+    colClient: string;
+    colSessions: string;
+    colAmount: string;
+    noRows: string;
+    totalRow: string;
+    authorConfirm: string;
+    ownerConfirm: string;
+    stampSuffix: string;
   };
   errors: {
     problem: string;
@@ -883,6 +956,8 @@ export type Messages = {
     recentTitle: string;
     noMissing: string;
     noRecent: string;
+    monthlyPrintButton: string;
+    singlePrintOption: string;
   };
   ownerHome: {
     title: string;
@@ -1463,6 +1538,7 @@ export const ko: Messages = {
     exportsTitle: "제출 이력",
     noExports: "제출 이력이 없습니다.",
     print: "인쇄",
+    printClaim: "청구서 인쇄",
     backToPayments: "수납으로 돌아가기",
     savedDone: "저장했습니다.",
     savedError: "저장하지 못했습니다. 입력을 확인하세요.",
@@ -1905,6 +1981,80 @@ export const ko: Messages = {
     signatureOwner: "원장",
     signSuffix: "(서명)",
     printButton: "인쇄 · PDF로 저장",
+    serviceName: "사업명",
+    clientBirthDate: "이용자 생년월일",
+    providerBirthDate: "제공인력 생년월일",
+    location: "제공장소",
+    durationMinutes: "{minutes}분",
+    guardianSignature: "이용자(보호자) 서명",
+    providerSignature: "제공인력 서명",
+    blankSignature: "자필 서명란 (미서명)",
+    signedAtLabel: "서명시각",
+    hashLabel: "검증해시",
+    dualSignatureWarning:
+      "제주지역사회서비스지원단 기준: 매 회기 이용자(보호자)·제공인력 양측 서명이 필요합니다. 미서명 항목을 확인하세요.",
+    monthlyPrintLink: "[서식 제11호] 월 합본 인쇄",
+    singlePrintBadge: "단건 인쇄 옵션",
+  },
+  monthlyNotePrint: {
+    metaTitle: "[서식 제11호] 발달재활서비스 제공 기록지(월)",
+    title: "[서식 제11호] 발달재활서비스 제공 기록지(월)",
+    subtitle: "월별 제공 회기 합본 인쇄 양식 (양측 전자서명 및 SHA-256 검증 요약 포함)",
+    backToNotes: "← 일지 목록으로 돌아가기",
+    backToGuardian: "← 보호자 포털로 돌아가기",
+    selectClient: "이용자(아동)",
+    selectMonth: "대상 월",
+    applyFilter: "조회",
+    noClient: "선택할 수 있는 이용자(아동)가 없습니다.",
+    noSessions: "해당 월에 완료된 제공 회기가 없습니다.",
+    orgName: "제공기관명",
+    targetMonth: "대상 월",
+    clientName: "이용자 성명",
+    clientBirthDate: "이용자 생년월일",
+    providerName: "제공인력 성명",
+    providerBirthDate: "제공인력 생년월일",
+    serviceName: "사업명",
+    totalSessions: "월 합계",
+    minutesUnit: "분",
+    dualSigWarningTitle: "양측 서명 누락 주의",
+    dualSigWarningBody:
+      "제주지역사회서비스지원단 매 회기 양측 서명 필수 기준에 따라 미서명 회기 {count}건이 감지되었습니다.",
+    colDate: "제공일",
+    colTime: "시간·분",
+    colLocation: "장소·인력",
+    colContent: "서비스 영역·내용·특이사항",
+    colGuardianSign: "이용자(보호자) 서명",
+    colProviderSign: "제공인력 서명",
+    missingNote: "일지 미작성",
+    blankHandwritten: "자필 서명란",
+    unsignedShort: "미서명",
+    hashShort: "해시",
+    sessionOptionPrint: "단건 인쇄",
+    totalRowLabel: "월 총계",
+    signedBothSummary: "양측 서명 완료: {signed} / {total}회기",
+    ownerConfirmTitle: "위와 같이 서비스를 제공하였음을 확인합니다.",
+    ownerConfirmStamp: "제공기관장 확인 (서명/직인)",
+  },
+  eduClaimPrint: {
+    metaTitle: "교육청 청구 확인서 · 출석부 인쇄",
+    title: "교육청 청구 확인서 · 출석부",
+    subtitle: "교육청 바우처 청구 집계 명세 전용 A4 인쇄 서식",
+    back: "← 입금 대사 · 교육청 청구로 돌아가기",
+    orgName: "제공기관명",
+    regNo: "지정/사업자번호",
+    officeCode: "교육청 사업코드",
+    periodMonth: "대상 월",
+    createdAt: "집계 시각",
+    summaryLabel: "합계",
+    colNo: "번호",
+    colClient: "이용자(마스킹)",
+    colSessions: "회기 수",
+    colAmount: "청구 금액",
+    noRows: "집계된 청구 명세가 없습니다.",
+    totalRow: "합계",
+    authorConfirm: "작성자 확인",
+    ownerConfirm: "제공기관장 확인",
+    stampSuffix: "(서명/직인)",
   },
   errors: {
     problem: "문제가 발생했습니다",
@@ -2109,6 +2259,8 @@ export const ko: Messages = {
     recentTitle: "최근 회기 일지",
     noMissing: "밀린 일지가 없습니다.",
     noRecent: "끝난 회기가 없습니다.",
+    monthlyPrintButton: "[서식 제11호] 월 합본 인쇄",
+    singlePrintOption: "단건 인쇄",
   },
   ownerHome: {
     title: "원장 홈",

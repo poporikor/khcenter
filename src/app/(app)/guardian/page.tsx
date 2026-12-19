@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signGuardianPackageAction } from "@/app/(app)/reports/actions";
 import { GuardianSignatureForm } from "@/components/guardian-signature-form";
 import { SignatureEvidence } from "@/components/signature-evidence";
@@ -114,7 +115,7 @@ export default async function GuardianPage({
             <CardTitle>{m.guardianApp.signatureTitle}</CardTitle>
             <CardDescription>{data.signature.monthKey}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             {data.signature.signedAt ? (
               <div className="space-y-2">
                 <SignatureEvidence
@@ -156,6 +157,18 @@ export default async function GuardianPage({
                 ) : null}
               </div>
             )}
+            <div className="border-t border-ivory-200 pt-3">
+              <Link
+                href={
+                  data.signature.clientId
+                    ? `/notes/print?clientId=${data.signature.clientId}&month=${data.signature.monthKey}`
+                    : "/notes/print"
+                }
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-600 underline underline-offset-4"
+              >
+                {m.notes.monthlyPrintButton}
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>

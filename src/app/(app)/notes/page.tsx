@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppointmentList } from "@/components/appointment-list";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getMissingNotes, getRecentSessions } from "@/lib/data";
@@ -26,9 +27,14 @@ export default async function NotesPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-ink-900">{m.notes.title}</h1>
-        <p className="mt-1 text-base text-ink-700">{m.notes.intro}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-bold text-ink-900">{m.notes.title}</h1>
+          <p className="mt-1 text-base text-ink-700">{m.notes.intro}</p>
+        </div>
+        <Button asChild>
+          <Link href="/notes/print">{m.notes.monthlyPrintButton}</Link>
+        </Button>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -61,6 +67,7 @@ export default async function NotesPage({
             items={items}
             canWriteNotes
             showDate
+            showPrintOption
             emptyMessage={missingOnly ? m.notes.noMissing : m.notes.noRecent}
           />
         </CardContent>

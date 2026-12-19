@@ -41,6 +41,7 @@ import {
   type AuditTemplateCode,
 } from "./audit-templates";
 import { listServiceTypes, type ServiceType } from "./services";
+import { AUDIT_SESSION_CSV_HEADERS, buildAuditSessionCsvRow } from "./form11";
 import { createZipBuffer, type ZipEntryInput } from "./zip";
 
 export const AUDIT_EXPORT_DIR =
@@ -2046,20 +2047,38 @@ export async function generateAuditExportPackage(
         service_code: string;
         service_name: string;
         client_name: string;
+        client_birth_date: string | null;
         therapist_name: string;
         session_date: string;
+        start_time: string;
+        end_time: string;
+        duration_minutes: number;
+        room: string | null;
         status: string;
         note_status: string | null;
         note_version: number | null;
+        guardian_signed_at: string | null;
+        guardian_content_sha256: string | null;
+        provider_signed_at: string | null;
+        provider_content_sha256: string | null;
       }>(
         `SELECT coalesce(st.code, 'unassigned') AS service_code,
                 coalesce(st.name, '미배정') AS service_name,
                 c.name AS client_name,
+                to_char(c.birth_date, 'YYYY-MM-DD') AS client_birth_date,
                 u.name AS therapist_name,
                 to_char((a.start_at AT TIME ZONE 'Asia/Seoul')::date, 'YYYY-MM-DD') AS session_date,
+                to_char(a.start_at AT TIME ZONE 'Asia/Seoul', 'HH24:MI') AS start_time,
+                to_char(a.end_at AT TIME ZONE 'Asia/Seoul', 'HH24:MI') AS end_time,
+                greatest(0, round(extract(epoch FROM (a.end_at - a.start_at)) / 60.0))::int AS duration_minutes,
+                a.room,
                 a.status::text AS status,
                 n.status::text AS note_status,
-                n.version AS note_version
+                n.version AS note_version,
+                to_char(gsig.signed_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS') AS guardian_signed_at,
+                gsig.content_sha256 AS guardian_content_sha256,
+                to_char(psig.signed_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI:SS') AS provider_signed_at,
+                psig.content_sha256 AS provider_content_sha256
          FROM appointments a
          JOIN clients c ON c.id = a.client_id AND c.tenant_id = a.tenant_id
          JOIN staff s ON s.id = a.staff_id AND s.tenant_id = a.tenant_id
@@ -2068,6 +2087,24 @@ export async function generateAuditExportPackage(
            ON r.id = a.service_registration_id AND r.tenant_id = a.tenant_id
          LEFT JOIN service_types st ON st.id = r.service_type_id AND st.tenant_id = r.tenant_id
          LEFT JOIN session_notes n ON n.appointment_id = a.id AND n.tenant_id = a.tenant_id
+         LEFT JOIN LATERAL (
+           SELECT ss.signed_at, ss.content_sha256
+           FROM session_signatures ss
+           WHERE ss.tenant_id = a.tenant_id
+             AND ss.appointment_id = a.id
+             AND ss.signer_kind = 'guardian'
+           ORDER BY ss.version DESC, ss.signed_at DESC
+           LIMIT 1
+         ) gsig ON true
+         LEFT JOIN LATERAL (
+           SELECT ss.signed_at, ss.content_sha256
+           FROM session_signatures ss
+           WHERE ss.tenant_id = a.tenant_id
+             AND ss.appointment_id = a.id
+             AND ss.signer_kind = 'provider'
+           ORDER BY ss.version DESC, ss.signed_at DESC
+           LIMIT 1
+         ) psig ON true
          WHERE a.tenant_id = $1
            AND (a.start_at AT TIME ZONE 'Asia/Seoul')::date BETWEEN $2::date AND $3::date
            AND (NOT $4::boolean OR st.id = ANY($5::uuid[]))
@@ -2208,6 +2245,34 @@ export async function generateAuditExportPackage(
   });
 
   // 04. 라. 제공 관련 서류 (사업별 폴더 분리)
+  const orgAddress = workspace.orgProfile?.address ?? "";
+  let guardianSignedSessions = 0;
+  let providerSignedSessions = 0;
+  let bothSignedSessions = 0;
+  for (const s of extraData.sessions) {
+    const hasG = Boolean(s.guardian_signed_at);
+    const hasP = Boolean(s.provider_signed_at);
+    if (hasG) guardianSignedSessions += 1;
+    if (hasP) providerSignedSessions += 1;
+    if (hasG && hasP) bothSignedSessions += 1;
+  }
+  const signatureIntegrity = {
+    totalSessions: extraData.sessions.length,
+    guardianSignedSessions,
+    providerSignedSessions,
+    bothSignedSessions,
+    missingAnySignatureSessions: extraData.sessions.length - bothSignedSessions,
+    hashAlgorithm: "SHA-256",
+    note: "매 회기 보호자·제공인력 최신 전자서명(PNG) 및 본문 스냅샷 SHA-256 해시 검증 요약",
+  };
+  const form11PrintGuide = {
+    monthlyRoute: "/notes/print",
+    singleSessionRoute: "/notes/{appointmentId}/print",
+    defaultMode: "monthly",
+    description:
+      "기본 인쇄 양식은 아동·월별 [서식 제11호] 발달재활서비스 제공 기록지(월) 합본이며, 회기별 단건 인쇄(/notes/{appointmentId}/print)는 보조 옵션으로 제공됩니다.",
+  };
+
   const sessionsByService = new Map<string, typeof extraData.sessions>();
   for (const s of extraData.sessions) {
     const arr = sessionsByService.get(s.service_code) ?? [];
@@ -2217,23 +2282,38 @@ export async function generateAuditExportPackage(
   if (sessionsByService.size === 0) {
     entries.push({
       name: "04_라_제공관련서류/제공기록지_목록.csv",
-      content: buildCsvUtf8Bom(["사업", "아동", "치료사", "제공일", "출결", "일지상태", "버전"], []),
+      content: buildCsvUtf8Bom([...AUDIT_SESSION_CSV_HEADERS], []),
     });
   } else {
     for (const [svcCode, rows] of sessionsByService) {
       entries.push({
         name: `04_라_제공관련서류/${svcCode}/제공기록지_및_일정목록.csv`,
         content: buildCsvUtf8Bom(
-          ["사업", "아동", "치료사", "제공일", "출결", "일지상태", "버전"],
-          rows.map((r) => [
-            r.service_name,
-            maskPersonName(r.client_name, mask),
-            r.therapist_name,
-            r.session_date,
-            r.status,
-            r.note_status ?? "미작성",
-            r.note_version ?? "",
-          ]),
+          [...AUDIT_SESSION_CSV_HEADERS],
+          rows.map((r) =>
+            buildAuditSessionCsvRow(
+              {
+                serviceName: r.service_name,
+                clientName: r.client_name,
+                clientBirthDate: r.client_birth_date,
+                therapistName: r.therapist_name,
+                sessionDate: r.session_date,
+                startTime: r.start_time,
+                endTime: r.end_time,
+                durationMinutes: r.duration_minutes,
+                room: r.room,
+                orgAddress,
+                status: r.status,
+                noteStatus: r.note_status,
+                noteVersion: r.note_version,
+                guardianSignedAt: r.guardian_signed_at,
+                guardianContentSha256: r.guardian_content_sha256,
+                providerSignedAt: r.provider_signed_at,
+                providerContentSha256: r.provider_content_sha256,
+              },
+              { maskPii: mask, maskName: maskPersonName },
+            ),
+          ),
         ),
       });
     }
@@ -2408,6 +2488,26 @@ export async function generateAuditExportPackage(
     ),
   });
 
+  entries.push({
+    name: "00_목차_및_누락체크리스트/제공기록지_및_전자서명_안내.txt",
+    content: [
+      "[서식 제11호] 제공기록지 인쇄 및 전자서명 무결성(SHA-256) 안내",
+      "------------------------------------------------------------",
+      `- 월 합본 인쇄(기본): ${form11PrintGuide.monthlyRoute}`,
+      `- 회기별 단건 인쇄(옵션): ${form11PrintGuide.singleSessionRoute}`,
+      `- 안내: ${form11PrintGuide.description}`,
+      "",
+      "[전자서명 무결성 요약]",
+      `- 해시 알고리즘: ${signatureIntegrity.hashAlgorithm}`,
+      `- 대상 회기 수: ${signatureIntegrity.totalSessions}건`,
+      `- 양측 서명 완료: ${signatureIntegrity.bothSignedSessions}건`,
+      `- 보호자 서명 완료: ${signatureIntegrity.guardianSignedSessions}건`,
+      `- 제공인력 서명 완료: ${signatureIntegrity.providerSignedSessions}건`,
+      `- 미서명/일부 누락: ${signatureIntegrity.missingAnySignatureSessions}건`,
+      `- 설명: ${signatureIntegrity.note}`,
+    ].join("\n"),
+  });
+
   const manifest = entries.map((e) => ({
     path: e.name,
     bytes: Buffer.isBuffer(e.content) ? e.content.length : Buffer.byteLength(e.content, "utf8"),
@@ -2426,6 +2526,8 @@ export async function generateAuditExportPackage(
     reconciledZeroDiff: workspace.accountingSummary.reconciledZeroDiff,
     grandTotalIn: workspace.accountingSummary.grandTotalIn,
     grandTotalOut: workspace.accountingSummary.grandTotalOut,
+    form11PrintGuide,
+    signatureIntegrity,
     generatedAt: generatedAt.toISOString(),
   };
 
@@ -2444,6 +2546,8 @@ export async function generateAuditExportPackage(
         law_source: packageMeta.law_source,
         dual_signature_required: packageMeta.dual_signature_required,
         annex: `${packageMeta.law_source} [별표 2] 가~자`,
+        form11PrintGuide,
+        signatureIntegrity,
         generatedAt: generatedAt.toISOString(),
         summary: summarySnapshot,
         files: manifest,

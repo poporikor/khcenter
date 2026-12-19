@@ -209,8 +209,13 @@
   will-change: transform;
 }
 
-/* Printable sheets (/notes/:id/print): drop app chrome and the on-screen toolbar. */
+/* Printable sheets (/notes/print, /notes/:id/print, edu-claims): drop app chrome and configure A4. */
 @media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
   header,
   [data-bottom-nav],
   .no-print {
