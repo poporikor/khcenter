@@ -106,8 +106,22 @@ try {
   );
   await admin.query(
     `INSERT INTO session_notes (id, tenant_id, appointment_id, content, status, created_by, updated_by)
-     VALUES ($1,$2,$3,'{"goal":"호응"}'::jsonb,'draft',$4,$4)`,
-    [ids.noteA1, ids.tenantA, ids.apptA1, ids.therapistA1],
+     VALUES ($1,$2,$3,$4::jsonb,'draft',$5,$5)`,
+    [
+      ids.noteA1,
+      ids.tenantA,
+      ids.apptA1,
+      JSON.stringify({
+        domain: "",
+        domain_memo: "",
+        goal: "호응",
+        activity: "",
+        child_response: "",
+        evaluation: "",
+        next_plan: "",
+      }),
+      ids.therapistA1,
+    ],
   );
   await admin.query("COMMIT");
 
@@ -327,6 +341,7 @@ try {
 
   console.log("signature-db integrity/RLS/append-only/audit tests passed");
 } finally {
+  await admin.query("ROLLBACK").catch(() => {});
   await admin.query("BEGIN");
   for (const [table, trigger] of [
     ["session_signatures", "session_signatures_append_only"],
