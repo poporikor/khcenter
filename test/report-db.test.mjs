@@ -316,6 +316,7 @@ try {
   await admin.query("BEGIN");
   for (const [table, trigger] of [
     ["report_documents", "report_documents_guard"],
+    ["guardian_signatures", "guardian_signatures_append_only"],
   ]) {
     await admin.query(`ALTER TABLE ${table} DISABLE TRIGGER ${trigger}`);
     await admin.query(`DELETE FROM ${table} WHERE tenant_id = ANY($1)`, [[ids.tenantA, ids.tenantB]]);

@@ -616,6 +616,20 @@ export type Messages = {
     nextStepDesc: string;
     nextStepMission: string;
     nextStepReport: string;
+    signaturesTitle: string;
+    signaturesDesc: string;
+    signaturesBothDone: string;
+    signaturesIncomplete: string;
+    signaturesSaved: string;
+    providerSigTitle: string;
+    guardianSigTitle: string;
+    methodGuardianLogin: string;
+    methodInPerson: string;
+    methodProviderLogin: string;
+    notSignedYet: string;
+    providerSignerPlaceholder: string;
+    guardianSignerPlaceholder: string;
+    reSignToggle: string;
   };
   noteForm: {
     domain: string;
@@ -1029,7 +1043,33 @@ export type Messages = {
       sessions: string;
       score: string;
     };
-    sign: { title: string; signed: string; button: string };
+    sign: {
+      title: string;
+      signed: string;
+      button: string;
+      signerLabel: string;
+      signerPlaceholder: string;
+      padLabel: string;
+      padHint: string;
+      clear: string;
+      requiredError: string;
+      previewAlt: string;
+      imageHash: string;
+      contentHash: string;
+      version: string;
+      errors: {
+        permission: string;
+        invalid_request: string;
+        invalid_month: string;
+        invalid_name: string;
+        empty: string;
+        invalid_format: string;
+        too_large: string;
+        invalid_png: string;
+        already_signed: string;
+        saveFailed: string;
+      };
+    };
     matching: { title: string; desc: string; noCandidate: string; useSlot: string; mockNotice: string };
     growth: {
       title: string;
@@ -1772,6 +1812,20 @@ export const ko: Messages = {
     nextStepDesc: "승인된 회기 일지입니다. 놀이 미션을 제안하거나 보호자 리포트를 생성할 수 있습니다.",
     nextStepMission: "놀이 미션 제안",
     nextStepReport: "부모 리포트 생성하기",
+    signaturesTitle: "회기 전자서명 (양측 확인)",
+    signaturesDesc: "제주지역사회서비스지원단 기준에 따라 매 회기 제공인력과 보호자(이용자) 양측의 서명을 불변 원장으로 보관합니다.",
+    signaturesBothDone: "양측 서명 완료",
+    signaturesIncomplete: "서명 대기",
+    signaturesSaved: "전자서명이 불변 원장에 기록되었습니다.",
+    providerSigTitle: "제공인력 서명",
+    guardianSigTitle: "보호자 현장 서명",
+    methodGuardianLogin: "보호자 로그인",
+    methodInPerson: "현장 서명",
+    methodProviderLogin: "제공인력 로그인",
+    notSignedYet: "미서명",
+    providerSignerPlaceholder: "제공인력 성명",
+    guardianSignerPlaceholder: "보호자(이용자) 성명",
+    reSignToggle: "정정 재서명",
   },
   noteForm: {
     domain: "영역",
@@ -2322,6 +2376,28 @@ export const ko: Messages = {
       title: "③ [서식 11호] 부모 확인 전자서명",
       signed: "서명이 기록되었습니다.",
       button: "서명하기",
+      signerLabel: "서명자 성명",
+      signerPlaceholder: "보호자 성명을 입력하세요",
+      padLabel: "전자서명 패드",
+      padHint: "위 영역에 마우스 또는 손가락으로 서명해 주세요.",
+      clear: "다시 쓰기",
+      requiredError: "서명자 성명과 전자서명을 모두 입력해 주세요.",
+      previewAlt: "전자서명 이미지",
+      imageHash: "이미지 해시",
+      contentHash: "문서 해시",
+      version: "v{version}",
+      errors: {
+        permission: "서명 권한이 없습니다.",
+        invalid_request: "잘못된 서명 요청입니다.",
+        invalid_month: "대상 월 형식이 올바르지 않습니다.",
+        invalid_name: "서명자 성명을 1~80자로 입력해 주세요.",
+        empty: "전자서명 이미지가 비어 있습니다. 서명 패드에 다시 서명해 주세요.",
+        invalid_format: "지원하지 않는 서명 형식입니다(PNG만 허용).",
+        too_large: "서명 이미지 용량이 허용 한도(200KB)를 초과했습니다.",
+        invalid_png: "유효한 PNG 서명 이미지가 아닙니다.",
+        already_signed: "이미 서명이 완료되어 중복 등록할 수 없습니다.",
+        saveFailed: "서명을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      },
     },
     matching: {
       title: "노쇼 회기 보강 추천",

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { saveNote } from "./actions";
+import { saveNote, signSessionAction } from "./actions";
 import { NoteForm } from "./note-form";
 import { VoiceMemo } from "./voice-memo";
+import { GuardianSignatureForm } from "@/components/guardian-signature-form";
+import { SignatureEvidence } from "@/components/signature-evidence";
 import { AppointmentStatusBadge, NoteStatusBadge } from "@/components/status-badge";
 import { StatusMessage } from "@/components/status-message";
 import { NextStepBanner } from "@/components/step-process-banner";
@@ -18,6 +20,7 @@ import { suggestMissions } from "@/lib/mission-rules";
 import { listMissionsForAppointment } from "@/lib/missions";
 import { EMPTY_NOTE_CONTENT, NOTE_TEXT_FIELDS } from "@/lib/notes";
 import { listServiceAreas } from "@/lib/services";
+import { getSessionSignatures } from "@/lib/session-signatures";
 import { MissionPanel } from "./mission-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,22 +33,37 @@ export default async function NotePage({
   searchParams,
 }: {
   params: Promise<{ appointmentId: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; signSaved?: string; signError?: string }>;
 }) {
   const session = await requireSession();
   if (session.role === "guardian") redirect("/guardian");
 
   const { locale, messages: m } = await getRequestMessages();
   const { appointmentId } = await params;
-  const { saved } = await searchParams;
-  const [detail, areas, drafts, audios, missions] = await Promise.all([
+  const { saved, signSaved, signError } = await searchParams;
+  const [detail, areas, drafts, audios, missions, signatures] = await Promise.all([
     getNoteDetail(session, appointmentId),
     listServiceAreas(session),
     listVoiceDrafts(session, appointmentId),
     listAudioAssets(session, appointmentId),
     listMissionsForAppointment(session, appointmentId),
+    getSessionSignatures(session, appointmentId),
   ]);
   if (!detail) notFound();
+
+  const sigLabels = m.reports.sign;
+  const signErrorText = signError
+    ? sigLabels.errors[
+        (signError === "save_failed" ? "saveFailed" : signError) as keyof typeof sigLabels.errors
+      ] ?? sigLabels.errors.saveFailed
+    : null;
+  const bothSigned = Boolean(signatures.provider && signatures.guardian);
+  const boundSignAction = signSessionAction.bind(null, detail.appointment.id);
+  const methodLabel = (method: string) => {
+    if (method === "guardian_login") return m.noteDetail.methodGuardianLogin;
+    if (method === "in_person") return m.noteDetail.methodInPerson;
+    return m.noteDetail.methodProviderLogin;
+  };
 
   const content = detail.note?.content ?? EMPTY_NOTE_CONTENT;
   const areaLabel = (code: string) =>
@@ -233,6 +251,162 @@ export default async function NotePage({
           ]}
         />
       ) : null}
+
+      <section id="signatures">
+        <Card>
+          <CardHeader>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle>{m.noteDetail.signaturesTitle}</CardTitle>
+              <Badge variant={bothSigned ? "success" : "warning"}>
+                {bothSigned ? m.noteDetail.signaturesBothDone : m.noteDetail.signaturesIncomplete}
+              </Badge>
+            </div>
+            <CardDescription>{m.noteDetail.signaturesDesc}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {signSaved ? <StatusMessage tone="success">{m.noteDetail.signaturesSaved}</StatusMessage> : null}
+            {signErrorText ? <StatusMessage tone="error">{signErrorText}</StatusMessage> : null}
+
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="rounded-xl border border-ivory-300 bg-ivory-100/60 p-4">
+                <h3 className="font-display text-base font-bold text-ink-900">
+                  {m.noteDetail.providerSigTitle}
+                </h3>
+                {signatures.provider ? (
+                  <div className="mt-3 space-y-3">
+                    <SignatureEvidence
+                      locale={locale}
+                      signedLabel={m.guardianApp.signed}
+                      signedAt={signatures.provider.signedAt}
+                      signerName={signatures.provider.signerName}
+                      methodLabel={methodLabel(signatures.provider.method)}
+                      version={signatures.provider.version}
+                      signatureDataUrl={signatures.provider.signatureDataUrl}
+                      signatureSha256={signatures.provider.signatureSha256}
+                      contentSha256={signatures.provider.contentSha256}
+                      labels={{
+                        previewAlt: sigLabels.previewAlt,
+                        imageHash: sigLabels.imageHash,
+                        contentHash: sigLabels.contentHash,
+                        version: sigLabels.version,
+                      }}
+                    />
+                    <details className="pt-1">
+                      <summary className="cursor-pointer text-xs font-medium text-ink-600 underline underline-offset-2">
+                        {m.noteDetail.reSignToggle}
+                      </summary>
+                      <GuardianSignatureForm
+                        idPrefix={`session-provider-re-${detail.appointment.id}`}
+                        defaultSignerName={session.name}
+                        extraFields={{
+                          signer_kind: "provider",
+                          supersedes_id: signatures.provider.id,
+                        }}
+                        action={boundSignAction}
+                        labels={{
+                          signerLabel: sigLabels.signerLabel,
+                          signerPlaceholder: m.noteDetail.providerSignerPlaceholder,
+                          padLabel: sigLabels.padLabel,
+                          padHint: sigLabels.padHint,
+                          clear: sigLabels.clear,
+                          submit: sigLabels.button,
+                          requiredError: sigLabels.requiredError,
+                        }}
+                      />
+                    </details>
+                  </div>
+                ) : (
+                  <div className="mt-2">
+                    <Badge variant="warning">{m.noteDetail.notSignedYet}</Badge>
+                    <GuardianSignatureForm
+                      idPrefix={`session-provider-${detail.appointment.id}`}
+                      defaultSignerName={session.name}
+                      extraFields={{ signer_kind: "provider" }}
+                      action={boundSignAction}
+                      labels={{
+                        signerLabel: sigLabels.signerLabel,
+                        signerPlaceholder: m.noteDetail.providerSignerPlaceholder,
+                        padLabel: sigLabels.padLabel,
+                        padHint: sigLabels.padHint,
+                        clear: sigLabels.clear,
+                        submit: sigLabels.button,
+                        requiredError: sigLabels.requiredError,
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-ivory-300 bg-ivory-100/60 p-4">
+                <h3 className="font-display text-base font-bold text-ink-900">
+                  {m.noteDetail.guardianSigTitle}
+                </h3>
+                {signatures.guardian ? (
+                  <div className="mt-3 space-y-3">
+                    <SignatureEvidence
+                      locale={locale}
+                      signedLabel={m.guardianApp.signed}
+                      signedAt={signatures.guardian.signedAt}
+                      signerName={signatures.guardian.signerName}
+                      methodLabel={methodLabel(signatures.guardian.method)}
+                      version={signatures.guardian.version}
+                      signatureDataUrl={signatures.guardian.signatureDataUrl}
+                      signatureSha256={signatures.guardian.signatureSha256}
+                      contentSha256={signatures.guardian.contentSha256}
+                      labels={{
+                        previewAlt: sigLabels.previewAlt,
+                        imageHash: sigLabels.imageHash,
+                        contentHash: sigLabels.contentHash,
+                        version: sigLabels.version,
+                      }}
+                    />
+                    <details className="pt-1">
+                      <summary className="cursor-pointer text-xs font-medium text-ink-600 underline underline-offset-2">
+                        {m.noteDetail.reSignToggle}
+                      </summary>
+                      <GuardianSignatureForm
+                        idPrefix={`session-guardian-re-${detail.appointment.id}`}
+                        extraFields={{
+                          signer_kind: "guardian",
+                          supersedes_id: signatures.guardian.id,
+                        }}
+                        action={boundSignAction}
+                        labels={{
+                          signerLabel: sigLabels.signerLabel,
+                          signerPlaceholder: m.noteDetail.guardianSignerPlaceholder,
+                          padLabel: sigLabels.padLabel,
+                          padHint: sigLabels.padHint,
+                          clear: sigLabels.clear,
+                          submit: sigLabels.button,
+                          requiredError: sigLabels.requiredError,
+                        }}
+                      />
+                    </details>
+                  </div>
+                ) : (
+                  <div className="mt-2">
+                    <Badge variant="warning">{m.noteDetail.notSignedYet}</Badge>
+                    <GuardianSignatureForm
+                      idPrefix={`session-guardian-${detail.appointment.id}`}
+                      extraFields={{ signer_kind: "guardian" }}
+                      action={boundSignAction}
+                      labels={{
+                        signerLabel: sigLabels.signerLabel,
+                        signerPlaceholder: m.noteDetail.guardianSignerPlaceholder,
+                        padLabel: sigLabels.padLabel,
+                        padHint: sigLabels.padHint,
+                        clear: sigLabels.clear,
+                        submit: sigLabels.button,
+                        requiredError: sigLabels.requiredError,
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
     </div>
   );
 }

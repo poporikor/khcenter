@@ -4,6 +4,11 @@
 // reminder is a notification_outbox stub — no paid SMS/LLM calls.
 import type { Session } from "@/lib/auth";
 import { withSession } from "@/lib/db";
+import {
+  buildGuardianPackageContentHash,
+  normalizeSignerName,
+  validateSignaturePngDataUrl,
+} from "@/lib/signature";
 import { voucherExpiryState, type VoucherExpiryState } from "@/lib/voucher-rules";
 
 export type GuardianPackageVoucher = {
@@ -32,6 +37,9 @@ export type GuardianPackage = {
   signed: boolean;
   signedAt: string | null;
   signerName?: string | null;
+  signatureDataUrl?: string | null;
+  signatureSha256?: string | null;
+  contentSha256?: string | null;
   sessionsThisMonth: number;
   sessionsPrevMonth: number;
   latestScore: number | null;
@@ -154,8 +162,20 @@ export async function buildGuardianPackage(
         }
       : null;
 
-    const signature = await db.query<{ signed_at: string }>(
-      "SELECT signed_at::text FROM guardian_signatures WHERE client_id = $1 AND month_key = $2",
+    const signature = await db.query<{
+      signed_at: string;
+      signer_name: string | null;
+      signature_data_url: string | null;
+      signature_sha256: string | null;
+      content_sha256: string | null;
+    }>(
+      `SELECT signed_at::text,
+              payload->>'signerName' AS signer_name,
+              signature_data_url,
+              signature_sha256,
+              content_sha256
+       FROM guardian_signatures
+       WHERE client_id = $1 AND month_key = $2`,
       [clientId, monthKey],
     );
 
@@ -164,6 +184,10 @@ export async function buildGuardianPackage(
       voucher,
       signed: signature.rowCount! > 0,
       signedAt: signature.rows[0]?.signed_at ?? null,
+      signerName: signature.rows[0]?.signer_name ?? null,
+      signatureDataUrl: signature.rows[0]?.signature_data_url ?? null,
+      signatureSha256: signature.rows[0]?.signature_sha256 ?? null,
+      contentSha256: signature.rows[0]?.content_sha256 ?? null,
     };
   });
 }
@@ -190,8 +214,20 @@ export async function getGuardianPackageForGuardian(
        LIMIT 1`,
       [clientId],
     );
-    const signature = await db.query<{ signed_at: string; signer_name: string | null }>(
-      "SELECT signed_at::text, payload->>'signerName' AS signer_name FROM guardian_signatures WHERE client_id = $1 AND month_key = $2",
+    const signature = await db.query<{
+      signed_at: string;
+      signer_name: string | null;
+      signature_data_url: string | null;
+      signature_sha256: string | null;
+      content_sha256: string | null;
+    }>(
+      `SELECT signed_at::text,
+              payload->>'signerName' AS signer_name,
+              signature_data_url,
+              signature_sha256,
+              content_sha256
+       FROM guardian_signatures
+       WHERE client_id = $1 AND month_key = $2`,
       [clientId, monthKey],
     );
     return {
@@ -211,6 +247,9 @@ export async function getGuardianPackageForGuardian(
       signed: signature.rowCount! > 0,
       signedAt: signature.rows[0]?.signed_at ?? null,
       signerName: signature.rows[0]?.signer_name ?? null,
+      signatureDataUrl: signature.rows[0]?.signature_data_url ?? null,
+      signatureSha256: signature.rows[0]?.signature_sha256 ?? null,
+      contentSha256: signature.rows[0]?.content_sha256 ?? null,
     };
   });
 }
@@ -263,24 +302,61 @@ export async function signGuardianPackage(
   session: Session,
   clientId: string,
   monthKey: string,
-  meta?: { signerName?: string; hasSignature?: boolean },
+  meta: {
+    signerName?: string;
+    signatureDataUrl?: string;
+    ip?: string | null;
+    userAgent?: string | null;
+  },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (session.role !== "guardian") return { ok: false, error: "permission" };
   if (!/^\d{4}-\d{2}$/.test(monthKey)) return { ok: false, error: "invalid_month" };
+  const signerName = normalizeSignerName(meta.signerName);
+  if (!signerName) return { ok: false, error: "invalid_name" };
+  const validated = validateSignaturePngDataUrl(meta.signatureDataUrl);
+  if (!validated.ok) return { ok: false, error: validated.error };
+
+  const docVersion = "11ho-v1";
+  const contentSha256 = buildGuardianPackageContentHash({
+    clientId,
+    monthKey,
+    docVersion,
+    signerName,
+  });
   const payload = {
-    signerName: meta?.signerName?.trim() || null,
-    hasSignature: Boolean(meta?.hasSignature),
+    signerName,
+    hasSignature: true,
+    signatureBytes: validated.byteLength,
   };
   return withSession(session, async (db) => {
     try {
       await db.query(
-        `INSERT INTO guardian_signatures (tenant_id, client_id, month_key, doc_version, payload)
-         VALUES ($1, $2, $3, '11ho-v1', $4::jsonb)`,
-        [session.tenantId, clientId, monthKey, JSON.stringify(payload)],
+        `INSERT INTO guardian_signatures (
+           tenant_id, client_id, month_key, doc_version, payload,
+           signature_data_url, signature_sha256, content_sha256,
+           signer_user_id, signer_role, ip, user_agent
+         )
+         VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11::inet, $12)`,
+        [
+          session.tenantId,
+          clientId,
+          monthKey,
+          docVersion,
+          JSON.stringify(payload),
+          validated.dataUrl,
+          validated.sha256,
+          contentSha256,
+          session.userId,
+          session.role,
+          meta.ip ?? null,
+          meta.userAgent ?? null,
+        ],
       );
       return { ok: true };
     } catch (error) {
-      if ((error as { code?: string }).code === "23505") return { ok: false, error: "already_signed" };
+      const code = (error as { code?: string }).code;
+      if (code === "23505") return { ok: false, error: "already_signed" };
+      if (code === "42501") return { ok: false, error: "permission" };
       return { ok: false, error: "saveFailed" };
     }
   });

@@ -38,6 +38,8 @@ try {
     ["cashbook_entries", "cashbook_entries_guard"],
     ["audit_export_packages", "audit_export_packages_guard"],
     ["report_documents", "report_documents_guard"],
+    ["session_signatures", "session_signatures_append_only"],
+    ["guardian_signatures", "guardian_signatures_append_only"],
   ];
   for (const [table, trigger] of appendOnlyTables) {
     const exists = await db.query("SELECT to_regclass($1) AS name", [`public.${table}`]);
@@ -47,7 +49,6 @@ try {
     await db.query(`ALTER TABLE ${table} ENABLE TRIGGER ${trigger}`);
   }
   await db.query("DELETE FROM play_missions WHERE tenant_id = ANY($1)", [[TENANT_A, TENANT_B]]);
-  await db.query("DELETE FROM guardian_signatures WHERE tenant_id = ANY($1)", [[TENANT_A, TENANT_B]]);
   await db.query("DELETE FROM tenants WHERE id = ANY($1)", [[TENANT_A, TENANT_B]]);
 
   await db.query(

@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { sendGuardianPackage, signGuardianPackage } from "@/lib/guardian-package";
 import { generateParentReportDraft, transitionReport, type ReportAction } from "@/lib/reports";
+import { parseClientIp, parseUserAgent } from "@/lib/signature";
 import { isUuid, type FormState } from "@/lib/validation";
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -71,16 +73,24 @@ export async function sendGuardianPackageAction(
 export async function signGuardianPackageAction(formData: FormData): Promise<void> {
   const session = await requireSession();
   const returnTo = text(formData, "return_to") === "/guardian" ? "/guardian" : "/reports";
-  if (session.role !== "guardian") redirect(returnTo);
+  if (session.role !== "guardian") redirect(`${returnTo}?signError=permission`);
   const clientId = text(formData, "client_id");
   const monthKey = text(formData, "month_key");
   const signerName = text(formData, "signer_name");
   const signatureData = text(formData, "signature_data");
-  if (!isUuid(clientId) || !/^\d{4}-\d{2}$/.test(monthKey)) redirect(returnTo);
-  await signGuardianPackage(session, clientId, monthKey, {
+  if (!isUuid(clientId) || !/^\d{4}-\d{2}$/.test(monthKey)) {
+    redirect(`${returnTo}?signError=invalid_request`);
+  }
+  const reqHeaders = await headers();
+  const result = await signGuardianPackage(session, clientId, monthKey, {
     signerName: signerName || undefined,
-    hasSignature: Boolean(signatureData),
+    signatureDataUrl: signatureData || undefined,
+    ip: parseClientIp(reqHeaders),
+    userAgent: parseUserAgent(reqHeaders),
   });
+  if (!result.ok) {
+    redirect(`${returnTo}?signError=${encodeURIComponent(result.error)}`);
+  }
   revalidatePath("/reports");
   revalidatePath("/guardian");
   redirect(`${returnTo}?signed=1`);
