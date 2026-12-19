@@ -58,8 +58,8 @@ try {
     ["therapist2User", "therapist"],
   ]) {
     await admin.query(
-      "INSERT INTO users (id, tenant_id, email, name, password_hash, role) VALUES ($1,$2,$3,$4,'x',$5)",
-      [ids[key], ids.tenantA, `f11-${key}-${ids[key].slice(0, 6)}@test.example`, `F11 ${key}`, role],
+      "INSERT INTO users (id, tenant_id, email, name, password_hash) VALUES ($1,$2,$3,$4,'x')",
+      [ids[key], ids.tenantA, `f11-${key}-${ids[key].slice(0, 6)}@test.example`, `F11 ${key}`],
     );
     await admin.query(
       "INSERT INTO tenant_members (tenant_id, user_id, role, status) VALUES ($1,$2,$3,'active')",
