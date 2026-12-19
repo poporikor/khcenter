@@ -1,7 +1,7 @@
 # GCP VM 배포 (운영)
 
 대상: project `voucherlog`, zone `us-west1-a`, instance `voucherlog-vm`.
-현재 상태: **운영 공개 중** — `https://app.khcenter.co.kr` (Let's Encrypt 인증서, Cloudflare 프록시 OFF, 인증서 자동 갱신), nginx가 `voucherlog` systemd 유닛(127.0.0.1:3100)으로 리버스 프록시한다.
+현재 상태: **운영 공개 중** — `https://app.voucherlog.work` (Let's Encrypt 인증서, Cloudflare 프록시 OFF, 인증서 자동 갱신), nginx가 `voucherlog` systemd 유닛(127.0.0.1:3100)으로 리버스 프록시한다.
 
 ## 스크립트 (권장)
 
