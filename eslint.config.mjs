@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // taste-skill 에서 복사한 랜딩 키트(벤더 코드)
+    "public/voucherlog/assets/**",
   ]),
 ]);
 
