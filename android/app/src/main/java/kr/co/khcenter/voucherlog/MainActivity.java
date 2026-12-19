@@ -18,7 +18,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String DEFAULT_URL = "https://app.khcenter.co.kr";
+    private static final String DEFAULT_URL = "https://app.voucherlog.work";
 
     private WebView webView;
 
