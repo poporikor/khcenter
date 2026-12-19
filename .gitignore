@@ -54,3 +54,6 @@ android/.gradle/
 android/local.properties
 android/**/build/
 *.apk
+
+# taste-skill local build state
+.taste-skill/
