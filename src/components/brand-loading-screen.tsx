@@ -1,4 +1,4 @@
-import { BrandLoader } from "@/components/brand-loader";
+import { BrandLoaderOverlay } from "@/components/brand-loader-overlay";
 import { cn } from "@/lib/utils";
 
 export interface BrandLoadingScreenProps {
@@ -106,14 +106,10 @@ export function BrandLoadingScreen({
             </div>
           </div>
         </div>
-
-        {/* Centered BrandLoader overlay (fixed to viewport so it stays centered regardless of page length/scroll) */}
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="rounded-2xl border border-ivory-300/90 bg-ivory/90 px-7 py-6 shadow-soft backdrop-blur-[2px]">
-            <BrandLoader size="lg" label={label} showLabel />
-          </div>
-        </div>
       </div>
+
+      {/* Viewport-centered BrandLoader overlay (portaled to body on client) */}
+      <BrandLoaderOverlay label={label} />
     </div>
   );
 }
