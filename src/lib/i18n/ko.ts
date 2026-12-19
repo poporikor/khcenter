@@ -649,7 +649,6 @@ export type Messages = {
   >;
   voice: {
     modelBrowser: string;
-    modelMock: string;
     modelManual: string;
     fallback: string;
     keepFailed: string;
@@ -1437,7 +1436,7 @@ export const ko: Messages = {
     trialEnds: "체험 만료",
     childrenUsage: "아동 수",
     staffUsage: "직원 수",
-    aiMinutes: "AI 사용 시간(분)",
+    aiMinutes: "AI 한도(분, 현재 AI 기능 없음)",
     limitReached: "요금제 한도에 도달했습니다. 플랜 업그레이드가 필요합니다.",
     limitOk: "요금제 한도 내입니다.",
     changePlan: "플랜 전환",
@@ -1923,7 +1922,6 @@ export const ko: Messages = {
   },
   voice: {
     modelBrowser: "브라우저 음성 인식",
-    modelMock: "예시(더미) 변환",
     modelManual: "직접 입력",
     fallback: "아래 칸에 직접 입력해 주세요.",
     keepFailed: "보관하지 못했습니다.",
@@ -2456,7 +2454,7 @@ export const ko: Messages = {
         usage: "미사용 회기가 있는 아동의 일정을 채우세요.",
         all_good: "이번 주는 놓친 항목이 없습니다.",
       },
-      mockNotice: "규칙 기반 계산 결과입니다. (AI 초안 · mock)",
+      mockNotice: "규칙 기반 계산 결과입니다. (AI 아님)",
     },
     status: {
       draft: "초안",
@@ -2469,7 +2467,7 @@ export const ko: Messages = {
       title: "부모 리포트",
       desc: "승인된 일지를 바탕으로 보호자용 월간 리포트를 만듭니다. 전문용어는 생활언어로 바꾸고 진단·예후 표현은 넣지 않습니다.",
       generateTitle: "리포트 초안 만들기",
-      generateDesc: "아동과 월을 고르면 승인된 일지로 AI 초안(규칙 기반 mock)을 만듭니다.",
+      generateDesc: "아동과 월을 고르면 승인된 일지로 자동 초안(정해진 규칙, AI 아님)을 만듭니다.",
       client: "아동",
       clientPlaceholder: "아동을 선택하세요",
       month: "월",
@@ -2480,7 +2478,7 @@ export const ko: Messages = {
       noClients: "먼저 아동을 등록해 주세요.",
       listTitle: "리포트 목록",
       empty: "리포트가 없습니다.",
-      aiDraftBadge: "AI 초안",
+      aiDraftBadge: "자동 초안",
       rejectedReason: "반려 사유",
       previewTitle: "보호자 화면 미리보기",
       previewDesc: "실제 보호자에게 보이는 문장입니다.",
@@ -2556,7 +2554,7 @@ export const ko: Messages = {
       desc: "결석한 회기마다 같은 치료사의 빈 시간에 보강 후보 3개를 제안합니다. 확정은 기존 보강 일정 등록으로 진행됩니다.",
       noCandidate: "2주 안에 비어 있는 후보 시간이 없습니다. 일정을 직접 등록해 주세요.",
       useSlot: "이 시간으로 보강",
-      mockNotice: "제약 기반 추천입니다. (AI 추천 · 규칙 · LLM 없음)",
+      mockNotice: "제약 기반 추천입니다. (자동 추천 · AI 아님)",
     },
     growth: {
       title: "6개월 성장 리포트",
@@ -2567,7 +2565,7 @@ export const ko: Messages = {
       noDue: "지금 작성이 필요한 6개월 도래 아동이 없습니다.",
       d30: "D-30 도래 ({date})",
       generate: "초안 생성",
-      mockNotice: "규칙 기반 계산 결과입니다. (AI 초안 · mock · 유료 LLM 호출 없음)",
+      mockNotice: "규칙 기반 계산 결과입니다. (자동 초안 · AI 아님)",
       sessionCount: "참여 회기",
       child: "아동",
       period: "기간",

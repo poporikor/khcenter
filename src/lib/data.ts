@@ -843,7 +843,7 @@ export async function getSeriesScopeCounts(session: Session, appointmentId: stri
 export type VoiceDraft = {
   id: string;
   transcript: string;
-  model: "browser" | "mock" | "manual";
+  model: "browser" | "manual";
   hasAudio: boolean;
   createdAt: string;
 };
@@ -858,7 +858,7 @@ export async function listVoiceDrafts(session: Session, appointmentId: string): 
       created_at: Date;
     }>(
       `SELECT id, transcript, model, audio_asset_id IS NOT NULL AS has_audio, created_at
-       FROM ai_drafts WHERE appointment_id = $1
+       FROM ai_drafts WHERE appointment_id = $1 AND model <> 'mock' -- old dummy sentences
        ORDER BY created_at DESC LIMIT 5`,
       [appointmentId],
     );

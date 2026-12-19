@@ -16,7 +16,7 @@ const load = async (name) => {
   return import(pathToFileURL(file).href);
 };
 const { validateAudio, sniffAudio, AUDIO_MAX_BYTES } = await load("audio");
-const { transcribe, MOCK_TEXT } = await load("transcribe");
+const { transcribe } = await load("transcribe");
 
 const head = (...bytes) => Uint8Array.from([...bytes, ...new Array(16 - bytes.length).fill(0)]);
 const WEBM = head(0x1a, 0x45, 0xdf, 0xa3);
@@ -35,17 +35,14 @@ test("audio validation: size and format", () => {
   assert.equal(sniffAudio(head(0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70)), "mp4");
 });
 
-test("mock conversion: whole flow returns labelled dummy text", async () => {
-  const result = await transcribe(new Blob([new Uint8Array(4000)], { type: "audio/webm" }));
-  assert.deepEqual(result, { text: MOCK_TEXT, model: "mock" });
-  assert.ok(MOCK_TEXT.includes("예시 변환"), "dummy text says it is a dummy");
+test("no recognised speech never produces made-up text", async () => {
+  // Uploaded files and failed browser recognition: any audio size must reject.
+  for (const size of [10, 4000]) {
+    await assert.rejects(transcribe(new Blob([new Uint8Array(size)], { type: "audio/webm" })), /옮기지 못했/);
+  }
 });
 
 test("browser speech text wins when the browser heard something", async () => {
   const result = await transcribe(new Blob([new Uint8Array(10)]), " 오늘 낱말 카드 했어요 ");
   assert.deepEqual(result, { text: "오늘 낱말 카드 했어요", model: "browser" });
-});
-
-test("conversion failure rejects so the screen can fall back to typing", async () => {
-  await assert.rejects(transcribe(new Blob([new Uint8Array(10)]), ""), /소리가 거의/);
 });

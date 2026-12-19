@@ -31,7 +31,7 @@ export function VoiceMemo({ appointmentId, drafts }: { appointmentId: string; dr
   const { locale } = useLanguage();
   const m = getMessages(locale);
   const v = m.voice;
-  const modelLabel = { browser: v.modelBrowser, mock: v.modelMock, manual: v.modelManual } as const;
+  const modelLabel = { browser: v.modelBrowser, manual: v.modelManual } as const;
   const [text, setText] = useState("");
   const [savedText, setSavedText] = useState("");
   const [message, setMessage] = useState<Msg>(null);
@@ -163,7 +163,7 @@ export function VoiceMemo({ appointmentId, drafts }: { appointmentId: string; dr
             if (event.results[i].isFinal) heard.current += `${event.results[i][0].transcript} `;
           }
         };
-        rec.onerror = () => undefined; // falls back to the mock conversion
+        rec.onerror = () => undefined; // convert() then asks the user to type
         rec.start();
         recognition.current = rec;
       } catch {

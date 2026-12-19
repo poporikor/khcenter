@@ -41,7 +41,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
           {normalized.clientName || report.client_name || "—"} · {isGrowth ? m.reports.growth.title : p.title}
         </h1>
         <p className="text-sm text-ink-700">
-          {String(report.period_start)} ~ {String(report.period_end)} · {p.aiDraftBadge} ({report.model ?? "mock"}) ·{" "}
+          {String(report.period_start)} ~ {String(report.period_end)} · {p.aiDraftBadge} ·{" "}
           {m.reports.status[report.status] ?? report.status}
         </p>
       </header>
