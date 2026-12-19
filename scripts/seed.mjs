@@ -512,6 +512,7 @@ try {
     await db.query(
       `SELECT
          date_trunc('month', (now() AT TIME ZONE 'Asia/Seoul')::date)::date AS curr_month,
+         to_char(date_trunc('month', (now() AT TIME ZONE 'Asia/Seoul')::date)::date, 'YYYY-MM') AS curr_month_key,
          (date_trunc('month', (now() AT TIME ZONE 'Asia/Seoul')::date) - interval '1 month')::date AS prev_month,
          (date_trunc('month', (now() AT TIME ZONE 'Asia/Seoul')::date) + interval '1 month')::date AS next_month`,
     )
@@ -795,6 +796,40 @@ try {
     [TENANT_A, clients.haneul, appointments.m1, appointments.m2, users.owner.id, users.therapist1.id],
   );
   await db.query("ALTER TABLE play_missions ENABLE TRIGGER play_missions_guard");
+
+  // 교육청 청구 서식 데모 이력 (합계: 3건 · 12회기 · ₩480,000, 가짜 마스킹 아동 명세)
+  const eduDemoId = "11111111-2026-1218-8400-000000000001";
+  const eduOfficeCode = "edu_office";
+  const eduPeriodMonth = monthDates.curr_month_key;
+  const eduClaimRows = [
+    { officeCode: eduOfficeCode, periodMonth: eduPeriodMonth, clientName: "김**", sessions: 5, amount: 200000 },
+    { officeCode: eduOfficeCode, periodMonth: eduPeriodMonth, clientName: "박**", sessions: 4, amount: 160000 },
+    { officeCode: eduOfficeCode, periodMonth: eduPeriodMonth, clientName: "이**", sessions: 3, amount: 120000 },
+  ];
+  const eduTotalSessions = eduClaimRows.reduce((sum, r) => sum + r.sessions, 0);
+  const eduTotalAmount = eduClaimRows.reduce((sum, r) => sum + r.amount, 0);
+  await db.query(
+    `INSERT INTO edu_claim_exports
+       (id, tenant_id, office_code, period_month, item_count, total_sessions, total_amount, payload, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9)
+     ON CONFLICT (tenant_id, office_code, period_month)
+     DO UPDATE SET item_count = EXCLUDED.item_count,
+                   total_sessions = EXCLUDED.total_sessions,
+                   total_amount = EXCLUDED.total_amount,
+                   payload = EXCLUDED.payload,
+                   created_by = EXCLUDED.created_by`,
+    [
+      eduDemoId,
+      TENANT_A,
+      eduOfficeCode,
+      monthDates.curr_month,
+      eduClaimRows.length,
+      eduTotalSessions,
+      eduTotalAmount,
+      JSON.stringify({ rows: eduClaimRows }),
+      users.manager.id,
+    ],
+  );
 
   await db.query("COMMIT");
   console.log("seed ready");

@@ -89,14 +89,14 @@ export default async function EduClaimPrintPage({
           <table className="w-full border-collapse border border-ink-900/30 text-sm">
             <thead>
               <tr className="bg-ivory-100 text-left text-ink-900">
-                <th className="w-12 border border-ink-900/25 px-3 py-2 text-center font-semibold">
+                <th className="w-[4.5rem] min-w-[4.5rem] whitespace-nowrap border border-ink-900/25 px-3 py-2 text-center font-semibold">
                   {t.colNo}
                 </th>
                 <th className="border border-ink-900/25 px-3 py-2 font-semibold">{t.colClient}</th>
-                <th className="w-28 border border-ink-900/25 px-3 py-2 text-right font-semibold">
+                <th className="w-28 min-w-28 whitespace-nowrap border border-ink-900/25 px-3 py-2 text-right font-semibold">
                   {t.colSessions}
                 </th>
-                <th className="w-36 border border-ink-900/25 px-3 py-2 text-right font-semibold">
+                <th className="w-36 min-w-36 whitespace-nowrap border border-ink-900/25 px-3 py-2 text-right font-semibold">
                   {t.colAmount}
                 </th>
               </tr>
@@ -114,16 +114,16 @@ export default async function EduClaimPrintPage({
               ) : (
                 detail.rows.map((row, idx) => (
                   <tr key={`${row.clientName}-${idx}`} className="break-inside-avoid">
-                    <td className="border border-ink-900/25 px-3 py-2 text-center tabular-nums text-ink-700">
+                    <td className="whitespace-nowrap border border-ink-900/25 px-3 py-2 text-center tabular-nums text-ink-700">
                       {idx + 1}
                     </td>
                     <td className="border border-ink-900/25 px-3 py-2 text-ink-900">
                       {row.clientName}
                     </td>
-                    <td className="border border-ink-900/25 px-3 py-2 text-right tabular-nums text-ink-900">
+                    <td className="whitespace-nowrap border border-ink-900/25 px-3 py-2 text-right tabular-nums text-ink-900">
                       {row.sessions}
                     </td>
-                    <td className="border border-ink-900/25 px-3 py-2 text-right tabular-nums text-ink-900">
+                    <td className="whitespace-nowrap border border-ink-900/25 px-3 py-2 text-right tabular-nums text-ink-900">
                       {formatWon(row.amount, locale)}
                     </td>
                   </tr>
@@ -135,10 +135,10 @@ export default async function EduClaimPrintPage({
                 <td colSpan={2} className="border border-ink-900/25 px-3 py-2.5">
                   {t.totalRow} ({formatMessage(m.common.cases, { count: detail.itemCount })})
                 </td>
-                <td className="border border-ink-900/25 px-3 py-2.5 text-right tabular-nums">
+                <td className="whitespace-nowrap border border-ink-900/25 px-3 py-2.5 text-right tabular-nums">
                   {detail.totalSessions}
                 </td>
-                <td className="border border-ink-900/25 px-3 py-2.5 text-right tabular-nums">
+                <td className="whitespace-nowrap border border-ink-900/25 px-3 py-2.5 text-right tabular-nums">
                   {formatWon(detail.totalAmount, locale)}
                 </td>
               </tr>

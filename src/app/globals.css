@@ -2,8 +2,9 @@
 
 @theme {
   --font-sans: "Noto Sans KR", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo",
-    "Malgun Gothic", system-ui, sans-serif;
-  --font-display: "Gowun Batang", "Noto Sans KR", serif;
+    "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+  --font-display: "Gowun Batang", "Noto Sans KR", "AppleMyungjo", "Batang", "Malgun Gothic",
+    "Noto Serif CJK KR", serif;
 
   /* Body copy must stay readable for non-technical staff and guardians. */
   --text-sm: 0.9375rem;
@@ -224,6 +225,11 @@
 
   body {
     background: #fff;
+    font-family: var(--font-sans);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
   }
 
   main {
