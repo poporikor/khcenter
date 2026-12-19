@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>어드바이저 카드 시제품 (예시 규칙, AI 아님)</title>
+<style>
+  body { margin: 0; background: #fbf9f4; color: #2b2f33; font: 16px/1.55 "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; word-break: keep-all; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  .warn { background: #fff3d6; border: 2px solid #c9a875; border-radius: .5rem; padding: .5rem .75rem; margin: 0 0 1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .75rem; }
+  button, select { font: inherit; min-height: 2.75rem; padding: 0 .9rem; border: 1px solid #4c7460; border-radius: .5rem; background: #fff; color: #22362c; }
+  select { width: 100%; }
+  button[aria-pressed="true"] { background: #4c7460; color: #fff; }
+  section { background: #fff; border: 1px solid #c8dccf; border-radius: .75rem; padding: 1rem; min-height: 17rem; }
+  dt { font-size: .8125rem; font-weight: 700; color: #4c7460; }
+  dd { margin: 0 0 .75rem; }
+  details { margin-top: 1rem; color: #5a6169; font-size: .875rem; }
+  ol { padding-left: 1.25rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>어드바이저 자동 카드 시제품</h1>
+  <p class="warn"><strong>예시 규칙, AI 아님.</strong> 지어낸 대본을 글자로 흘려 넣습니다. 녹음·전송·저장이 없습니다.</p>
+
+  <div class="row"><select id="script" aria-label="가짜 대본"></select></div>
+  <div class="row">
+    <button id="card-on" aria-pressed="false">카드 꺼짐</button>
+    <button id="listen" aria-pressed="false">듣기 중지</button>
+    <button id="play">재생</button>
+    <button id="next">다음 검사로 (5분)</button>
+    <button id="end">회기 종료(처음부터)</button>
+  </div>
+  <p id="status"></p>
+
+  <section aria-live="polite" aria-label="어드바이저 카드">
+    <dl id="card" hidden>
+      <dt>관찰 · 들린 말 그대로</dt><dd id="quote"></dd>
+      <dt>가능성</dt><dd id="possibility"></dd>
+      <dt>제안</dt><dd id="suggestion"></dd>
+      <dt>센터 승인 자료 (가짜 예시)</dt><dd id="material"></dd>
+    </dl>
+    <button id="skip" hidden>넘기기</button>
+  </section>
+
+  <details>
+    <summary>시연용: 흘러 들어간 가짜 대본 (실제 화면에는 원문을 보이지 않음)</summary>
+    <ol id="feed"></ol>
+  </details>
+</main>
+<script src="advisor.js"></script>
+<script src="data.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const { CHECK_SEC, parseScript, createSession } = Advisor;
+  const { scripts, rules, materials } = AdvisorData;
+  const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  let lines, session, now, end, online, timer, cards;
+  let enabled = false, listening = true;
+
+  function showCard(card) {
+    $("card").hidden = $("skip").hidden = !card;
+    if (!card) return;
+    $("quote").textContent = `${clock(card.at)} 검사 · “${card.quote}”`;
+    $("possibility").textContent = card.possibility;
+    $("suggestion").textContent = card.suggestion;
+    $("material").textContent = `${card.material.title} — ${card.material.part}`;
+  }
+  function status() {
+    const state = now >= end ? "대본 끝" : !listening ? "듣기 중지됨" : !online ? "연결 끊김" : timer ? "재생 중" : "멈춤";
+    $("status").textContent = `회기 ${clock(now)} · ${state} · 이번 회기 카드 ${cards}장`;
+  }
+  function pause() {
+    clearInterval(timer);
+    timer = undefined;
+    $("play").textContent = "재생";
+  }
+  function reset() {
+    pause();
+    lines = parseScript(scripts[$("script").value].lines);
+    end = Math.ceil(lines.at(-1).at / CHECK_SEC) * CHECK_SEC;
+    session = createSession(rules, materials);
+    now = 0; cards = 0; online = true;
+    $("feed").replaceChildren();
+    showCard(null);
+    status();
+  }
+  function advance(to) {
+    while (now < Math.min(to, end)) {
+      now += 10;
+      for (const line of lines.filter((l) => l.at > now - 10 && l.at <= now)) {
+        if (line.text.startsWith("[연결")) online = line.text === "[연결 복구]";
+        else if (listening && online) session.hear(line.text);
+        const item = document.createElement("li");
+        item.textContent = `${clock(line.at)} ${line.text}${listening ? "" : " (듣지 않음)"}`;
+        $("feed").append(item);
+      }
+      if (now % CHECK_SEC === 0) {
+        const card = session.check(now, { enabled, online: online && listening });
+        // 새 카드가 없으면 자리를 건드리지 않는다.
+        if (card) { cards += 1; showCard(card); }
+      }
+    }
+    if (now >= end) pause();
+    status();
+  }
+
+  scripts.forEach((s, i) => $("script").add(new Option(s.name, i)));
+  $("script").onchange = reset;
+  $("end").onclick = reset;
+  $("card-on").onclick = () => {
+    enabled = !enabled;
+    $("card-on").setAttribute("aria-pressed", enabled);
+    $("card-on").textContent = enabled ? "카드 켜짐" : "카드 꺼짐";
+    if (!enabled) showCard(null);
+  };
+  $("listen").onclick = () => {
+    listening = !listening;
+    $("listen").setAttribute("aria-pressed", !listening);
+    status();
+  };
+  // 실제 1초 = 회기 30초
+  $("play").onclick = () => {
+    if (timer) pause();
+    else if (now < end) { timer = setInterval(() => advance(now + 30), 1000); $("play").textContent = "일시정지"; }
+    status();
+  };
+  $("next").onclick = () => advance((Math.floor(now / CHECK_SEC) + 1) * CHECK_SEC);
+  $("skip").onclick = () => showCard(null);
+  reset();
+</script>
+</body>
+</html>
