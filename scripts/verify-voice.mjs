@@ -187,24 +187,24 @@ try {
   await shot("voice-1-start");
   console.log("ok: notice and three inputs shown");
 
-  // (a) recording -> mock conversion (headless Chrome has no real speech engine) -> raw text in one box.
+  // (a) recording with nothing recognised (headless Chrome) -> no made-up text, audio kept, typing fallback.
   await clickText("녹음 시작");
   await waitFor(`[...document.querySelectorAll("button")].some((b) => b.innerText.includes("녹음 끝내기"))`);
   await sleep(2500);
   await shot("voice-2-recording");
   await clickText("녹음 끝내기");
-  await waitFor(`document.getElementById("voice-memo-text").value.length > 0`);
-  const converted = await field("#voice-memo-text");
-  assert.ok(converted.includes("예시 변환"), "mock text labelled as dummy");
+  await waitFor(`document.body.innerText.includes("텍스트로 옮기지 못했어요")`);
+  assert.equal(await field("#voice-memo-text"), "", "nothing invented in the input");
   assert.equal(await count("audio_assets", "AND source='recording'"), 1, "recording kept");
-  const draft = (await db.query("SELECT model, transcript FROM ai_drafts WHERE appointment_id=$1", [appt.id])).rows[0];
-  assert.ok(["mock", "browser"].includes(draft.model), "draft model recorded");
+  assert.equal(await count("ai_drafts"), 0, "no draft row without real text");
   const kept = (await db.query("SELECT storage_key, sha256, size_bytes FROM audio_assets WHERE appointment_id=$1", [appt.id])).rows[0];
   assert.ok(fs.existsSync(path.resolve("storage", "audio", kept.storage_key)), "audio file stored on local disk");
   assert.ok(kept.size_bytes >= 1000);
   assert.equal(await evaluate(`["goal","activity","child_response","evaluation","next_plan"].every((k) => document.getElementById(k).value === "")`), true, "nothing auto-sorted into the six fields");
-  await shot("voice-3-converted");
-  console.log("ok: recording -> text conversion -> raw text, audio kept, nothing auto-sorted");
+  await shot("voice-3-not-converted");
+  console.log("ok: recording -> no invented text, audio kept");
+  const converted = "직접 적은 회기 메모";
+  await evaluate(`(() => { const t = document.getElementById("voice-memo-text"); const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; setter.call(t, ${JSON.stringify(converted)}); t.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
 
   // The therapist moves the raw text into one field by hand, then saves with the existing note rules.
   await evaluate(`(() => { const s = document.getElementById("voice-target"); const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set; setter.call(s, "activity"); s.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
@@ -234,7 +234,7 @@ try {
   assert.equal(await evaluate("document.activeElement.id"), "voice-memo-text", "focus moves to the typing box");
   assert.ok((await evaluate("document.querySelector('[role=alert]').innerText")).includes("파일은 보관했어요"));
   assert.equal(await count("audio_assets", "AND source='upload'"), 1, "upload kept despite failed conversion");
-  assert.equal(await count("ai_drafts"), 1, "no draft row for a failed conversion");
+  assert.equal(await count("ai_drafts"), 0, "no draft row for a failed conversion");
   await shot("voice-4-fallback");
   await evaluate(`(() => { const t = document.getElementById("voice-memo-text"); const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; setter.call(t, "직접 적은 메모: 눈맞춤 3회"); t.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
   await clickText("원문 보관하기");

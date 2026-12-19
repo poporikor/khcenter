@@ -10,7 +10,7 @@ import { isUuid } from "@/lib/validation";
 
 // Audio stays on local disk, outside git and outside the DB (the DB keeps a pointer).
 const AUDIO_DIR = process.env.AUDIO_DIR ?? path.join(process.cwd(), "storage", "audio");
-const MODELS = new Set(["browser", "mock", "manual"]);
+const MODELS = new Set(["browser", "mock", "manual"]); // "mock": stale clients, text is dropped
 const fail = (message: string, status: number) => NextResponse.json({ ok: false, error: message }, { status });
 
 export async function POST(request: NextRequest, ctx: { params: Promise<{ appointmentId: string }> }) {
@@ -39,9 +39,10 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ appoin
     return fail(forms.requestUnreadable, 400);
   }
 
-  const transcript = String(form.get("transcript") ?? "").trim().slice(0, 20000);
+  const sent = String(form.get("transcript") ?? "").trim().slice(0, 20000);
   const model = String(form.get("model") ?? "manual");
   if (!MODELS.has(model)) return fail(forms.audioModelInvalid, 400);
+  const transcript = model === "mock" ? "" : sent;
   const file = form.get("audio");
   const audio = file instanceof File && file.size > 0 ? file : null;
   if (!audio && !transcript) return fail(forms.memoEmpty, 400);
