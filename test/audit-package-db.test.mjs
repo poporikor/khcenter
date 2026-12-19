@@ -246,7 +246,106 @@ try {
   const expiredRes = await pool.query("SELECT * FROM app.lookup_audit_share_link($1)", [expiredTokenHash]);
   assert.equal(expiredRes.rows[0].link_status, "expired");
 
-  // 8. Tenant isolation: Tenant B owner sees 0 rows of Tenant A
+  // 8. Stage 1 audit municipality templates: [서식 제7호], law_source, no cross-template duplicates, manual_status migration
+  await as(ownerA, async (db) => {
+    const initial = await db.query(
+      `SELECT item_code, template_code, title, description, evidence_guide, law_source
+       FROM audit_checklist_items
+       WHERE tenant_id = $1 AND active = true AND template_code = 'jeju_2026'
+       ORDER BY sort_order`,
+      [ids.tenantA],
+    );
+    assert.equal(initial.rowCount, 12, "default template jeju_2026 seeds 12 items");
+    const conItem = initial.rows.find((r) => r.item_code === "AU-CON-01");
+    assert.ok(conItem, "AU-CON-01 present");
+    assert.ok(conItem.title.includes("[서식 제7호]"), "AU-CON-01 uses [서식 제7호] in title");
+    assert.ok(!conItem.title.includes("[서식 14호]"), "AU-CON-01 no longer uses [서식 14호]");
+    assert.ok(conItem.evidence_guide.includes("[서식 제7호]"), "AU-CON-01 uses [서식 제7호] in evidence_guide");
+    assert.ok(conItem.law_source.includes("사회서비스"), "AU-CON-01 has voucher/privacy law_source");
+
+    const svc02 = initial.rows.find((r) => r.item_code === "AU-SVC-02");
+    assert.ok(svc02.title.includes("제공(중간/종결) 보고서"), "AU-SVC-02 includes official form name");
+
+    const svc01 = initial.rows.find((r) => r.item_code === "AU-SVC-01");
+    assert.ok(svc01.description.includes("제주지역사회서비스지원단"), "jeju_2026 AU-SVC-01 mentions Jeju support agency");
+
+    // Save a manual status on jeju_2026 AU-ORG-01
+    await db.query(
+      `UPDATE audit_checklist_items
+       SET manual_status = 'pass', manual_note = '현장 원본 확인 완료'
+       WHERE tenant_id = $1 AND template_code = 'jeju_2026' AND item_code = 'AU-ORG-01'`,
+      [ids.tenantA],
+    );
+
+    // Seed seogwipo template and verify strict filtering prevents duplicates
+    await db.query("SELECT app.seed_audit_checklist_defaults($1, 'jeju_seogwipo_2026')", [ids.tenantA]);
+    const filteredJeju = await db.query(
+      `SELECT count(*)::int AS cnt FROM audit_checklist_items
+       WHERE tenant_id = $1 AND active = true AND template_code = 'jeju_2026'`,
+      [ids.tenantA],
+    );
+    const filteredSeogwipo = await db.query(
+      `SELECT count(*)::int AS cnt FROM audit_checklist_items
+       WHERE tenant_id = $1 AND active = true AND template_code = 'jeju_seogwipo_2026'`,
+      [ids.tenantA],
+    );
+    assert.equal(filteredJeju.rows[0].cnt, 12, "jeju_2026 stays at 12 rows");
+    assert.equal(filteredSeogwipo.rows[0].cnt, 12, "jeju_seogwipo_2026 has 12 rows");
+
+    // Migrate manual_status from jeju_2026 -> jeju_seogwipo_2026 safely
+    await db.query(
+      `UPDATE audit_checklist_items dst
+       SET manual_status = src.manual_status,
+           manual_note = src.manual_note,
+           updated_at = now()
+       FROM audit_checklist_items src
+       WHERE dst.tenant_id = $1
+         AND src.tenant_id = $1
+         AND dst.template_code = 'jeju_seogwipo_2026'
+         AND src.template_code = 'jeju_2026'
+         AND dst.item_code = src.item_code
+         AND dst.manual_status = 'unchecked'
+         AND btrim(dst.manual_note) = ''
+         AND (src.manual_status <> 'unchecked' OR btrim(src.manual_note) <> '')`,
+      [ids.tenantA],
+    );
+    const migratedRow = await db.query(
+      `SELECT manual_status, manual_note FROM audit_checklist_items
+       WHERE tenant_id = $1 AND template_code = 'jeju_seogwipo_2026' AND item_code = 'AU-ORG-01'`,
+      [ids.tenantA],
+    );
+    assert.equal(migratedRow.rows[0].manual_status, "pass", "manual_status migrated cleanly");
+    assert.equal(migratedRow.rows[0].manual_note, "현장 원본 확인 완료", "manual_note migrated cleanly");
+  });
+
+  // 9. guard_audit_export_package blocks template_code change on ready package
+  await assert.rejects(
+    as(ownerA, (db) =>
+      db.query("UPDATE audit_export_packages SET template_code = 'default_2026' WHERE id = $1", [pkgId]),
+    ),
+    (err) => err.code === "42501",
+    "ready package template_code is immutable",
+  );
+
+  // 10. org_profile.checklist_template_code default is jeju_2026 and editable by manager/owner only
+  await as(ownerA, async (db) => {
+    const ins = await db.query(
+      `INSERT INTO org_profile (tenant_id, org_name, updated_by)
+       VALUES ($1, '감사테스트기관', $2)
+       RETURNING checklist_template_code`,
+      [ids.tenantA, ids.ownerA],
+    );
+    assert.equal(ins.rows[0].checklist_template_code, "jeju_2026");
+  });
+  await as(therapistA, async (db) => {
+    const upd = await db.query(
+      "UPDATE org_profile SET checklist_template_code = 'default_2026' WHERE tenant_id = $1 RETURNING id",
+      [ids.tenantA],
+    );
+    assert.equal(upd.rowCount, 0, "therapist cannot update org_profile.checklist_template_code");
+  });
+
+  // 11. Tenant isolation: Tenant B owner sees 0 rows of Tenant A
   await as(ownerB, async (db) => {
     const rRetro = await db.query("SELECT * FROM retro_payment_cases WHERE id = $1", [retroId]);
     const rCb = await db.query("SELECT * FROM cashbook_entries WHERE id = $1", [cbId]);

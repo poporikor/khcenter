@@ -1084,6 +1084,20 @@ export type Messages = {
     onboardingTitle: string;
     onboardingDesc: string;
     onboardingStatus: string;
+    municipalityTitle: string;
+    municipalityDesc: string;
+    municipalitySelectLabel: string;
+    municipalitySave: string;
+    municipalitySaving: string;
+    municipalityYearBadge: string;
+    municipalityLawSourceLabel: string;
+    municipalityDualSignatureBadge: string;
+    municipalitySaved: string;
+    municipalitySavedMigrated: string;
+    municipalityErrorInvalid: string;
+    municipalityErrorForbidden: string;
+    municipalityErrorGeneric: string;
+    municipalityOpenAudit: string;
     payModes: {
       per_session: string;
       revenue_share: string;
@@ -2318,7 +2332,7 @@ export const ko: Messages = {
     },
     growth: {
       title: "6개월 성장 리포트",
-      desc: "첫 회기부터 6개월마다 회기 수·목표 점수 추이·변화 요약을 모아 보호자와 함께 봅니다. [서식 11-1호]로 인쇄할 수 있습니다.",
+      desc: "첫 회기부터 6개월마다 회기 수·목표 점수 추이·변화 요약을 모아 보호자와 함께 봅니다. [서식 11-1호 · 제공(중간/종결) 보고서]로 인쇄할 수 있습니다.",
       open: "성장 리포트 화면 열기",
       dueTitle: "6개월 도래 아동",
       dueDesc: "6개월 주기가 D-30에 들어온 아동입니다. 초안을 만들면 원장 승인 후 발행할 수 있습니다.",
@@ -2332,7 +2346,7 @@ export const ko: Messages = {
       goalTrendTitle: "목표 점수 추이",
       noGoalData: "이 기간의 목표 점수 기록이 없습니다.",
       summaryTitle: "변화 요약",
-      printTitle: "[서식 11-1호] 6개월 성장 리포트 인쇄",
+      printTitle: "[서식 11-1호 · 제공(중간/종결) 보고서] 6개월 성장 리포트 인쇄",
       back: "리포트로 돌아가기",
       signatureCenter: "센터 (원장)",
       signatureGuardian: "보호자",
@@ -2370,6 +2384,20 @@ export const ko: Messages = {
     onboardingTitle: "2호 센터 셀프 온보딩",
     onboardingDesc: "추가 센터 개설과 14일 무료 체험을 셀프로 시작합니다.",
     onboardingStatus: "14일 무료 체험",
+    municipalityTitle: "관할 지자체 자체 점검표 선택",
+    municipalityDesc: "선택한 지자체 기준이 감사·지도점검 체크리스트, 패키지 생성, 인쇄/공유 화면 전체에 즉시 반영됩니다. 전환 시 동일 항목의 수동 확인 상태는 자동 이관됩니다.",
+    municipalitySelectLabel: "관할 지자체 점검표",
+    municipalitySave: "점검표 기준 저장",
+    municipalitySaving: "저장 중…",
+    municipalityYearBadge: "{year}년 기준",
+    municipalityLawSourceLabel: "근거 법령",
+    municipalityDualSignatureBadge: "매 회기 양측 서명 필수",
+    municipalitySaved: "관할 지자체 자체 점검표를 {municipality} 기준으로 저장했습니다.",
+    municipalitySavedMigrated: "기존 수동 판정 {count}건을 안전 이관했습니다.",
+    municipalityErrorInvalid: "올바른 지자체 점검표 코드를 선택해 주세요.",
+    municipalityErrorForbidden: "원장 또는 실장만 관할 지자체 점검표를 변경할 수 있습니다.",
+    municipalityErrorGeneric: "관할 지자체 점검표를 저장하지 못했습니다. 다시 시도해 주세요.",
+    municipalityOpenAudit: "지도점검·감사 화면 열기",
     payModes: {
       per_session: "회기당 단가제",
       revenue_share: "매출 배분제",

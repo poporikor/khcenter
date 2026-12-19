@@ -18,7 +18,14 @@ import {
   createAuditShareLink,
   defaultAuditPeriod,
   generateAuditExportPackage,
+  migrateChecklistManualStatusInTx,
+  resolveActiveAuditTemplateCodeInTx,
 } from "@/lib/audit-package";
+import {
+  getAuditTemplate,
+  isAuditTemplateCode,
+  resolveTemplateCodeFromMunicipality,
+} from "@/lib/audit-templates";
 import { withSession } from "@/lib/db";
 import { isUuid, type FormState } from "@/lib/validation";
 
@@ -90,21 +97,30 @@ export async function updateChecklistManualStatusAction(formData: FormData) {
     redirectAudit("overview", undefined, "error=invalid");
   }
 
-  await withSession(session, async (db) => {
-    await db.query(
+  const updated = await withSession(session, async (db) => {
+    const activeTemplateCode = await resolveActiveAuditTemplateCodeInTx(db, session.tenantId);
+    const res = await db.query(
       `UPDATE audit_checklist_items
        SET manual_status = $2, manual_note = $3, last_checked_by = $4, last_checked_at = now(), updated_at = now()
-       WHERE id = $1 AND tenant_id = $5`,
-      [itemId, manualStatus, manualNote, session.userId, session.tenantId],
+       WHERE id = $1 AND tenant_id = $5 AND template_code = $6`,
+      [itemId, manualStatus, manualNote, session.userId, session.tenantId, activeTemplateCode],
     );
+    if (!res.rowCount) {
+      return false;
+    }
     await writeAudit(db, session, {
       action: "audit_checklist.update",
       entity: "audit_checklist_item",
       entityId: itemId,
       summary: `체크리스트 수동 상태 변경: ${manualStatus}`,
-      detail: { manualStatus, manualNote },
+      detail: { manualStatus, manualNote, templateCode: activeTemplateCode },
     });
+    return true;
   });
+
+  if (!updated) {
+    redirectAudit("overview", undefined, "error=template_mismatch");
+  }
 
   revalidatePath("/audit");
   revalidatePath("/");
@@ -120,7 +136,7 @@ export async function createAuditShareLinkAction(
     return { errors: { form: "점검관용 외부 읽기전용 감사 링크 발급은 원장 전용입니다." } };
   }
   const packageId = text(formData, "package_id");
-  const label = text(formData, "label") || "지자체 점검관 읽기전용 링크";
+  const rawLabel = text(formData, "label");
   const validDays = Number.parseInt(text(formData, "valid_days") || "7", 10);
   if (!isUuid(packageId)) return { errors: { form: "공유할 감사 패키지를 선택해 주세요." } };
   if (!Number.isFinite(validDays) || validDays < 1 || validDays > 30) {
@@ -129,6 +145,12 @@ export async function createAuditShareLinkAction(
 
   let rawToken = "";
   try {
+    const label =
+      rawLabel ||
+      (await withSession(session, async (db) => {
+        const activeCode = await resolveActiveAuditTemplateCodeInTx(db, session.tenantId);
+        return getAuditTemplate(activeCode).shareLinkDefaultLabel;
+      }));
     const created = await createAuditShareLink(session, {
       packageId,
       label: label.slice(0, 120),
@@ -297,6 +319,7 @@ export async function saveOrgProfileAction(
   const businessRegNo = text(formData, "business_reg_no");
   const providerRegNo = text(formData, "provider_reg_no");
   const designatedMunicipality = text(formData, "designated_municipality");
+  const requestedTemplateCode = text(formData, "checklist_template_code");
   const address = text(formData, "address");
   const phone = text(formData, "phone");
   const openedOn = text(formData, "opened_on");
@@ -323,20 +346,36 @@ export async function saveOrgProfileAction(
 
   try {
     await withSession(session, async (db) => {
+      const prevRes = await db.query<{ checklist_template_code: string | null }>(
+        `SELECT checklist_template_code FROM org_profile WHERE tenant_id = $1 LIMIT 1`,
+        [session.tenantId],
+      );
+      const previousTemplateCode = prevRes.rows[0]?.checklist_template_code ?? null;
+      const nextTemplateCode = isAuditTemplateCode(requestedTemplateCode)
+        ? requestedTemplateCode
+        : designatedMunicipality
+          ? resolveTemplateCodeFromMunicipality(designatedMunicipality)
+          : isAuditTemplateCode(previousTemplateCode)
+            ? previousTemplateCode
+            : "jeju_2026";
+      const resolvedMunicipality =
+        designatedMunicipality || getAuditTemplate(nextTemplateCode).municipalityLabel;
+
       await db.query(
         `INSERT INTO org_profile
            (tenant_id, org_name, representative_name, business_reg_no, provider_reg_no,
-            designated_municipality, address, phone, opened_on, designation_expires_on,
+            designated_municipality, checklist_template_code, address, phone, opened_on, designation_expires_on,
             facility_area_sqm, therapy_room_count, liability_insurance_carrier,
             liability_insurance_policy_no, liability_insurance_expires_on,
             next_inspection_on, quality_eval_on, updated_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::date, $10::date, $11, $12, $13, $14, $15::date, $16::date, $17::date, $18)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::date, $11::date, $12, $13, $14, $15, $16::date, $17::date, $18::date, $19)
          ON CONFLICT (tenant_id) DO UPDATE SET
            org_name = EXCLUDED.org_name,
            representative_name = EXCLUDED.representative_name,
            business_reg_no = EXCLUDED.business_reg_no,
            provider_reg_no = EXCLUDED.provider_reg_no,
            designated_municipality = EXCLUDED.designated_municipality,
+           checklist_template_code = EXCLUDED.checklist_template_code,
            address = EXCLUDED.address,
            phone = EXCLUDED.phone,
            opened_on = EXCLUDED.opened_on,
@@ -356,7 +395,8 @@ export async function saveOrgProfileAction(
           representativeName,
           businessRegNo,
           providerRegNo,
-          designatedMunicipality,
+          resolvedMunicipality,
+          nextTemplateCode,
           address,
           phone,
           isIsoDate(openedOn) ? openedOn : null,
@@ -371,11 +411,26 @@ export async function saveOrgProfileAction(
           session.userId,
         ],
       );
+      await db.query("SELECT app.seed_audit_checklist_defaults($1, $2)", [
+        session.tenantId,
+        nextTemplateCode,
+      ]);
+      if (previousTemplateCode && previousTemplateCode !== nextTemplateCode) {
+        await migrateChecklistManualStatusInTx(db, {
+          tenantId: session.tenantId,
+          fromTemplateCode: previousTemplateCode,
+          toTemplateCode: nextTemplateCode,
+        });
+      }
       await writeAudit(db, session, {
         action: "org_profile.update",
         entity: "org_profile",
         entityId: null,
         summary: `기관 기본현황·배상보험·점검 일정 저장: ${orgName}`,
+        detail: {
+          designatedMunicipality: resolvedMunicipality,
+          checklistTemplateCode: nextTemplateCode,
+        },
       });
     });
   } catch (error) {
@@ -383,6 +438,7 @@ export async function saveOrgProfileAction(
   }
 
   revalidatePath("/audit");
+  revalidatePath("/settings");
   revalidatePath("/");
   redirectAudit("org", "org_saved");
 }
