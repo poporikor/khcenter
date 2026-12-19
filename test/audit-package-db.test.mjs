@@ -249,7 +249,7 @@ try {
   // 8. Stage 1 audit municipality templates: [서식 제7호], law_source, no cross-template duplicates, manual_status migration
   await as(ownerA, async (db) => {
     const initial = await db.query(
-      `SELECT item_code, template_code, title, evidence_guide, law_source
+      `SELECT item_code, template_code, title, description, evidence_guide, law_source
        FROM audit_checklist_items
        WHERE tenant_id = $1 AND active = true AND template_code = 'jeju_2026'
        ORDER BY sort_order`,
