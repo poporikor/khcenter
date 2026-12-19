@@ -20,9 +20,10 @@ export function isLocale(value: string | null | undefined): value is Locale {
   return value !== null && value !== undefined && (locales as string[]).includes(value);
 }
 
-/** Browsers report tags like `en-US` or `fil-PH`; only prefix matters. */
+/** Browsers report tags like `ko-KR`, `en-US` or `fil-PH`; only prefix matters. */
 export function mapLanguage(language: string): Locale | null {
   const tag = language.trim().toLowerCase();
+  if (tag.startsWith("ko")) return "ko";
   if (tag.startsWith("en")) return "en";
   if (tag.startsWith("ja")) return "ja";
   if (tag.startsWith("vi")) return "vi";
@@ -31,9 +32,10 @@ export function mapLanguage(language: string): Locale | null {
 }
 
 /**
- * Priority: saved choice (localStorage) > browser languages > cookie > Korean.
- * Korean is not matched here so a cookie saved from another device still wins over an
- * unmatched browser language, then Korean is the final default.
+ * Priority: saved choice (localStorage) > cookie > browser languages > Korean.
+ * Checking the cookie before browser languages respects an explicit choice saved in a
+ * cookie and stays consistent with SSR. Mapping `ko` ensures Korean browsers with a
+ * secondary fallback like `["ko-KR", "en-US"]` stay in Korean instead of falling through.
  */
 export function detectLocale(input: {
   stored?: string | null;
@@ -41,11 +43,11 @@ export function detectLocale(input: {
   cookie?: string | null;
 }): Locale {
   if (isLocale(input.stored)) return input.stored;
+  if (isLocale(input.cookie)) return input.cookie;
   for (const language of input.languages ?? []) {
     const mapped = mapLanguage(language);
     if (mapped) return mapped;
   }
-  if (isLocale(input.cookie)) return input.cookie;
   return defaultLocale;
 }
 

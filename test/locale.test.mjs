@@ -28,6 +28,9 @@ test("a saved locale beats browser languages and the cookie", () => {
 });
 
 test("browser languages map by prefix when nothing is saved", () => {
+  assert.equal(detectLocale({ languages: ["ko"] }), "ko");
+  assert.equal(detectLocale({ languages: ["ko-KR"] }), "ko");
+  assert.equal(detectLocale({ languages: ["ko-KR", "en-US"] }), "ko");
   assert.equal(detectLocale({ languages: ["en-US"] }), "en");
   assert.equal(detectLocale({ languages: ["ja-JP"] }), "ja");
   assert.equal(detectLocale({ languages: ["vi-VN"] }), "vi");
@@ -36,11 +39,15 @@ test("browser languages map by prefix when nothing is saved", () => {
 });
 
 test("the first matching browser language wins", () => {
+  assert.equal(detectLocale({ languages: ["fr-FR", "ko-KR", "en-US"] }), "ko");
   assert.equal(detectLocale({ languages: ["fr-FR", "ja-JP", "en-US"] }), "ja");
+  assert.equal(detectLocale({ languages: ["en-US", "ko-KR"] }), "en");
 });
 
-test("an unmatched browser language falls back to the cookie", () => {
+test("a saved cookie beats browser languages", () => {
   assert.equal(detectLocale({ languages: ["ko-KR"], cookie: "en" }), "en");
+  assert.equal(detectLocale({ languages: ["ko-KR", "en-US"], cookie: "en" }), "en");
+  assert.equal(detectLocale({ languages: ["en-US"], cookie: "ko" }), "ko");
 });
 
 test("without a saved value, browser match or cookie, Korean is the default", () => {
@@ -53,9 +60,10 @@ test("an invalid saved value or cookie is ignored", () => {
 });
 
 test("language mapping only matches allowed prefixes", () => {
+  assert.equal(mapLanguage("ko"), "ko");
+  assert.equal(mapLanguage("ko-KR"), "ko");
   assert.equal(mapLanguage("en-GB"), "en");
   assert.equal(mapLanguage("fil"), "tl");
-  assert.equal(mapLanguage("ko-KR"), null);
   assert.equal(mapLanguage("de-DE"), null);
 });
 
