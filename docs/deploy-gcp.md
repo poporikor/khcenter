@@ -24,13 +24,13 @@ npm run build
 
 ## 2. 패키징
 
-`.git`, `node_modules`, `docs/screenshots`, `.env*`, 로그, `.next/cache`, `.next/dev`, `android` 는 제외한다.
+`.git`, `node_modules`, `docs/screenshots`, `.env*`, 로그, `.next/cache`, `.next/dev`, `android`, `storage`(로컬 업로드 파일) 는 제외한다.
 
 ```sh
 tar -czf /tmp/voucherlog-deploy.tar.gz \
   --exclude=./.git --exclude=./node_modules --exclude=./docs/screenshots \
   --exclude=./.env --exclude=./.env.local --exclude='*.log' \
-  --exclude=./.next/cache --exclude=./.next/dev --exclude=./android .
+  --exclude=./.next/cache --exclude=./.next/dev --exclude=./android --exclude=./storage --exclude=./storage .
 ```
 
 ## 3. 업로드와 설치

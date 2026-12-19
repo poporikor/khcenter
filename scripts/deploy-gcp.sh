@@ -51,7 +51,7 @@ rm -f "$TAR"
 tar -czf "$TAR" \
   --exclude=./.git --exclude=./node_modules --exclude=./docs/screenshots \
   --exclude=./.env --exclude=./.env.local --exclude='*.log' \
-  --exclude=./.next/cache --exclude=./.next/dev --exclude=./android \
+  --exclude=./.next/cache --exclude=./.next/dev --exclude=./android --exclude=./storage --exclude=./storage \
   .
 SIZE=$(du -h "$TAR" | cut -f1)
 log "패키지 완료: $TAR ($SIZE)"
