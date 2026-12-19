@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/app/(app)/notes/[appointmentId]/print/print-button";
+import { readSnapshotMunicipalityMeta } from "@/lib/audit-templates";
 import { requireManager } from "@/lib/auth";
 import { withSession } from "@/lib/db";
 import { isUuid } from "@/lib/validation";
@@ -21,6 +22,7 @@ export default async function AuditExportPrintPage({
     const res = await db.query<{
       id: string;
       title: string;
+      template_code: string;
       period_start: string;
       period_end: string;
       missing_count: number;
@@ -30,7 +32,7 @@ export default async function AuditExportPrintPage({
       generated_at: Date | null;
       requested_by_name: string;
     }>(
-      `SELECT p.id, p.title,
+      `SELECT p.id, p.title, p.template_code,
               to_char(p.period_start, 'YYYY-MM-DD') AS period_start,
               to_char(p.period_end, 'YYYY-MM-DD') AS period_end,
               p.missing_count, p.summary_snapshot, p.manifest, p.sha256,
@@ -45,6 +47,7 @@ export default async function AuditExportPrintPage({
 
   if (!pkg) notFound();
   const manifest = Array.isArray(pkg.manifest) ? pkg.manifest : [];
+  const meta = readSnapshotMunicipalityMeta(pkg.summary_snapshot, pkg.template_code);
 
   return (
     <div className="space-y-6">
@@ -60,11 +63,17 @@ export default async function AuditExportPrintPage({
 
       <article className="mx-auto max-w-3xl rounded-2xl border border-ivory-300 bg-white p-6 sm:p-10 print:max-w-none print:rounded-none print:border-0 print:p-0">
         <p className="text-sm font-semibold text-ink-700">
-          장애아동 복지지원법 시행규칙 제9조 · [별표 2] 장부 비치 목차 (가~자)
+          {meta.law_source} · [별표 2] 장부 비치 목차 (가~자)
         </p>
         <h1 className="mt-1 font-display text-2xl font-bold text-ink-900">{pkg.title}</h1>
 
         <dl className="mt-5 grid grid-cols-[7.5rem_1fr] gap-y-2 border-y border-ink-900/20 py-4 text-sm">
+          <dt className="font-semibold text-ink-700">관할 지자체</dt>
+          <dd className="text-ink-900">
+            {meta.municipality_label} ({meta.guideline_year}년 기준)
+          </dd>
+          <dt className="font-semibold text-ink-700">근거 법령</dt>
+          <dd className="text-ink-900">{meta.law_source}</dd>
           <dt className="font-semibold text-ink-700">점검 대상 기간</dt>
           <dd className="tabular-nums text-ink-900">
             {pkg.period_start} ~ {pkg.period_end}

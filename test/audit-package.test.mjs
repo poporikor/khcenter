@@ -20,6 +20,7 @@ function loadTsModule(relPath) {
 }
 
 const guards = await loadTsModule("src/lib/audit-guards.ts");
+const templates = await loadTsModule("src/lib/audit-templates.ts");
 const zip = await loadTsModule("src/lib/zip.ts");
 
 const AG01_RULE = {
@@ -286,4 +287,50 @@ test("AU-03 pure ZIP builder produces valid PKZIP with UTF-8 Korean filenames", 
   const payload = buf.subarray(30 + nameLen, 30 + nameLen + compLen);
   const decoded = method === 8 ? inflateRawSync(payload).toString("utf8") : payload.toString("utf8");
   assert.equal(decoded, sampleText);
+});
+
+test("audit municipality template registry resolves Jeju default, Seogwipo, and MOHW standard", () => {
+  assert.equal(templates.DEFAULT_AUDIT_TEMPLATE_CODE, "jeju_2026");
+  assert.equal(templates.CONSENT_FORM_LABEL, "[서식 제7호]");
+  assert.ok(templates.GROWTH_REPORT_FORM_LABEL.includes("11-1호"));
+  assert.ok(templates.GROWTH_REPORT_FORM_LABEL.includes("제공(중간/종결) 보고서"));
+
+  const jeju = templates.getAuditTemplate("jeju_2026");
+  assert.equal(jeju.municipalityLabel, "제주특별자치도 제주시");
+  assert.equal(jeju.guidelineYear, 2026);
+  assert.equal(jeju.requiresDualSignaturePerSession, true);
+  assert.ok(jeju.dualSignatureNotice.includes("제주지역사회서비스지원단"));
+
+  const seogwipo = templates.getAuditTemplate("jeju_seogwipo_2026");
+  assert.equal(seogwipo.municipalityLabel, "제주특별자치도 서귀포시");
+  assert.equal(seogwipo.requiresDualSignaturePerSession, true);
+
+  const standard = templates.getAuditTemplate("default_2026");
+  assert.equal(standard.requiresDualSignaturePerSession, false);
+  assert.equal(standard.dualSignatureNotice, null);
+
+  assert.equal(templates.resolveTemplateCodeFromMunicipality(""), "jeju_2026");
+  assert.equal(templates.resolveTemplateCodeFromMunicipality(null), "jeju_2026");
+  assert.equal(templates.resolveTemplateCodeFromMunicipality("제주특별자치도 제주시"), "jeju_2026");
+  assert.equal(templates.resolveTemplateCodeFromMunicipality("제주특별자치도 서귀포시"), "jeju_seogwipo_2026");
+  assert.equal(templates.resolveTemplateCodeFromMunicipality("서울특별시 강남구"), "default_2026");
+
+  // Unknown template falls back to default jeju_2026
+  assert.equal(templates.getAuditTemplate("unknown_code").code, "jeju_2026");
+  assert.equal(templates.isAuditTemplateCode("jeju_2026"), true);
+  assert.equal(templates.isAuditTemplateCode("unknown_code"), false);
+
+  const meta = templates.buildAuditPackageSummaryMeta(seogwipo);
+  assert.equal(meta.templateCode, "jeju_seogwipo_2026");
+  assert.equal(meta.municipality_label, "제주특별자치도 서귀포시");
+  assert.equal(meta.guideline_year, 2026);
+  assert.ok(meta.law_source.includes("장애아동 복지지원법 시행규칙"));
+  assert.equal(meta.dual_signature_required, true);
+
+  const roundTripped = templates.readSnapshotMunicipalityMeta(meta);
+  assert.deepEqual(roundTripped, meta);
+
+  const legacyFallback = templates.readSnapshotMunicipalityMeta({}, "default_2026");
+  assert.equal(legacyFallback.templateCode, "default_2026");
+  assert.equal(legacyFallback.municipality_label, "전국 표준 (보건복지부 기준)");
 });

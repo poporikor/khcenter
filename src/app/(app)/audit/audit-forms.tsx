@@ -11,6 +11,7 @@ import type {
   AuditStaffMember,
   OrgProfileRecord,
 } from "@/lib/audit-package";
+import { AUDIT_TEMPLATE_LIST } from "@/lib/audit-templates";
 import type { ServiceType } from "@/lib/services";
 import type { FormState } from "@/lib/validation";
 
@@ -110,9 +111,11 @@ export function GeneratePackageForm({
 export function ShareLinkForm({
   action,
   packages,
+  defaultLabel,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   packages: AuditExportPackageRecord[];
+  defaultLabel: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const readyPackages = packages.filter((p) => p.status === "ready");
@@ -139,7 +142,7 @@ export function ShareLinkForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="share-label">링크 용도 메모</Label>
-          <Input id="share-label" name="label" defaultValue="2026 제주시 지도점검 열람용" maxLength={120} required />
+          <Input id="share-label" name="label" defaultValue={defaultLabel} maxLength={120} required />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="share-days">유효 기간(일, 1~30)</Label>
@@ -261,6 +264,20 @@ export function OrgProfileForm({
         <div className="space-y-1.5">
           <Label htmlFor="org-muni">지정 지자체</Label>
           <Input id="org-muni" name="designated_municipality" defaultValue={profile?.designatedMunicipality ?? ""} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="org-template">관할 지자체 자체 점검표</Label>
+          <Select
+            id="org-template"
+            name="checklist_template_code"
+            defaultValue={profile?.checklistTemplateCode ?? "jeju_2026"}
+          >
+            {AUDIT_TEMPLATE_LIST.map((tpl) => (
+              <option key={tpl.code} value={tpl.code}>
+                {tpl.municipalityLabel} ({tpl.guidelineYear})
+              </option>
+            ))}
+          </Select>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="org-phone">대표 연락처</Label>

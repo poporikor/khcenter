@@ -31,6 +31,15 @@ import {
   type SeparatedAccountingSummary,
   type SurveyTarget,
 } from "./audit-guards";
+import {
+  buildAuditPackageSummaryMeta,
+  DEFAULT_AUDIT_LAW_SOURCE,
+  DEFAULT_AUDIT_TEMPLATE_CODE,
+  getAuditTemplate,
+  isAuditTemplateCode,
+  type AuditMunicipalityTemplate,
+  type AuditTemplateCode,
+} from "./audit-templates";
 import { listServiceTypes, type ServiceType } from "./services";
 import { createZipBuffer, type ZipEntryInput } from "./zip";
 
@@ -47,6 +56,7 @@ export type OrgProfileRecord = {
   businessRegNo: string;
   providerRegNo: string;
   designatedMunicipality: string;
+  checklistTemplateCode: string;
   address: string;
   phone: string;
   email: string;
@@ -188,6 +198,7 @@ export type EvaluatedChecklistItem = {
   title: string;
   description: string;
   evidenceGuide: string;
+  lawSource: string;
   linkRoute: string;
   checkMode: "auto" | "semi_auto" | "manual";
   autoCheckKey: string | null;
@@ -206,6 +217,7 @@ export type AuditExportPackageRecord = {
   id: string;
   title: string;
   packageType: "full_zip" | "checklist_pdf" | "section_zip";
+  templateCode: string;
   periodStart: string;
   periodEnd: string;
   serviceTypeIds: string[];
@@ -552,7 +564,170 @@ type AutoCheckContext = {
   periodEnd: string;
   serviceTypeIds: string[];
   todayIso: string;
+  templateCode?: string;
 };
+
+export async function resolveActiveAuditTemplateCodeInTx(
+  db: Db,
+  tenantId: string,
+): Promise<AuditTemplateCode> {
+  const res = await db.query<{ checklist_template_code: string | null }>(
+    `SELECT checklist_template_code FROM org_profile WHERE tenant_id = $1 LIMIT 1`,
+    [tenantId],
+  );
+  const raw = res.rows[0]?.checklist_template_code;
+  return isAuditTemplateCode(raw) ? raw : DEFAULT_AUDIT_TEMPLATE_CODE;
+}
+
+export async function getActiveAuditTemplate(
+  session: Session,
+): Promise<{
+  templateCode: AuditTemplateCode;
+  template: AuditMunicipalityTemplate;
+  designatedMunicipality: string;
+  hasOrgProfile: boolean;
+}> {
+  return withSession(session, async (db) => {
+    const res = await db.query<{
+      checklist_template_code: string | null;
+      designated_municipality: string | null;
+    }>(
+      `SELECT checklist_template_code, designated_municipality
+       FROM org_profile
+       WHERE tenant_id = $1
+       LIMIT 1`,
+      [session.tenantId],
+    );
+    const row = res.rows[0];
+    const templateCode = isAuditTemplateCode(row?.checklist_template_code)
+      ? row.checklist_template_code
+      : DEFAULT_AUDIT_TEMPLATE_CODE;
+    const template = getAuditTemplate(templateCode);
+    return {
+      templateCode,
+      template,
+      designatedMunicipality: row?.designated_municipality || template.municipalityLabel,
+      hasOrgProfile: Boolean(row),
+    };
+  });
+}
+
+/**
+ * 관할 지자체 자체 점검표 전환 시:
+ * 1) org_profile.checklist_template_code 및 designated_municipality를 SSOT로 동기화하고
+ * 2) 새 템플릿의 기본 체크리스트 행을 멱등 시드하며
+ * 3) 동일 item_code의 기존 manual_status/manual_note를 안전 이관한다(대상 행이 미확인 상태일 때만).
+ */
+export async function migrateChecklistManualStatusInTx(
+  db: Db,
+  params: {
+    tenantId: string;
+    fromTemplateCode: string;
+    toTemplateCode: string;
+  },
+): Promise<number> {
+  if (!params.fromTemplateCode || params.fromTemplateCode === params.toTemplateCode) {
+    return 0;
+  }
+  const migrated = await db.query(
+    `UPDATE audit_checklist_items dst
+     SET manual_status = src.manual_status,
+         manual_note = src.manual_note,
+         last_checked_by = src.last_checked_by,
+         last_checked_at = src.last_checked_at,
+         updated_at = now()
+     FROM audit_checklist_items src
+     WHERE dst.tenant_id = $1
+       AND src.tenant_id = $1
+       AND dst.template_code = $2
+       AND src.template_code = $3
+       AND dst.item_code = src.item_code
+       AND dst.manual_status = 'unchecked'
+       AND btrim(dst.manual_note) = ''
+       AND (src.manual_status <> 'unchecked' OR btrim(src.manual_note) <> '')`,
+    [params.tenantId, params.toTemplateCode, params.fromTemplateCode],
+  );
+  return migrated.rowCount ?? 0;
+}
+
+export async function switchAuditTemplateInTx(
+  db: Db,
+  session: Session,
+  nextTemplateCode: AuditTemplateCode,
+): Promise<{
+  previousTemplateCode: string;
+  nextTemplateCode: AuditTemplateCode;
+  municipalityLabel: string;
+  migratedCount: number;
+}> {
+  const prevRes = await db.query<{ checklist_template_code: string | null }>(
+    `SELECT checklist_template_code FROM org_profile WHERE tenant_id = $1 LIMIT 1`,
+    [session.tenantId],
+  );
+  const previousTemplateCode =
+    prevRes.rows[0]?.checklist_template_code || DEFAULT_AUDIT_TEMPLATE_CODE;
+  const nextTemplate = getAuditTemplate(nextTemplateCode);
+
+  if (prevRes.rowCount && prevRes.rowCount > 0) {
+    await db.query(
+      `UPDATE org_profile
+       SET checklist_template_code = $2,
+           designated_municipality = $3,
+           updated_by = $4,
+           updated_at = now()
+       WHERE tenant_id = $1`,
+      [session.tenantId, nextTemplate.code, nextTemplate.municipalityLabel, session.userId],
+    );
+  } else {
+    const tenantRes = await db.query<{ name: string }>(
+      `SELECT name FROM tenants WHERE id = $1 LIMIT 1`,
+      [session.tenantId],
+    );
+    const orgName = (tenantRes.rows[0]?.name ?? "제공기관").slice(0, 120);
+    await db.query(
+      `INSERT INTO org_profile
+         (tenant_id, org_name, designated_municipality, checklist_template_code, updated_by)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (tenant_id) DO UPDATE SET
+         checklist_template_code = EXCLUDED.checklist_template_code,
+         designated_municipality = EXCLUDED.designated_municipality,
+         updated_by = EXCLUDED.updated_by,
+         updated_at = now()`,
+      [session.tenantId, orgName, nextTemplate.municipalityLabel, nextTemplate.code, session.userId],
+    );
+  }
+
+  await db.query("SELECT app.seed_audit_checklist_defaults($1, $2)", [
+    session.tenantId,
+    nextTemplate.code,
+  ]);
+
+  const migratedCount = await migrateChecklistManualStatusInTx(db, {
+    tenantId: session.tenantId,
+    fromTemplateCode: previousTemplateCode,
+    toTemplateCode: nextTemplate.code,
+  });
+
+  await writeAudit(db, session, {
+    action: "org_profile.template_change",
+    entity: "org_profile",
+    entityId: null,
+    summary: `관할 지자체 자체 점검표 변경: ${nextTemplate.municipalityLabel} (${nextTemplate.code})`,
+    detail: {
+      previousTemplateCode,
+      nextTemplateCode: nextTemplate.code,
+      designatedMunicipality: nextTemplate.municipalityLabel,
+      migratedManualItems: migratedCount,
+    },
+  });
+
+  return {
+    previousTemplateCode,
+    nextTemplateCode: nextTemplate.code,
+    municipalityLabel: nextTemplate.municipalityLabel,
+    migratedCount,
+  };
+}
 
 type AutoCheckResult = {
   targetCount: number;
@@ -1040,6 +1215,11 @@ export async function evaluateChecklistInTx(
   db: Db,
   ctx: AutoCheckContext,
 ): Promise<EvaluatedChecklistItem[]> {
+  const activeTemplateCode =
+    ctx.templateCode && ctx.templateCode.trim()
+      ? ctx.templateCode.trim()
+      : await resolveActiveAuditTemplateCodeInTx(db, ctx.tenantId);
+
   const rows = await db.query<{
     id: string;
     template_code: string;
@@ -1049,6 +1229,7 @@ export async function evaluateChecklistInTx(
     title: string;
     description: string;
     evidence_guide: string;
+    law_source: string;
     link_route: string;
     check_mode: "auto" | "semi_auto" | "manual";
     auto_check_key: string | null;
@@ -1060,12 +1241,12 @@ export async function evaluateChecklistInTx(
     manual_note: string;
   }>(
     `SELECT id, template_code, item_code, annex_ref, domain, title, description, evidence_guide,
-            link_route, check_mode, auto_check_key, auto_check_params, required, weight,
+            law_source, link_route, check_mode, auto_check_key, auto_check_params, required, weight,
             sort_order, manual_status, manual_note
      FROM audit_checklist_items
-     WHERE tenant_id = $1 AND active = true
+     WHERE tenant_id = $1 AND active = true AND template_code = $2
      ORDER BY sort_order, item_code`,
-    [ctx.tenantId],
+    [ctx.tenantId, activeTemplateCode],
   );
 
   const items: EvaluatedChecklistItem[] = [];
@@ -1117,6 +1298,7 @@ export async function evaluateChecklistInTx(
       title: row.title,
       description: row.description,
       evidenceGuide: row.evidence_guide,
+      lawSource: row.law_source || DEFAULT_AUDIT_LAW_SOURCE,
       linkRoute: row.link_route,
       checkMode: row.check_mode,
       autoCheckKey: row.auto_check_key,
@@ -1212,6 +1394,8 @@ export type AuditWorkspaceData = {
   periodEnd: string;
   serviceTypeIds: string[];
   serviceTypes: ServiceType[];
+  activeTemplateCode: AuditTemplateCode;
+  activeTemplate: AuditMunicipalityTemplate;
   checklist: EvaluatedChecklistItem[];
   orgProfile: OrgProfileRecord | null;
   staffMembers: AuditStaffMember[];
@@ -1239,6 +1423,8 @@ export async function getAuditWorkspaceData(
 
   return withSession(session, async (db) => {
     const filterServices = filter.serviceTypeIds.length > 0;
+    const activeTemplateCode = await resolveActiveAuditTemplateCodeInTx(db, session.tenantId);
+    const activeTemplate = getAuditTemplate(activeTemplateCode);
     const [
       checklist,
       orgRes,
@@ -1261,6 +1447,7 @@ export async function getAuditWorkspaceData(
         periodEnd: filter.periodEnd,
         serviceTypeIds: filter.serviceTypeIds,
         todayIso: today,
+        templateCode: activeTemplateCode,
       }),
       db.query<{
         id: string;
@@ -1269,6 +1456,7 @@ export async function getAuditWorkspaceData(
         business_reg_no: string;
         provider_reg_no: string;
         designated_municipality: string;
+        checklist_template_code: string;
         address: string;
         phone: string;
         email: string;
@@ -1286,7 +1474,7 @@ export async function getAuditWorkspaceData(
         rules_docs: OrgRuleDocItem[];
       }>(
         `SELECT id, org_name, representative_name, business_reg_no, provider_reg_no,
-                designated_municipality, address, phone, email,
+                designated_municipality, checklist_template_code, address, phone, email,
                 to_char(opened_on, 'YYYY-MM-DD') AS opened_on,
                 to_char(designation_expires_on, 'YYYY-MM-DD') AS designation_expires_on,
                 facility_area_sqm::text, therapy_room_count,
@@ -1509,6 +1697,7 @@ export async function getAuditWorkspaceData(
         id: string;
         title: string;
         package_type: "full_zip" | "checklist_pdf" | "section_zip";
+        template_code: string;
         period_start: string;
         period_end: string;
         service_type_ids: string[];
@@ -1525,7 +1714,7 @@ export async function getAuditWorkspaceData(
         expires_at: Date;
         download_count: number;
       }>(
-        `SELECT p.id, p.title, p.package_type,
+        `SELECT p.id, p.title, p.package_type, p.template_code,
                 to_char(p.period_start, 'YYYY-MM-DD') AS period_start,
                 to_char(p.period_end, 'YYYY-MM-DD') AS period_end,
                 p.service_type_ids, p.mask_pii, p.status, p.missing_count,
@@ -1592,6 +1781,7 @@ export async function getAuditWorkspaceData(
           businessRegNo: orgRow.business_reg_no,
           providerRegNo: orgRow.provider_reg_no,
           designatedMunicipality: orgRow.designated_municipality,
+          checklistTemplateCode: orgRow.checklist_template_code || activeTemplateCode,
           address: orgRow.address,
           phone: orgRow.phone,
           email: orgRow.email,
@@ -1720,6 +1910,8 @@ export async function getAuditWorkspaceData(
       periodEnd: filter.periodEnd,
       serviceTypeIds: filter.serviceTypeIds,
       serviceTypes,
+      activeTemplateCode,
+      activeTemplate,
       checklist,
       orgProfile,
       staffMembers,
@@ -1779,6 +1971,7 @@ export async function getAuditWorkspaceData(
         id: r.id,
         title: r.title,
         packageType: r.package_type,
+        templateCode: r.template_code || DEFAULT_AUDIT_TEMPLATE_CODE,
         periodStart: r.period_start,
         periodEnd: r.period_end,
         serviceTypeIds: r.service_type_ids ?? [],
@@ -1951,12 +2144,13 @@ export async function generateAuditExportPackage(
   entries.push({
     name: "00_목차_및_누락체크리스트/목차_체크리스트.csv",
     content: buildCsvUtf8Bom(
-      ["별표2", "코드", "영역", "점검항목", "상태", "대상건수", "미완료건수", "상세"],
+      ["별표2", "코드", "영역", "점검항목", "근거법령", "상태", "대상건수", "미완료건수", "상세"],
       workspace.checklist.map((c) => [
         c.annexRef,
         c.itemCode,
         c.domain,
         c.title,
+        c.lawSource,
         c.effectiveStatus,
         c.targetCount,
         c.missingCount,
@@ -2219,7 +2413,9 @@ export async function generateAuditExportPackage(
     bytes: Buffer.isBuffer(e.content) ? e.content.length : Buffer.byteLength(e.content, "utf8"),
   }));
 
+  const packageMeta = buildAuditPackageSummaryMeta(workspace.activeTemplate);
   const summarySnapshot = {
+    ...packageMeta,
     periodStart: input.periodStart,
     periodEnd: input.periodEnd,
     serviceTypeIds: input.serviceTypeIds,
@@ -2241,8 +2437,13 @@ export async function generateAuditExportPackage(
     name: "manifest.json",
     content: JSON.stringify(
       {
-        schema: "khcenter-audit-package/v1.8",
-        annex: "장애아동 복지지원법 시행규칙 [별표 2] 가~자",
+        schema: "khcenter-audit-package/v1.9",
+        template_code: packageMeta.templateCode,
+        municipality_label: packageMeta.municipality_label,
+        guideline_year: packageMeta.guideline_year,
+        law_source: packageMeta.law_source,
+        dual_signature_required: packageMeta.dual_signature_required,
+        annex: `${packageMeta.law_source} [별표 2] 가~자`,
         generatedAt: generatedAt.toISOString(),
         summary: summarySnapshot,
         files: manifest,
@@ -2258,15 +2459,16 @@ export async function generateAuditExportPackage(
   return withSession(session, async (db) => {
     const inserted = await db.query<{ id: string }>(
       `INSERT INTO audit_export_packages
-         (tenant_id, title, package_type, period_start, period_end, service_type_ids,
+         (tenant_id, title, package_type, template_code, period_start, period_end, service_type_ids,
           included_sections, mask_pii, status, missing_count, summary_snapshot, manifest, requested_by)
-       VALUES ($1, $2, 'full_zip', $3::date, $4::date, $5::uuid[],
-               ARRAY['가','나','다','라','마','바','사','아','자'], $6, 'generating', $7,
-               $8::jsonb, $9::jsonb, $10)
+       VALUES ($1, $2, 'full_zip', $3, $4::date, $5::date, $6::uuid[],
+               ARRAY['가','나','다','라','마','바','사','아','자'], $7, 'generating', $8,
+               $9::jsonb, $10::jsonb, $11)
        RETURNING id`,
       [
         session.tenantId,
         input.title,
+        workspace.activeTemplateCode,
         input.periodStart,
         input.periodEnd,
         input.serviceTypeIds,
@@ -2309,6 +2511,8 @@ export async function generateAuditExportPackage(
       entityId: pkgId,
       summary: `감사 패키지 생성: ${input.title} (미완료 ${totalMissingCount}건, ${zipBuffer.length}B)`,
       detail: {
+        templateCode: workspace.activeTemplateCode,
+        municipalityLabel: packageMeta.municipality_label,
         periodStart: input.periodStart,
         periodEnd: input.periodEnd,
         missingCount: totalMissingCount,
@@ -2321,6 +2525,7 @@ export async function generateAuditExportPackage(
       id: pkgId,
       title: input.title,
       packageType: "full_zip",
+      templateCode: workspace.activeTemplateCode,
       periodStart: input.periodStart,
       periodEnd: input.periodEnd,
       serviceTypeIds: input.serviceTypeIds,

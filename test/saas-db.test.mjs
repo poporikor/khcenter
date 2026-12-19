@@ -231,12 +231,20 @@ const checks = await admin.query(
   `SELECT
      (SELECT count(*) FROM service_types WHERE tenant_id = $1) AS services,
      (SELECT count(*) FROM security_compliance_docs WHERE tenant_id = $1) AS docs,
+     (SELECT count(*) FROM consent_documents WHERE tenant_id = $1) AS consents,
+     (SELECT count(*) FROM audit_guard_rules WHERE tenant_id = $1) AS guards,
+     (SELECT count(*) FROM audit_checklist_items WHERE tenant_id = $1 AND template_code = 'jeju_2026') AS checklist,
+     (SELECT title FROM audit_checklist_items WHERE tenant_id = $1 AND template_code = 'jeju_2026' AND item_code = 'AU-CON-01') AS con_title,
      (SELECT plan_code || ':' || status || ':' || billing_provider FROM tenant_subscriptions WHERE tenant_id = $1) AS sub,
      (SELECT role FROM tenant_members WHERE tenant_id = $1) AS role`,
   [obTenant],
 );
 assert.equal(checks.rows[0].services, "6", "기본 사업 6종");
 assert.equal(checks.rows[0].docs, "5", "보안문서 5건");
+assert.equal(checks.rows[0].consents, "4", "동의서 기본 문서 4건 시드");
+assert.equal(checks.rows[0].guards, "7", "감사 방어 가드 AG-01~07 시드");
+assert.equal(checks.rows[0].checklist, "12", "기본 제주시 체크리스트 12건 시드");
+assert.ok(checks.rows[0].con_title.includes("[서식 제7호]"), "AU-CON-01 [서식 제7호] 보정 시드");
 assert.equal(checks.rows[0].sub, "starter:trialing:mock", "starter trial(mock)");
 assert.equal(checks.rows[0].role, "owner");
 

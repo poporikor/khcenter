@@ -238,6 +238,9 @@ export async function selfOnboard(input: OnboardingInput): Promise<OnboardingRes
         [tenantId, docType],
       );
     }
+    await client.query("SELECT app.seed_consent_documents($1)", [tenantId]);
+    await client.query("SELECT app.seed_audit_guard_rules_defaults($1)", [tenantId]);
+    await client.query("SELECT app.seed_audit_checklist_defaults($1)", [tenantId]);
     await client.query("COMMIT");
     return { ok: true, tenantId, planCode: "starter" };
   } catch (error) {

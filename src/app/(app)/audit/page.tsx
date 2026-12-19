@@ -218,14 +218,27 @@ export default async function AuditPackagePage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-sage-700">
-            장애아동 복지지원법 시행규칙 [별표 2] · 2027 품질평가 대비 (M2.5)
+            {data.activeTemplate.lawSource} [별표 2] · {data.activeTemplate.municipalityLabel} ({data.activeTemplate.guidelineYear}) · 2027 품질평가 대비
           </p>
           <h1 className="font-display text-3xl font-bold text-ink-900">
             지도점검·감사 원스톱 패키지
           </h1>
           <p className="mt-1 text-base text-ink-700">
-            점검 기간과 대상 사업을 선택하면 누락 체크리스트를 먼저 점검하고, 별표 2(가~자) 순서대로 패키지를 출력합니다.
+            점검 기간과 대상 사업을 선택하면 {data.activeTemplate.guidelineTitle} 기준으로 누락 체크리스트를 먼저 점검하고, 별표 2(가~자) 순서대로 패키지를 출력합니다.
           </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Badge variant="neutral">관할: {data.activeTemplate.municipalityLabel}</Badge>
+            <Badge variant="neutral">기준연도: {data.activeTemplate.guidelineYear}</Badge>
+            {data.activeTemplate.requiresDualSignaturePerSession ? (
+              <Badge variant="warning">{data.activeTemplate.dualSignatureNotice}</Badge>
+            ) : null}
+            <Link
+              href="/settings"
+              className="text-xs font-semibold text-sage-700 underline underline-offset-4 hover:text-sage-800"
+            >
+              설정에서 지자체 점검표 변경
+            </Link>
+          </div>
         </div>
         <Badge variant={isOwner ? "default" : "info"}>
           {isOwner ? "원장 권한 (전체·가드/승인/취소/링크 발급)" : "실장 권한 (작성·검증·출력 · 가드/승인/취소는 원장 전용)"}
@@ -237,7 +250,9 @@ export default async function AuditPackagePage({
         <StatusMessage tone="error">
           {params.error === "permission"
             ? "원장 전용 권한이 필요한 작업입니다."
-            : "입력값을 다시 확인해 주세요."}
+            : params.error === "template_mismatch"
+              ? "현재 선택된 관할 지자체 점검표의 항목이 아닙니다. 페이지를 새로고침 후 다시 시도해 주세요."
+              : "입력값을 다시 확인해 주세요."}
         </StatusMessage>
       ) : null}
       {params.token ? (
@@ -401,7 +416,9 @@ export default async function AuditPackagePage({
                         </Link>
                       </div>
                       <p className="text-sm text-ink-700">{item.detailText}</p>
-                      <p className="text-xs text-ink-500">증빙 안내: {item.evidenceGuide}</p>
+                      <p className="text-xs text-ink-500">
+                        근거 법령: {item.lawSource} · 증빙 안내: {item.evidenceGuide}
+                      </p>
                       <form
                         action={updateChecklistManualStatusAction}
                         className="flex flex-wrap items-center gap-2 pt-1"
@@ -441,10 +458,11 @@ export default async function AuditPackagePage({
                   <ul className="mt-3 divide-y divide-ivory-200">
                     {okItems.map((item) => (
                       <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="success">완료 (0건)</Badge>
                           {item.annexRef ? <Badge variant="neutral">별표2 {item.annexRef}</Badge> : null}
                           <span className="font-medium text-ink-900">{item.title}</span>
+                          <span className="text-xs text-ink-500">({item.lawSource})</span>
                         </div>
                         <span className="text-xs text-ink-700">{item.detailText}</span>
                       </li>
@@ -518,7 +536,11 @@ export default async function AuditPackagePage({
             </CardHeader>
             <CardContent className="space-y-4">
               {isOwner ? (
-                <ShareLinkForm action={createAuditShareLinkAction} packages={data.packages} />
+                <ShareLinkForm
+                  action={createAuditShareLinkAction}
+                  packages={data.packages}
+                  defaultLabel={data.activeTemplate.shareLinkDefaultLabel}
+                />
               ) : (
                 <p className="text-sm text-ink-700">
                   외부 점검관 링크 발급·폐기는 원장 전용 권한입니다. 발급된 링크 이력만 조회할 수 있습니다.

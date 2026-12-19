@@ -5,13 +5,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { isPinchZoomCookieAllowed, PINCH_ZOOM_COOKIE } from "@/lib/accessibility";
+import { getActiveAuditTemplate } from "@/lib/audit-package";
 import { requireSession } from "@/lib/auth";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getPayrollSettingsData } from "@/lib/payroll";
 import { getSubscriptionView } from "@/lib/saas";
 import { listServiceProfiles } from "@/lib/service-profiles";
+import { saveAuditTemplateAction } from "./actions";
 import { AccessibilitySettings } from "./accessibility-settings";
+import { MunicipalitySettingsForm } from "./municipality-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -27,10 +30,11 @@ export default async function SettingsPage() {
   const isManagerOrOwner = session.role === "owner" || session.role === "manager";
   const isOwner = session.role === "owner";
 
-  const [serviceProfiles, payrollData, subscriptionView] = await Promise.all([
+  const [serviceProfiles, payrollData, subscriptionView, auditTemplateInfo] = await Promise.all([
     isManagerOrOwner ? listServiceProfiles(session) : Promise.resolve(null),
     isManagerOrOwner ? getPayrollSettingsData(session) : Promise.resolve(null),
     isOwner ? getSubscriptionView(session) : Promise.resolve(null),
+    isManagerOrOwner ? getActiveAuditTemplate(session) : Promise.resolve(null),
   ]);
 
   const confirmedDocsCount = subscriptionView
@@ -83,6 +87,43 @@ export default async function SettingsPage() {
             </h2>
             <p className="mt-1 text-sm text-ink-700">{t.operationsDesc}</p>
           </div>
+
+          {auditTemplateInfo ? (
+            <Card>
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle className="text-lg">{t.municipalityTitle}</CardTitle>
+                  <Badge variant="default">{auditTemplateInfo.template.shortLabel}</Badge>
+                </div>
+                <CardDescription>{t.municipalityDesc}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <MunicipalitySettingsForm
+                  action={saveAuditTemplateAction}
+                  initialTemplateCode={auditTemplateInfo.templateCode}
+                  labels={{
+                    selectLabel: t.municipalitySelectLabel,
+                    saveButton: t.municipalitySave,
+                    savingButton: t.municipalitySaving,
+                    guidelineYearLabel: t.municipalityYearBadge,
+                    lawSourceLabel: t.municipalityLawSourceLabel,
+                    dualSignatureBadge: t.municipalityDualSignatureBadge,
+                    savedMessage: t.municipalitySaved,
+                    savedMigratedSuffix: t.municipalitySavedMigrated,
+                    errorInvalid: t.municipalityErrorInvalid,
+                    errorForbidden: t.municipalityErrorForbidden,
+                    errorGeneric: t.municipalityErrorGeneric,
+                    auditLinkLabel: t.municipalityOpenAudit,
+                  }}
+                />
+                <div className="flex justify-end">
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/audit">{t.municipalityOpenAudit}</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Card className="flex flex-col justify-between transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-sage-300">
