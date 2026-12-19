@@ -228,15 +228,16 @@ try {
     (err) => err.code === "42501",
     "staff cannot insert guardian signatures",
   );
-  await as(guardianA, async (db) => {
-    // append-only: guardian sees no signature rows (select is staff-only), so the
-    // UPDATE policy using(false) makes any rewrite a silent no-op.
-    const res = await db.query(
-      "UPDATE guardian_signatures SET month_key = '2026-11' WHERE client_id = $1",
-      [ids.clientA],
-    );
-    assert.equal(res.rowCount, 0, "signatures are append-only");
-  });
+  await assert.rejects(
+    as(guardianA, (db) =>
+      db.query(
+        "UPDATE guardian_signatures SET month_key = '2026-11' WHERE client_id = $1",
+        [ids.clientA],
+      ),
+    ),
+    (err) => err.code === "42501",
+    "signatures are append-only",
+  );
 
   // 4. signed month republish does not enqueue a second reminder (dedupe + signed)
   await as(managerA, async (db) => {
@@ -271,6 +272,9 @@ try {
   await admin.query("ALTER TABLE report_documents DISABLE TRIGGER report_documents_guard");
   await admin.query("DELETE FROM report_documents WHERE tenant_id = ANY($1)", [[ids.tenantA, ids.tenantB]]);
   await admin.query("ALTER TABLE report_documents ENABLE TRIGGER report_documents_guard");
+  await admin.query("ALTER TABLE guardian_signatures DISABLE TRIGGER guardian_signatures_append_only");
+  await admin.query("DELETE FROM guardian_signatures WHERE tenant_id = ANY($1)", [[ids.tenantA, ids.tenantB]]);
+  await admin.query("ALTER TABLE guardian_signatures ENABLE TRIGGER guardian_signatures_append_only");
   await admin.query("DELETE FROM tenants WHERE id = ANY($1)", [[ids.tenantA, ids.tenantB]]);
   await admin.query("COMMIT");
   await admin.end();

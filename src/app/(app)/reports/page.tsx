@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GuardianSignatureForm } from "@/components/guardian-signature-form";
+import { SignatureEvidence } from "@/components/signature-evidence";
 import { StatusMessage } from "@/components/status-message";
 import { StepProcessBanner } from "@/components/step-process-banner";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { requireSession } from "@/lib/auth";
 import { currentMonthKey } from "@/lib/billing-rules";
 import { listClients } from "@/lib/data";
-import { formatDateTime } from "@/lib/format";
 import { getGuardianPackageForGuardian } from "@/lib/guardian-package";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -30,11 +30,11 @@ const STATUS_VARIANT: Record<string, "neutral" | "success" | "warning" | "danger
 export default async function ReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ signed?: string }>;
+  searchParams: Promise<{ signed?: string; signError?: string }>;
 }) {
   const session = await requireSession();
   const { locale, messages: m } = await getRequestMessages();
-  const { signed } = await searchParams;
+  const { signed, signError } = await searchParams;
   const p = m.reports.parent;
   const isGuardian = session.role === "guardian";
   const reports = await listReports(session);
@@ -47,6 +47,11 @@ export default async function ReportsPage({
       : null;
   const g = m.reports.guardianPackage;
   const s = m.reports.sign;
+  const signErrorText = signError
+    ? s.errors[
+        (signError === "save_failed" ? "saveFailed" : signError) as keyof typeof s.errors
+      ] ?? s.errors.saveFailed
+    : null;
 
   return (
     <div className="space-y-8">
@@ -56,6 +61,7 @@ export default async function ReportsPage({
       </header>
 
       {signed === "1" ? <StatusMessage tone="success">{s.signed}</StatusMessage> : null}
+      {signErrorText ? <StatusMessage tone="error">{signErrorText}</StatusMessage> : null}
 
       {!isGuardian ? (
         <StepProcessBanner
@@ -197,19 +203,23 @@ export default async function ReportsPage({
             </div>
             <div>
               <p className="font-semibold text-ink-900">{s.title}</p>
-              {pkg.signed ? (
-                <div className="mt-2 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="success">{m.guardianApp.signed}</Badge>
-                    {pkg.signedAt ? (
-                      <span className="text-xs tabular-nums text-ink-700">
-                        {formatDateTime(new Date(pkg.signedAt), locale)}
-                      </span>
-                    ) : null}
-                    {pkg.signerName ? (
-                      <span className="text-xs text-ink-700">({pkg.signerName})</span>
-                    ) : null}
-                  </div>
+              {pkg.signed && pkg.signedAt ? (
+                <div className="mt-2 space-y-2">
+                  <SignatureEvidence
+                    locale={locale}
+                    signedLabel={m.guardianApp.signed}
+                    signedAt={pkg.signedAt}
+                    signerName={pkg.signerName}
+                    signatureDataUrl={pkg.signatureDataUrl}
+                    signatureSha256={pkg.signatureSha256}
+                    contentSha256={pkg.contentSha256}
+                    labels={{
+                      previewAlt: s.previewAlt,
+                      imageHash: s.imageHash,
+                      contentHash: s.contentHash,
+                      version: s.version,
+                    }}
+                  />
                   <p className="text-sm text-ink-700">{s.signed}</p>
                 </div>
               ) : (
@@ -219,13 +229,13 @@ export default async function ReportsPage({
                   returnTo="/reports"
                   action={signGuardianPackageAction}
                   labels={{
-                    signerLabel: "서명자 성명",
-                    signerPlaceholder: "보호자 성명을 입력하세요",
-                    padLabel: "전자서명 패드",
-                    padHint: "위 영역에 마우스 또는 손가락으로 서명해 주세요.",
-                    clear: "다시 쓰기",
+                    signerLabel: s.signerLabel,
+                    signerPlaceholder: s.signerPlaceholder,
+                    padLabel: s.padLabel,
+                    padHint: s.padHint,
+                    clear: s.clear,
                     submit: s.button,
-                    requiredError: "서명자 성명과 전자서명을 모두 입력해 주세요.",
+                    requiredError: s.requiredError,
                   }}
                 />
               )}

@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { withSession } from "@/lib/db";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { createMission, transitionMission, type MissionAction } from "@/lib/missions";
 import { NOTE_CONTENT_KEYS, type NoteContent } from "@/lib/notes";
+import { signSessionAppointment, type SessionSignerKind } from "@/lib/session-signatures";
+import { parseClientIp, parseUserAgent } from "@/lib/signature";
 import type { FormState } from "@/lib/validation";
 
 const STATUSES = new Set(["draft", "review", "approved"]);
@@ -127,4 +130,36 @@ export async function missionTransitionAction(
   }
   await transitionMission(session, missionId, action, linkedNoteId);
   revalidatePath(`/notes/${appointmentId}`);
+}
+
+export async function signSessionAction(
+  appointmentId: string,
+  formData: FormData,
+): Promise<void> {
+  const session = await requireSession();
+  const signerKindRaw = String(formData.get("signer_kind") ?? "").trim();
+  const signerKind: SessionSignerKind = signerKindRaw === "guardian" ? "guardian" : "provider";
+  const signerName = String(formData.get("signer_name") ?? "").trim();
+  const signatureData = String(formData.get("signature_data") ?? "").trim();
+  const supersedesId = String(formData.get("supersedes_id") ?? "").trim() || null;
+
+  const reqHeaders = await headers();
+  const result = await signSessionAppointment(session, {
+    appointmentId,
+    signerKind,
+    signerName,
+    signatureDataUrl: signatureData,
+    supersedesId,
+    ip: parseClientIp(reqHeaders),
+    userAgent: parseUserAgent(reqHeaders),
+  });
+
+  if (!result.ok) {
+    redirect(`/notes/${appointmentId}?signError=${encodeURIComponent(result.error)}#signatures`);
+  }
+
+  revalidatePath(`/notes/${appointmentId}`);
+  revalidatePath("/notes");
+  revalidatePath("/audit");
+  redirect(`/notes/${appointmentId}?signSaved=${signerKind}#signatures`);
 }

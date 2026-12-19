@@ -257,7 +257,15 @@ export type GuardianSummary = {
   appointments: { id: string; clientName: string; startAt: string; kind: string }[];
   reports: { id: string; kind: string; status: string; periodStart: string; periodEnd: string }[];
   missions: { id: string; title: string; status: string; clientName: string }[];
-  signature: { clientId: string | null; monthKey: string; signedAt: string | null; signerName: string | null };
+  signature: {
+    clientId: string | null;
+    monthKey: string;
+    signedAt: string | null;
+    signerName: string | null;
+    signatureDataUrl: string | null;
+    signatureSha256: string | null;
+    contentSha256: string | null;
+  };
 };
 
 /** 보호자 앱 PWA 포털 요약: 일정·리포트·미션·전자서명 통합 뷰 (mock/로컬). */
@@ -298,12 +306,25 @@ export async function getGuardianSummary(session: Session): Promise<GuardianSumm
       [session.tenantId],
     );
     const clientId = clientRow.rows[0]?.id ?? null;
-    const sig = await db.query<{ signed_at: string | Date | null; signer_name: string | null }>(
-      `SELECT signed_at, payload->>'signerName' AS signer_name FROM guardian_signatures
-        WHERE tenant_id = $1 AND month_key = $2
-        ORDER BY signed_at DESC LIMIT 1`,
-      [session.tenantId, monthKey],
-    );
+    const sig = clientId
+      ? await db.query<{
+          signed_at: string | Date | null;
+          signer_name: string | null;
+          signature_data_url: string | null;
+          signature_sha256: string | null;
+          content_sha256: string | null;
+        }>(
+          `SELECT signed_at,
+                  payload->>'signerName' AS signer_name,
+                  signature_data_url,
+                  signature_sha256,
+                  content_sha256
+             FROM guardian_signatures
+            WHERE tenant_id = $1 AND client_id = $2 AND month_key = $3
+            ORDER BY signed_at DESC LIMIT 1`,
+          [session.tenantId, clientId, monthKey],
+        )
+      : { rows: [] };
     const iso = (v: string | Date) => new Date(v).toISOString();
     return {
       appointments: appts.rows.map((a) => ({
@@ -330,6 +351,9 @@ export async function getGuardianSummary(session: Session): Promise<GuardianSumm
         monthKey,
         signedAt: sig.rows[0]?.signed_at ? iso(sig.rows[0].signed_at) : null,
         signerName: sig.rows[0]?.signer_name ?? null,
+        signatureDataUrl: sig.rows[0]?.signature_data_url ?? null,
+        signatureSha256: sig.rows[0]?.signature_sha256 ?? null,
+        contentSha256: sig.rows[0]?.content_sha256 ?? null,
       },
     };
   });

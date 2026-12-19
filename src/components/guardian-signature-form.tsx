@@ -6,9 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export interface GuardianSignatureFormProps {
-  clientId: string;
-  monthKey: string;
-  returnTo: "/reports" | "/guardian";
+  clientId?: string;
+  monthKey?: string;
+  returnTo?: "/reports" | "/guardian";
+  idPrefix?: string;
+  defaultSignerName?: string;
+  extraFields?: Record<string, string>;
   action: (formData: FormData) => Promise<void>;
   labels: {
     signerLabel: string;
@@ -25,15 +28,20 @@ export function GuardianSignatureForm({
   clientId,
   monthKey,
   returnTo,
+  idPrefix,
+  defaultSignerName = "",
+  extraFields,
   action,
   labels,
 }: GuardianSignatureFormProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hiddenInputRef = useRef<HTMLInputElement>(null);
   const drawingRef = useRef(false);
-  const [signerName, setSignerName] = useState("");
-  const [hasStroke, setHasStroke] = useState(false);
-  const [signatureData, setSignatureData] = useState("");
+  const hasStrokeRef = useRef(false);
+  const [signerName, setSignerName] = useState(defaultSignerName);
   const [error, setError] = useState<string | null>(null);
+
+  const keyPrefix = idPrefix ?? returnTo ?? "sig";
 
   function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -67,7 +75,9 @@ export function GuardianSignatureForm({
     const { x, y } = getPoint(e);
     ctx.lineTo(x, y);
     ctx.stroke();
-    if (!hasStroke) setHasStroke(true);
+    if (!hasStrokeRef.current) {
+      hasStrokeRef.current = true;
+    }
     if (error) setError(null);
   }
 
@@ -75,8 +85,8 @@ export function GuardianSignatureForm({
     if (!drawingRef.current) return;
     drawingRef.current = false;
     const canvas = canvasRef.current;
-    if (canvas && hasStroke) {
-      setSignatureData(canvas.toDataURL("image/png"));
+    if (canvas && hasStrokeRef.current && hiddenInputRef.current) {
+      hiddenInputRef.current.value = canvas.toDataURL("image/png");
     }
   }
 
@@ -85,34 +95,44 @@ export function GuardianSignatureForm({
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setHasStroke(false);
-    setSignatureData("");
+    hasStrokeRef.current = false;
+    if (hiddenInputRef.current) {
+      hiddenInputRef.current.value = "";
+    }
     setError(null);
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    if (!signerName.trim() || !hasStroke) {
+    const canvas = canvasRef.current;
+    if (!signerName.trim() || !hasStrokeRef.current || !canvas) {
       e.preventDefault();
       setError(labels.requiredError);
       return;
     }
-    const canvas = canvasRef.current;
-    if (canvas && !signatureData) {
-      setSignatureData(canvas.toDataURL("image/png"));
+    // Synchronously serialize the canvas before the browser constructs FormData
+    // so even a single stroke submitted immediately never sends an empty value.
+    const dataUrl = canvas.toDataURL("image/png");
+    if (hiddenInputRef.current) {
+      hiddenInputRef.current.value = dataUrl;
     }
   }
 
   return (
     <form action={action} onSubmit={handleSubmit} className="mt-3 space-y-3">
-      <input type="hidden" name="client_id" value={clientId} />
-      <input type="hidden" name="month_key" value={monthKey} />
-      <input type="hidden" name="return_to" value={returnTo} />
-      <input type="hidden" name="signature_data" value={signatureData} />
+      {clientId ? <input type="hidden" name="client_id" value={clientId} /> : null}
+      {monthKey ? <input type="hidden" name="month_key" value={monthKey} /> : null}
+      {returnTo ? <input type="hidden" name="return_to" value={returnTo} /> : null}
+      {extraFields
+        ? Object.entries(extraFields).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))
+        : null}
+      <input ref={hiddenInputRef} type="hidden" name="signature_data" defaultValue="" />
 
       <div className="space-y-1.5">
-        <Label htmlFor={`signer-${returnTo}`}>{labels.signerLabel}</Label>
+        <Label htmlFor={`signer-${keyPrefix}`}>{labels.signerLabel}</Label>
         <Input
-          id={`signer-${returnTo}`}
+          id={`signer-${keyPrefix}`}
           name="signer_name"
           value={signerName}
           onChange={(e) => {
@@ -120,14 +140,14 @@ export function GuardianSignatureForm({
             if (error) setError(null);
           }}
           placeholder={labels.signerPlaceholder}
-          maxLength={60}
+          maxLength={80}
           className="max-w-xs"
         />
       </div>
 
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2 max-w-sm">
-          <Label htmlFor={`pad-${returnTo}`}>{labels.padLabel}</Label>
+        <div className="flex max-w-sm items-center justify-between gap-2">
+          <Label htmlFor={`pad-${keyPrefix}`}>{labels.padLabel}</Label>
           <button
             type="button"
             onClick={handleClear}
@@ -137,7 +157,7 @@ export function GuardianSignatureForm({
           </button>
         </div>
         <canvas
-          id={`pad-${returnTo}`}
+          id={`pad-${keyPrefix}`}
           ref={canvasRef}
           width={320}
           height={112}
