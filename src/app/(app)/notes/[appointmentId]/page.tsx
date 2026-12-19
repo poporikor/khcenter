@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireSession } from "@/lib/auth";
 import { getNoteDetail, listAudioAssets, listVoiceDrafts } from "@/lib/data";
-import { formatDateWithYear, formatTime } from "@/lib/format";
+import { formatDateWithYear, formatTime, kstDateKey } from "@/lib/format";
 import { formatMessage } from "@/lib/i18n";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { suggestMissions } from "@/lib/mission-rules";
@@ -117,12 +117,20 @@ export default async function NotePage({
               { label: m.noteDetail.nextStepReport, href: "/reports", variant: "default" },
             ]}
           />
-          <Link
-            href={`/notes/${detail.appointment.id}/print`}
-            className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
-          >
-            {m.noteDetail.printLink}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href={`/notes/print?clientId=${detail.appointment.clientId}&month=${kstDateKey(detail.appointment.startAt).slice(0, 7)}`}
+              className="inline-flex min-h-11 items-center text-base font-semibold text-sage-600 underline underline-offset-4"
+            >
+              {m.notePrint.monthlyPrintLink}
+            </Link>
+            <Link
+              href={`/notes/${detail.appointment.id}/print`}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-700 underline underline-offset-4"
+            >
+              {m.noteDetail.printLink}
+            </Link>
+          </div>
         </div>
       ) : null}
 

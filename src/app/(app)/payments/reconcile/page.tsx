@@ -14,7 +14,6 @@ import { getRequestMessages } from "@/lib/i18n/server";
 import { getReconcileView } from "@/lib/expansion";
 import { todayIso } from "@/lib/validation";
 import { exportEduClaim, ingestTxn, runReconcile } from "./actions";
-import { PrintButton } from "./print-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -134,19 +133,24 @@ export default async function ReconcilePage({
               ) : (
                 <ul className="mt-2 divide-y divide-ivory-200">
                   {data.exports.map((e) => (
-                    <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                      <span className="font-medium text-ink-900">{e.officeCode}</span>
-                      <span className="text-sm tabular-nums text-ink-700">
-                        {formatMessage(m.common.cases, { count: e.itemCount })} · {e.totalSessions} ·{" "}
-                        {formatWon(e.totalAmount, locale)}
-                      </span>
+                    <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                      <div>
+                        <span className="font-medium text-ink-900">{e.officeCode}</span>
+                        <span className="ml-2 text-sm tabular-nums text-ink-700">
+                          {formatMessage(m.common.cases, { count: e.itemCount })} ·{" "}
+                          {formatMessage(m.common.sessions, { count: e.totalSessions })} ·{" "}
+                          {formatWon(e.totalAmount, locale)}
+                        </span>
+                      </div>
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/payments/reconcile/edu-claims/${e.id}/print`}>
+                          {m.reconcile.printClaim}
+                        </Link>
+                      </Button>
                     </li>
                   ))}
                 </ul>
               )}
-              <div className="mt-3">
-                <PrintButton label={m.reconcile.print} />
-              </div>
             </div>
           </CardContent>
         </Card>

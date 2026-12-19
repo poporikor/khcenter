@@ -11,11 +11,13 @@ export async function AppointmentList({
   items,
   canWriteNotes,
   showDate = false,
+  showPrintOption = false,
   emptyMessage,
 }: {
   items: Appointment[];
   canWriteNotes: boolean;
   showDate?: boolean;
+  showPrintOption?: boolean;
   emptyMessage?: string;
 }) {
   const { locale, messages: m } = await getRequestMessages();
@@ -67,6 +69,13 @@ export async function AppointmentList({
                       : prioritizeNoteCta
                         ? m.schedule.writeSessionNoteNow
                         : m.schedule.writeNote}
+                  </Link>
+                </Button>
+              ) : null}
+              {showPrintOption && item.noteStatus === "approved" ? (
+                <Button asChild size="sm" variant="ghost">
+                  <Link href={`/notes/${item.id}/print`}>
+                    {m.notes.singlePrintOption}
                   </Link>
                 </Button>
               ) : null}
